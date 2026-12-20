@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}{% if success %}Verified{% else %}Verification Failed{% endif %} - LocalShop{% endblock %}
+
+{% block extra_css %}
+<style>
+    .verify-result-container {
+        max-width: 520px;
+        margin: 60px auto;
+        padding: 45px 40px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+    
+    .result-icon-wrap {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 25px;
+    }
+    
+    .result-icon-wrap.success {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+        animation: pop 0.5s ease-out;
+    }
+    
+    .result-icon-wrap.error {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        box-shadow: 0 10px 30px rgba(239, 68, 68, 0.3);
+    }
+    
+    @keyframes pop {
+        0% { transform: scale(0.5); opacity: 0; }
+        60% { transform: scale(1.1); }
+        100% { transform: scale(1); opacity: 1; }
+    }
+    
+    .result-icon-wrap i {
+        font-size: 48px;
+        color: white;
+    }
+    
+    .verify-result-container h2 {
+        font-weight: 800;
+        color: #1e293b;
+        font-size: 26px;
+        margin: 0 0 12px;
+    }
+    
+    .verify-result-container .lead {
+        color: #64748b;
+        font-size: 15px;
+        line-height: 1.6;
+        margin-bottom: 30px;
+    }
+    
+    .success-lead strong {
+        color: #10b981;
+        font-weight: 700;
+    }
+    
+    .error-lead strong {
+        color: #ef4444;
+        font-weight: 700;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .btn-primary-cta {
+        background: #2563eb;
+        color: white;
+        padding: 13px 28px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 15px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+        border: none;
+        cursor: pointer;
+    }
+    
+    .btn-primary-cta:hover {
+        background: #1e40af;
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    .btn-ghost {
+        background: white;
+        color: #475569;
+        border: 2px solid #e2e8f0;
+        padding: 11px 24px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+    }
+    
+    .btn-ghost:hover {
+        border-color: #cbd5e1;
+        background: #f8fafc;
+        color: #1e293b;
+    }
+    
+    .helper-row {
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid #f1f5f9;
+        font-size: 13px;
+        color: #64748b;
+    }
+    
+    .helper-row a {
+        color: #2563eb;
+        font-weight: 600;
+        text-decoration: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="verify-result-container">
+        {% if success %}
+            <div class="result-icon-wrap success">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+            
+            <h2>{% if already_verified %}Already Verified{% else %}Email Verified!{% endif %}</h2>
+            
+            <p class="lead success-lead">
+                {% if already_verified %}
+                    Your email was already verified. You can continue using LocalShop.
+                {% else %}
+                    Your email has been <strong>successfully verified</strong>. Welcome to LocalShop!
+                {% endif %}
+            </p>
+            
+            <div class="action-buttons">
+                {% if current_user.is_authenticated %}
+                    {% if current_user.__class__.__name__ == 'Customer' %}
+                        <a href="{{ url_for('customer.dashboard') }}" class="btn-primary-cta">
+                            <i class="bi bi-speedometer2"></i> Go to Dashboard
+                        </a>
+                    {% elif current_user.__class__.__name__ == 'User' %}
+                        <a href="{{ url_for('shopkeeper.dashboard') }}" class="btn-primary-cta">
+                            <i class="bi bi-shop"></i> Go to Dashboard
+                        </a>
+                    {% endif %}
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="btn-primary-cta">
+                        <i class="bi bi-box-arrow-in-right"></i> Login Now
+                    </a>
+                {% endif %}
+                
+                <a href="{{ url_for('public.index') }}" class="btn-ghost">
+                    <i class="bi bi-house"></i> Home
+                </a>
+            </div>
+            
+            <div class="helper-row">
+                Having issues? Contact <a href="mailto:support@localshop.com">support@localshop.com</a>
+            </div>
+        {% else %}
+            <div class="result-icon-wrap error">
+                <i class="bi bi-x-circle-fill"></i>
+            </div>
+            
+            <h2>Verification Failed</h2>
+            
+            <p class="lead error-lead">
+                {{ message or 'This verification link is invalid or has expired.' }}
+            </p>
+            
+            <div class="action-buttons">
+                {% if current_user.is_authenticated and not current_user.is_verified %}
+                    <a href="{{ url_for('auth.verify_pending') }}" class="btn-primary-cta">
+                        <i class="bi bi-arrow-clockwise"></i> Request New Link
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('auth.register') }}" class="btn-primary-cta">
+                        <i class="bi bi-person-plus"></i> Register Again
+                    </a>
+                {% endif %}
+                
+                <a href="{{ url_for('public.index') }}" class="btn-ghost">
+                    <i class="bi bi-house"></i> Home
+                </a>
+            </div>
+            
+            <div class="helper-row">
+                Links expire after 24 hours. Need help? <a href="mailto:support@localshop.com">Contact support</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

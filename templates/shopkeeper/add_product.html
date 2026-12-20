@@ -1,0 +1,507 @@
+{% extends "shopkeeper_base.html" %}
+
+{% block title %}Add Product - LocalShop{% endblock %}
+
+{% block page_title %}Add Product{% endblock %}
+
+{% block extra_css %}
+<style>
+    .add-product-page {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    .success-banner {
+        background: #10b981;
+        color: white;
+        padding: 15px;
+        border-radius: 12px;
+        text-align: center;
+        margin-bottom: 20px;
+        font-weight: 600;
+        display: none;
+    }
+    
+    .images-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+    
+    .image-upload-box {
+        background: white;
+        border: 3px dashed #e2e8f0;
+        border-radius: 15px;
+        height: 150px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .image-upload-box:hover {
+        border-color: #2563eb;
+        background: #f8fafc;
+    }
+    
+    .image-upload-box i {
+        font-size: 40px;
+        color: #94a3b8;
+        margin-bottom: 8px;
+        pointer-events: none;
+    }
+    
+    .image-upload-box span {
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 600;
+        pointer-events: none;
+    }
+    
+    .image-upload-box input {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+        z-index: 3;
+    }
+    
+    .image-upload-box.has-image {
+        border-color: #10b981;
+        background: #f0fdf4;
+    }
+    
+    .image-upload-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 1;
+    }
+    
+    .image-label {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(0,0,0,0.7);
+        color: white;
+        padding: 5px;
+        font-size: 10px;
+        text-align: center;
+        font-weight: 600;
+        z-index: 2;
+    }
+    
+    .progress-container {
+        display: none;
+        margin-bottom: 20px;
+    }
+    
+    .progress-container.active {
+        display: block;
+    }
+    
+    .progress-bar-bg {
+        background: #e2e8f0;
+        border-radius: 20px;
+        height: 10px;
+        overflow: hidden;
+    }
+    
+    .progress-bar-fill {
+        background: #2563eb;
+        height: 100%;
+        width: 0%;
+        border-radius: 20px;
+        transition: width 0.3s;
+    }
+    
+    .progress-text {
+        text-align: center;
+        font-size: 12px;
+        color: #64748b;
+        margin-top: 5px;
+    }
+    
+    .form-card {
+        background: white;
+        border-radius: 20px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 20px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group:last-child {
+        margin-bottom: 0;
+    }
+    
+    .form-group label {
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 8px;
+        display: block;
+        font-size: 14px;
+    }
+    
+    .form-group label .required {
+        color: #ef4444;
+    }
+    
+    .form-control {
+        padding: 14px;
+        border-radius: 12px;
+        border: 2px solid #e2e8f0;
+        width: 100%;
+        font-size: 16px;
+        transition: border-color 0.3s;
+    }
+    
+    .form-control:focus {
+        border-color: #2563eb;
+        box-shadow: none;
+    }
+    
+    .advanced-section {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+    
+    .advanced-header {
+        padding: 20px;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 700;
+        color: #1e293b;
+        user-select: none;
+    }
+    
+    .advanced-header:hover {
+        background: #f8fafc;
+    }
+    
+    .advanced-header i {
+        transition: transform 0.3s;
+    }
+    
+    .advanced-header.open i {
+        transform: rotate(180deg);
+    }
+    
+    .advanced-body {
+        display: none;
+        padding: 0 20px 20px;
+    }
+    
+    .advanced-body.open {
+        display: block;
+    }
+    
+    .btn-submit {
+        background: #10b981;
+        color: white;
+        border: none;
+        padding: 18px;
+        border-radius: 15px;
+        font-weight: 800;
+        font-size: 18px;
+        cursor: pointer;
+        width: 100%;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+    
+    .btn-submit:hover {
+        background: #059669;
+        transform: translateY(-2px);
+    }
+    
+    @media (max-width: 768px) {
+        .add-product-page {
+            padding: 0 10px;
+        }
+        
+        .images-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+        
+        .image-upload-box {
+            height: 130px;
+        }
+        
+        .btn-submit {
+            position: sticky;
+            bottom: 10px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="add-product-page">
+    <div class="success-banner" id="successBanner">
+        ✅ Product added successfully! Add another one.
+    </div>
+    
+    <form method="POST" action="{{ url_for('shopkeeper.add_product') }}" enctype="multipart/form-data" id="productForm">
+        <!-- Image Upload -->
+        <div class="form-card">
+            <h5>📸 Product Images</h5>
+            
+            <div class="images-grid">
+                <div class="image-upload-box" id="box1">
+                    <input type="file" id="image1" name="main_image" accept="image/*" onchange="previewImage(this, 1)">
+                    <i class="bi bi-camera"></i>
+                    <span>Main Photo *</span>
+                </div>
+                
+                <div class="image-upload-box" id="box2">
+                    <input type="file" id="image2" name="image_2" accept="image/*" onchange="previewImage(this, 2)">
+                    <i class="bi bi-camera"></i>
+                    <span>Photo 2</span>
+                </div>
+                
+                <div class="image-upload-box" id="box3">
+                    <input type="file" id="image3" name="image_3" accept="image/*" onchange="previewImage(this, 3)">
+                    <i class="bi bi-camera"></i>
+                    <span>Photo 3</span>
+                </div>
+                
+                <div class="image-upload-box" id="box4">
+                    <input type="file" id="image4" name="image_4" accept="image/*" onchange="previewImage(this, 4)">
+                    <i class="bi bi-camera"></i>
+                    <span>Photo 4</span>
+                </div>
+            </div>
+            
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text" id="progressText">Uploading... 0%</div>
+            </div>
+        </div>
+        
+        <!-- Required Fields -->
+        <div class="form-card">
+            <h5>📋 Required Details</h5>
+            
+            <div class="form-group">
+                <label>Product Name <span class="required">*</span></label>
+                <input type="text" class="form-control" name="name" placeholder="e.g., Nike Shoes" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Price (₹) <span class="required">*</span></label>
+                <input type="number" class="form-control" name="price" placeholder="e.g., 3999" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Category <span class="required">*</span></label>
+                <select class="form-control" name="category_id" required>
+                    <option value="">Select Category</option>
+                    {% for category in categories %}
+                        <option value="{{ category.id }}">{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        
+        <!-- More Details -->
+        <div class="advanced-section">
+            <div class="advanced-header" onclick="toggleAdvanced()">
+                <span>📋 More Details (Optional)</span>
+                <i class="bi bi-chevron-down"></i>
+            </div>
+            <div class="advanced-body" id="advancedBody">
+                <div class="form-group">
+                    <label>Brand</label>
+                    <input type="text" class="form-control" name="brand" placeholder="e.g., Nike, Sony">
+                </div>
+                
+                <div class="form-group">
+                    <label>Discount Price (₹)</label>
+                    <input type="number" class="form-control" name="discount_price" placeholder="e.g., 2999">
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Stock Status</label>
+                            <select class="form-control" name="stock_status">
+                                <option value="in_stock">In Stock</option>
+                                <option value="out_of_stock">Out of Stock</option>
+                                <option value="low_stock">Low Stock</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Stock Quantity</label>
+                            <input type="number" class="form-control" name="stock_quantity" value="1" min="1">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Color</label>
+                            <input type="text" class="form-control" name="color" placeholder="e.g., Black">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Size</label>
+                            <input type="text" class="form-control" name="size" placeholder="e.g., M, L, XL">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Material</label>
+                            <input type="text" class="form-control" name="material" placeholder="e.g., Leather">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Model</label>
+                            <input type="text" class="form-control" name="model" placeholder="e.g., XR-55">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea class="form-control" name="description" rows="3" placeholder="Describe your product..."></textarea>
+                </div>
+            </div>
+        </div>
+        
+        <button type="submit" class="btn-submit" id="submitBtn">
+            <i class="bi bi-plus-circle"></i> Add Product
+        </button>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleAdvanced() {
+        const body = document.getElementById('advancedBody');
+        const header = document.querySelector('.advanced-header');
+        body.classList.toggle('open');
+        header.classList.toggle('open');
+        if (body.classList.contains('open')) {
+            body.style.display = 'block';
+        } else {
+            body.style.display = 'none';
+        }
+    }
+    
+    function previewImage(input, boxNum) {
+        const box = document.getElementById('box' + boxNum);
+        
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                // Remove old preview
+                const oldImg = box.querySelector('img');
+                const oldLabel = box.querySelector('.image-label');
+                if (oldImg) oldImg.remove();
+                if (oldLabel) oldLabel.remove();
+                
+                // Hide icon and text (keep input!)
+                const icon = box.querySelector('i');
+                const spanText = box.querySelector('span:not(.image-label)');
+                if (icon) icon.style.display = 'none';
+                if (spanText) spanText.style.display = 'none';
+                
+                // Create image
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                
+                // Create label
+                const label = document.createElement('span');
+                label.className = 'image-label';
+                label.textContent = 'Photo ' + boxNum;
+                
+                box.appendChild(img);
+                box.appendChild(label);
+                box.classList.add('has-image');
+            }
+            
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+    
+    // Show progress on submit
+    document.getElementById('productForm').addEventListener('submit', function(e) {
+        const progressContainer = document.getElementById('progressContainer');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const submitBtn = document.getElementById('submitBtn');
+        
+        progressContainer.classList.add('active');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="bi bi-hourglass"></i> Uploading...';
+        
+        let progress = 0;
+        const interval = setInterval(function() {
+            progress += 10;
+            if (progress <= 90) {
+                progressFill.style.width = progress + '%';
+                progressText.textContent = 'Uploading... ' + progress + '%';
+            }
+        }, 300);
+    });
+    
+    // Show success banner
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                {% if category == 'success' %}
+                    document.getElementById('successBanner').style.display = 'block';
+                    document.getElementById('productForm').reset();
+                    document.querySelectorAll('.image-upload-box').forEach(function(box) {
+                        const input = box.querySelector('input');
+                        box.innerHTML = '';
+                        box.appendChild(input);
+                        box.innerHTML += '<i class="bi bi-camera"></i><span>Tap to add</span>';
+                        box.classList.remove('has-image');
+                    });
+                    setTimeout(function() {
+                        document.getElementById('successBanner').style.display = 'none';
+                    }, 5000);
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</script>
+{% endblock %}

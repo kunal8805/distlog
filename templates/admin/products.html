@@ -1,0 +1,686 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Manage Products - LocalShop{% endblock %}
+
+{% block page_title %}Manage Products{% endblock %}
+
+{% block extra_css %}
+<style>
+    .filter-bar {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    
+    .filter-bar input,
+    .filter-bar select {
+        padding: 10px 15px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 14px;
+        flex: 1;
+        min-width: 150px;
+    }
+    
+    .btn-filter {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    
+    /* Bulk Actions Bar */
+    .bulk-actions {
+        background: #1e293b;
+        color: white;
+        border-radius: 15px;
+        padding: 15px 20px;
+        margin-bottom: 20px;
+        display: none;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        position: sticky;
+        top: 80px;
+        z-index: 100;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    }
+    
+    .bulk-actions.active {
+        display: flex;
+    }
+    
+    .selected-count {
+        font-weight: 700;
+        margin-right: 10px;
+    }
+    
+    .btn-bulk-approve {
+        background: #10b981;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-bulk-approve:hover {
+        background: #059669;
+    }
+    
+    .btn-bulk-reject {
+        background: #ef4444;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-bulk-reject:hover {
+        background: #dc2626;
+    }
+    
+    .table-container {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        overflow-x: auto;
+    }
+    
+    .table th {
+        border-bottom: 2px solid #e2e8f0;
+        color: #64748b;
+        font-weight: 700;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+    
+    .table td {
+        vertical-align: middle;
+        font-size: 14px;
+    }
+    
+    .product-image {
+        width: 50px;
+        height: 50px;
+        background: #f1f5f9;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+        color: #94a3b8;
+        overflow: hidden;
+    }
+    
+    .product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .product-name {
+        font-weight: 600;
+        color: #1e293b;
+    }
+    
+    .product-brand {
+        color: #64748b;
+        font-size: 12px;
+    }
+    
+    .badge-approved {
+        background: #10b981;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    
+    .badge-pending {
+        background: #f59e0b;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    
+    .badge-rejected {
+        background: #ef4444;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    
+    .badge-featured {
+        background: #8b5cf6;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    
+    .rejection-reason {
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 5px 10px;
+        border-radius: 8px;
+        font-size: 11px;
+        margin-top: 5px;
+        display: inline-block;
+    }
+    
+    .btn-action {
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-size: 12px;
+        text-decoration: none;
+        margin-right: 5px;
+        display: inline-block;
+        white-space: nowrap;
+    }
+    
+    .btn-approve {
+        background: #10b981;
+        color: white;
+    }
+    
+    .btn-approve:hover {
+        background: #059669;
+        color: white;
+    }
+    
+    .btn-reject {
+        background: #ef4444;
+        color: white;
+    }
+    
+    .btn-reject:hover {
+        background: #dc2626;
+        color: white;
+    }
+    
+    .btn-feature {
+        background: #8b5cf6;
+        color: white;
+    }
+    
+    .btn-feature:hover {
+        background: #7c3aed;
+        color: white;
+    }
+    
+    .btn-delete {
+        background: #ef4444;
+        color: white;
+    }
+    
+    .btn-delete:hover {
+        background: #dc2626;
+        color: white;
+    }
+    
+    .checkbox-input {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+    
+    .empty-state i {
+        font-size: 80px;
+        color: #94a3b8;
+        margin-bottom: 20px;
+    }
+    
+    .empty-state h4 {
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    
+    .empty-state p {
+        color: #64748b;
+    }
+    
+    /* Reject Modal */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .modal-overlay.active {
+        display: flex;
+    }
+    
+    .modal-content {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        max-width: 500px;
+        width: 90%;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    
+    .modal-content h5 {
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+    
+    .modal-content label {
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 8px;
+        display: block;
+    }
+    
+    .modal-content select,
+    .modal-content textarea {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        font-size: 14px;
+    }
+    
+    .modal-actions {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .btn-confirm-reject {
+        background: #ef4444;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        flex: 1;
+    }
+    
+    .btn-cancel-modal {
+        background: #f1f5f9;
+        color: #475569;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        flex: 1;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Filter Bar -->
+<div class="filter-bar">
+    <form action="{{ url_for('admin.products') }}" method="GET" style="display: flex; gap: 15px; flex-wrap: wrap; width: 100%;">
+        <input type="text" name="search" value="{{ search }}" placeholder="Search by product name, brand...">
+        
+        <select name="status">
+            <option value="">All Status</option>
+            <option value="approved" {% if current_status == 'approved' %}selected{% endif %}>Approved</option>
+            <option value="pending" {% if current_status == 'pending' %}selected{% endif %}>Pending</option>
+        </select>
+        
+        <select name="shop_id">
+            <option value="">All Shops</option>
+            {% for shop in shops %}
+                <option value="{{ shop.id }}" {% if current_shop_id == shop.id|string %}selected{% endif %}>{{ shop.shop_name }}</option>
+            {% endfor %}
+        </select>
+        
+        <select name="category_id">
+            <option value="">All Categories</option>
+            {% for category in categories %}
+                <option value="{{ category.id }}" {% if current_category_id == category.id|string %}selected{% endif %}>{{ category.name }}</option>
+            {% endfor %}
+        </select>
+        
+        <button type="submit" class="btn-filter">
+            <i class="bi bi-funnel"></i> Filter
+        </button>
+    </form>
+</div>
+
+<!-- Bulk Actions Bar -->
+<div class="bulk-actions" id="bulkActions">
+    <span class="selected-count" id="selectedCount">0 selected</span>
+    <button type="button" class="btn-bulk-approve" onclick="bulkApprove()">
+        <i class="bi bi-check-circle"></i> Approve Selected
+    </button>
+    <button type="button" class="btn-bulk-reject" onclick="showRejectModal()">
+        <i class="bi bi-x-circle"></i> Reject Selected
+    </button>
+    <button type="button" class="btn-bulk-approve" style="background: #2563eb;" onclick="showMoveCategoryModal()">
+        <i class="bi bi-folder-symlink"></i> Move Category
+    </button>
+</div>
+
+<!-- Products Table -->
+{% if products %}
+<div class="table-container">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>
+                    <input type="checkbox" class="checkbox-input" id="selectAll" onclick="toggleAll()">
+                </th>
+                <th>Product</th>
+                <th>Shop</th>
+                <th>Category</th>
+                <th>Tags</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Views</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+            <tr>
+                <td>
+                    <input type="checkbox" class="checkbox-input product-checkbox" value="{{ product.id }}" onchange="updateBulkBar()">
+                </td>
+                <td>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div class="product-image">
+                            {% if product.main_image %}
+                                <img src="{{ url_for('static', filename='uploads/products/' + product.main_image) }}" alt="{{ product.name }}">
+                            {% else %}
+                                <i class="bi bi-box-seam"></i>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <div class="product-name">{{ product.name }}</div>
+                            <div class="product-brand">{{ product.brand or 'Generic' }}</div>
+                            {% if product.rejection_reason %}
+                            <div class="rejection-reason">
+                                <i class="bi bi-exclamation-circle"></i> {{ product.rejection_reason }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </td>
+                <td>{{ product.shop.shop_name }}</td>
+                <td>{{ product.category.name }}</td>
+                <td>
+                    {% if product.search_tags %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle" title="{{ product.search_tags }}">✅ Set</span>
+                    {% else %}
+                        <span class="badge bg-light text-muted border">❌ None</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <strong style="color: #2563eb;">₹{{ product.current_price|int }}</strong>
+                    {% if product.discount_percentage > 0 %}
+                        <div style="font-size: 12px; color: #94a3b8; text-decoration: line-through;">₹{{ product.price|int }}</div>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if product.stock_status == 'in_stock' %}
+                        <span class="badge-approved">In Stock</span>
+                    {% elif product.stock_status == 'low_stock' %}
+                        <span class="badge-pending">Low Stock</span>
+                    {% else %}
+                        <span class="badge-featured">Out of Stock</span>
+                    {% endif %}
+                </td>
+                <td>{{ product.views }}</td>
+                <td>
+                    {% if product.rejection_reason %}
+                        <span class="badge-rejected">Rejected</span>
+                    {% elif product.is_approved %}
+                        <span class="badge-approved">Approved</span>
+                    {% else %}
+                        <span class="badge-pending">Pending</span>
+                    {% endif %}
+                    
+                    {% if product.is_featured %}
+                        <span class="badge-featured">Featured</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('admin.product_tags', product_id=product.id) }}" class="btn-action" style="background: #e0e7ff; color: #2563eb;">
+                        <i class="bi bi-tag"></i> Tags
+                    </a>
+
+                    {% if not product.is_approved %}
+                    <a href="{{ url_for('admin.approve_product', product_id=product.id) }}" class="btn-action btn-approve"
+                       onclick="return confirm('Approve this product?')">
+                        <i class="bi bi-check"></i> Approve
+                    </a>
+                    <button type="button" class="btn-action btn-reject" onclick="showSingleRejectModal({{ product.id }})">
+                        <i class="bi bi-x"></i> Reject
+                    </button>
+                    {% endif %}
+                    
+                    <a href="{{ url_for('admin.toggle_featured', product_id=product.id) }}" class="btn-action btn-feature"
+                       onclick="return confirm('Toggle featured status?')">
+                        <i class="bi bi-star"></i> Feature
+                    </a>
+                    
+                    <a href="{{ url_for('admin.delete_product', product_id=product.id) }}" class="btn-action btn-delete"
+                       onclick="return confirm('Delete this product?')">
+                        <i class="bi bi-trash"></i> Delete
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% else %}
+<div class="table-container">
+    <div class="empty-state">
+        <i class="bi bi-box-seam"></i>
+        <h4>No Products Found</h4>
+        <p>No products match your filters.</p>
+    </div>
+</div>
+{% endif %}
+
+<!-- Reject Modal -->
+<div class="modal-overlay" id="rejectModal">
+    <div class="modal-content">
+        <h5><i class="bi bi-x-circle"></i> Reject Product(s)</h5>
+        
+        <label>Reason:</label>
+        <select id="rejectionReason">
+            <option value="Poor photo quality">Poor photo quality</option>
+            <option value="Wrong category">Wrong category</option>
+            <option value="Duplicate product">Duplicate product</option>
+            <option value="Fake/banned product">Fake/banned product</option>
+            <option value="Incorrect price">Incorrect price</option>
+            <option value="Incomplete information">Incomplete information</option>
+            <option value="Other">Other</option>
+        </select>
+        
+        <label>Comment (Optional):</label>
+        <textarea id="rejectionComment" rows="3" placeholder="Add more details..."></textarea>
+        
+        <div class="modal-actions">
+            <button type="button" class="btn-cancel-modal" onclick="closeRejectModal()">Cancel</button>
+            <button type="button" class="btn-confirm-reject" onclick="confirmReject()">Reject</button>
+        </div>
+    </div>
+</div>
+
+<!-- Move Category Modal -->
+<div class="modal-overlay" id="moveCategoryModal">
+    <div class="modal-content">
+        <h5><i class="bi bi-folder-symlink"></i> Bulk Move Category</h5>
+        <p class="text-muted small">Select new category for the checked products.</p>
+        
+        <form action="{{ url_for('admin.bulk_move_category') }}" method="POST" id="bulkMoveCategoryForm">
+            <input type="hidden" name="product_ids" id="bulkMoveCategoryIds">
+            
+            <label>Select Target Category:</label>
+            <select name="new_category_id" required style="width: 100%; padding: 12px; border-radius: 10px; border: 2px solid #e2e8f0; margin-bottom: 20px;">
+                <option value="">-- Choose Category --</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.id }}">{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+            
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel-modal" onclick="closeMoveCategoryModal()">Cancel</button>
+                <button type="submit" class="btn-confirm-reject" style="background: #2563eb;">Move Products</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Hidden form for bulk actions -->
+<form id="bulkApproveForm" action="{{ url_for('admin.bulk_approve_products') }}" method="POST" style="display: none;">
+    <input type="hidden" name="product_ids" id="bulkApproveIds">
+</form>
+
+<form id="bulkRejectForm" action="{{ url_for('admin.bulk_reject_products') }}" method="POST" style="display: none;">
+    <input type="hidden" name="product_ids" id="bulkRejectIds">
+    <input type="hidden" name="rejection_reason" id="bulkRejectReason">
+    <input type="hidden" name="rejection_comment" id="bulkRejectComment">
+</form>
+
+<form id="singleRejectForm" action="" method="POST" style="display: none;">
+    <input type="hidden" name="rejection_reason" id="singleRejectReason">
+    <input type="hidden" name="rejection_comment" id="singleRejectComment">
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let singleProductId = null;
+    
+    function getSelectedIds() {
+        const checkboxes = document.querySelectorAll('.product-checkbox:checked');
+        return Array.from(checkboxes).map(cb => cb.value);
+    }
+    
+    function updateBulkBar() {
+        const selected = getSelectedIds();
+        const bulkBar = document.getElementById('bulkActions');
+        const countSpan = document.getElementById('selectedCount');
+        
+        if (selected.length > 0) {
+            bulkBar.classList.add('active');
+            countSpan.textContent = selected.length + ' selected';
+        } else {
+            bulkBar.classList.remove('active');
+        }
+    }
+    
+    function toggleAll() {
+        const selectAll = document.getElementById('selectAll');
+        const checkboxes = document.querySelectorAll('.product-checkbox');
+        checkboxes.forEach(cb => cb.checked = selectAll.checked);
+        updateBulkBar();
+    }
+    
+    function bulkApprove() {
+        const selected = getSelectedIds();
+        if (selected.length === 0) {
+            alert('No products selected.');
+            return;
+        }
+        
+        if (!confirm('Approve ' + selected.length + ' products?')) {
+            return;
+        }
+        
+        document.getElementById('bulkApproveIds').value = selected.join(',');
+        document.getElementById('bulkApproveForm').submit();
+    }
+    
+    function showRejectModal() {
+        const selected = getSelectedIds();
+        if (selected.length === 0) {
+            alert('No products selected.');
+            return;
+        }
+        singleProductId = null;
+        document.getElementById('rejectModal').classList.add('active');
+    }
+    
+    function showSingleRejectModal(productId) {
+        singleProductId = productId;
+        document.getElementById('rejectModal').classList.add('active');
+    }
+    
+    function closeRejectModal() {
+        document.getElementById('rejectModal').classList.remove('active');
+        singleProductId = null;
+    }
+
+    function showMoveCategoryModal() {
+        const selected = getSelectedIds();
+        if (selected.length === 0) {
+            alert('No products selected.');
+            return;
+        }
+        document.getElementById('bulkMoveCategoryIds').value = selected.join(',');
+        document.getElementById('moveCategoryModal').classList.add('active');
+    }
+
+    function closeMoveCategoryModal() {
+        document.getElementById('moveCategoryModal').classList.remove('active');
+    }
+    
+    function confirmReject() {
+        const reason = document.getElementById('rejectionReason').value;
+        const comment = document.getElementById('rejectionComment').value;
+        
+        if (singleProductId) {
+            document.getElementById('singleRejectForm').action = '/admin/products/' + singleProductId + '/reject';
+            document.getElementById('singleRejectReason').value = reason;
+            document.getElementById('singleRejectComment').value = comment;
+            document.getElementById('singleRejectForm').submit();
+        } else {
+            const selected = getSelectedIds();
+            document.getElementById('bulkRejectIds').value = selected.join(',');
+            document.getElementById('bulkRejectReason').value = reason;
+            document.getElementById('bulkRejectComment').value = comment;
+            document.getElementById('bulkRejectForm').submit();
+        }
+    }
+</script>
+{% endblock %}

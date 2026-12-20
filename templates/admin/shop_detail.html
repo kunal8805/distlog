@@ -1,0 +1,1050 @@
+{% extends "admin_base.html" %}
+
+{% block title %}{{ shop.shop_name }} - Shop Details{% endblock %}
+
+{% block page_title %}Shop Details{% endblock %}
+
+{% block extra_css %}
+<style>
+    .back-link {
+        color: #64748b;
+        text-decoration: none;
+        font-weight: 600;
+        margin-bottom: 20px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+    }
+    
+    .back-link:hover {
+        color: #2563eb;
+    }
+    
+    /* Shop Header */
+    .shop-header-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+    }
+    
+    .shop-cover-large {
+        height: 200px;
+        background: linear-gradient(135deg, #2563eb 0%, #10b981 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .shop-cover-large img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .shop-header-body {
+        padding: 25px;
+        display: flex;
+        gap: 20px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        margin-top: -60px;
+        position: relative;
+    }
+    
+    .shop-logo-large {
+        width: 110px;
+        height: 110px;
+        background: white;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 45px;
+        color: #2563eb;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        border: 4px solid white;
+        flex-shrink: 0;
+    }
+    
+    .shop-logo-large img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .shop-header-info {
+        flex: 1;
+        min-width: 250px;
+        padding-top: 60px;
+    }
+    
+    .shop-header-info h2 {
+        font-weight: 800;
+        color: #1e293b;
+        margin: 0 0 5px;
+    }
+    
+    .shop-header-info .shop-location {
+        color: #64748b;
+        margin-bottom: 10px;
+        font-size: 14px;
+    }
+    
+    .shop-meta-row {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+    }
+    
+    .meta-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+    
+    .meta-approved {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .meta-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+    
+    .meta-rejected {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    
+    .meta-suspended {
+        background: #e5e7eb;
+        color: #374151;
+    }
+    
+    .meta-inactive {
+        background: #f1f5f9;
+        color: #64748b;
+    }
+    
+    /* Owner Card */
+    .owner-card {
+        background: #f8fafc;
+        border-radius: 15px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+    
+    .owner-avatar-lg {
+        width: 55px;
+        height: 55px;
+        background: #2563eb;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 22px;
+        flex-shrink: 0;
+    }
+    
+    .owner-details-lg {
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .owner-username-lg {
+        font-weight: 800;
+        color: #1e293b;
+        font-size: 16px;
+    }
+    
+    .owner-meta-lg {
+        color: #64748b;
+        font-size: 13px;
+        margin-top: 3px;
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .owner-meta-lg span {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    /* Shop Gallery */
+    .shop-gallery-detail {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+    }
+    
+    .shop-gallery-detail h5 {
+        font-weight: 700;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .shop-gallery-detail h5 i {
+        color: #2563eb;
+    }
+    
+    .shop-gallery-detail-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+    }
+    
+    .shop-photo-detail {
+        aspect-ratio: 4/3;
+        background: #f1f5f9;
+        border-radius: 12px;
+        overflow: hidden;
+        cursor: pointer;
+        transition: transform 0.3s;
+    }
+    
+    .shop-photo-detail:hover {
+        transform: scale(1.03);
+    }
+    
+    .shop-photo-detail img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .shop-photo-empty {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #cbd5e1;
+        font-size: 40px;
+    }
+    
+    /* Section Card */
+    .section-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+    }
+    
+    .section-card h5 {
+        font-weight: 700;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #f1f5f9;
+    }
+    
+    .section-card h5 i {
+        color: #2563eb;
+    }
+    
+    /* Info Grid */
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+    }
+    
+    .info-item {
+        padding: 12px;
+        background: #f8fafc;
+        border-radius: 10px;
+    }
+    
+    .info-item .label {
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 5px;
+    }
+    
+    .info-item .value {
+        color: #1e293b;
+        font-weight: 600;
+        font-size: 14px;
+        word-break: break-word;
+    }
+    
+    /* Stats Row */
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+    
+    .stat-box {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    
+    .stat-box .stat-value {
+        font-size: 28px;
+        font-weight: 800;
+        color: #1e293b;
+        line-height: 1;
+    }
+    
+    .stat-box .stat-label {
+        color: #64748b;
+        font-size: 12px;
+        margin-top: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 25px;
+    }
+    
+    .btn-action-lg {
+        padding: 12px 24px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s;
+        border: none;
+        cursor: pointer;
+    }
+    
+    .btn-approve-lg {
+        background: #10b981;
+        color: white;
+    }
+    
+    .btn-approve-lg:hover {
+        background: #059669;
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    .btn-reject-lg {
+        background: #ef4444;
+        color: white;
+    }
+    
+    .btn-reject-lg:hover {
+        background: #dc2626;
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    .btn-suspend-lg {
+        background: #f59e0b;
+        color: white;
+    }
+    
+    .btn-suspend-lg:hover {
+        background: #d97706;
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    .btn-unsuspend-lg {
+        background: #10b981;
+        color: white;
+    }
+    
+    .btn-unsuspend-lg:hover {
+        background: #059669;
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    .btn-delete-lg {
+        background: #ef4444;
+        color: white;
+    }
+    
+    .btn-delete-lg:hover {
+        background: #dc2626;
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    /* Tabs */
+    .review-tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+    
+    .review-tab {
+        padding: 10px 20px;
+        border-radius: 50px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        color: #475569;
+        background: #f1f5f9;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .review-tab:hover {
+        background: #e2e8f0;
+        color: #2563eb;
+    }
+    
+    .review-tab.active {
+        background: #2563eb;
+        color: white;
+    }
+    
+    /* Product List */
+    .product-row {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 12px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    
+    .product-row:last-child {
+        border-bottom: none;
+    }
+    
+    .product-thumb {
+        width: 50px;
+        height: 50px;
+        background: #f1f5f9;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        color: #94a3b8;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+    
+    .product-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .product-info-sm {
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .product-info-sm .name {
+        font-weight: 700;
+        color: #1e293b;
+        font-size: 14px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .product-info-sm .brand {
+        color: #64748b;
+        font-size: 12px;
+        margin-top: 2px;
+    }
+    
+    .product-price-sm {
+        font-weight: 700;
+        color: #2563eb;
+        margin-right: 10px;
+    }
+    
+    /* Review Card */
+    .review-item {
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 18px;
+        margin-bottom: 12px;
+    }
+    
+    .review-item:last-child {
+        margin-bottom: 0;
+    }
+    
+    .review-header-sm {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    
+    .review-author-sm {
+        font-weight: 700;
+        color: #1e293b;
+        font-size: 14px;
+    }
+    
+    .review-rating-sm {
+        color: #f59e0b;
+    }
+    
+    .review-comment-sm {
+        color: #475569;
+        font-size: 14px;
+        line-height: 1.5;
+        margin-bottom: 8px;
+    }
+    
+    .review-date-sm {
+        color: #94a3b8;
+        font-size: 11px;
+    }
+    
+    .flagged-badge {
+        background: #ef4444;
+        color: white;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 700;
+        margin-left: 8px;
+    }
+    
+    /* Empty State */
+    .empty-state-sm {
+        text-align: center;
+        padding: 30px 20px;
+        color: #64748b;
+    }
+    
+    .empty-state-sm i {
+        font-size: 50px;
+        color: #cbd5e1;
+        margin-bottom: 10px;
+        display: block;
+    }
+    
+    /* Rejection Reason Banner */
+    .rejection-banner {
+        background: #fee2e2;
+        border: 1px solid #fca5a5;
+        color: #991b1b;
+        padding: 15px 20px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    
+    .rejection-banner i {
+        font-size: 22px;
+        flex-shrink: 0;
+    }
+    
+    /* Lightbox */
+    .lightbox {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.9);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+    
+    .lightbox.active {
+        display: flex;
+    }
+    
+    .lightbox img {
+        max-width: 90%;
+        max-height: 90%;
+        object-fit: contain;
+        border-radius: 12px;
+    }
+    
+    .lightbox-close {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: white;
+        border: none;
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    @media (max-width: 768px) {
+        .shop-header-body {
+            flex-direction: column;
+            text-align: center;
+            align-items: center;
+        }
+        
+        .shop-header-info {
+            padding-top: 0;
+        }
+        
+        .shop-gallery-detail-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .shop-meta-row {
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Back Link -->
+<a href="{{ url_for('admin.shops') }}" class="back-link">
+    <i class="bi bi-arrow-left"></i> Back to All Shops
+</a>
+
+<!-- Rejection Reason Banner (if rejected) -->
+{% if shop.rejection_reason and not shop.is_approved %}
+<div class="rejection-banner">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <div>
+        <strong>Shop Rejected:</strong> {{ shop.rejection_reason }}
+    </div>
+</div>
+{% endif %}
+
+<!-- Shop Header Card -->
+<div class="shop-header-card">
+    <div class="shop-cover-large">
+        {% if shop.cover_photo %}
+            <img src="{{ url_for('static', filename='uploads/shops/' + shop.cover_photo) }}" alt="{{ shop.shop_name }}">
+        {% endif %}
+    </div>
+    
+    <div class="shop-header-body">
+        <div class="shop-logo-large">
+            {% if shop.logo %}
+                <img src="{{ url_for('static', filename='uploads/shops/' + shop.logo) }}" alt="{{ shop.shop_name }}">
+            {% else %}
+                <i class="bi bi-shop"></i>
+            {% endif %}
+        </div>
+        
+        <div class="shop-header-info">
+            <h2>{{ shop.shop_name }}</h2>
+            <div class="shop-location">
+                <i class="bi bi-geo-alt"></i> {{ shop.address }}, {{ shop.city }}{% if shop.state %}, {{ shop.state }}{% endif %} {{ shop.pincode or '' }}
+            </div>
+            
+            <div class="shop-meta-row">
+                {% if shop.is_suspended %}
+                    <span class="meta-badge meta-suspended"><i class="bi bi-pause-circle"></i> Suspended</span>
+                {% elif shop.is_approved %}
+                    <span class="meta-badge meta-approved"><i class="bi bi-check-circle"></i> Approved</span>
+                {% elif shop.rejection_reason %}
+                    <span class="meta-badge meta-rejected"><i class="bi bi-x-circle"></i> Rejected</span>
+                {% else %}
+                    <span class="meta-badge meta-pending"><i class="bi bi-clock"></i> Pending</span>
+                {% endif %}
+                
+                <span class="meta-badge meta-inactive">
+                    <i class="bi bi-calendar"></i> {{ shop.created_at|date_format }}
+                </span>
+                
+                {% if shop.review_count > 0 %}
+                <span class="meta-badge meta-approved">
+                    <i class="bi bi-star-fill"></i> {{ shop.average_rating }} ({{ shop.review_count }})
+                </span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Owner Card -->
+{% if shop.owner %}
+<div class="owner-card">
+    <div class="owner-avatar-lg">
+        {{ shop.owner.username[0]|upper }}
+    </div>
+    <div class="owner-details-lg">
+        <div class="owner-username-lg">
+            <i class="bi bi-person-circle"></i> {{ shop.owner.username }}
+        </div>
+        <div class="owner-meta-lg">
+            <span><i class="bi bi-telephone"></i> {{ shop.owner.phone }}</span>
+            {% if shop.owner.email %}
+            <span><i class="bi bi-envelope"></i> {{ shop.owner.email }}</span>
+            {% endif %}
+            <span><i class="bi bi-shop"></i> Owns {{ shop.owner.shops|length }} shop{{ 's' if shop.owner.shops|length != 1 else '' }}</span>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="owner-card" style="background: #fef3c7;">
+    <div class="owner-avatar-lg" style="background: #f59e0b;">
+        <i class="bi bi-exclamation-triangle"></i>
+    </div>
+    <div class="owner-details-lg">
+        <div class="owner-username-lg" style="color: #92400e;">No Owner Linked</div>
+        <div class="owner-meta-lg" style="color: #92400e;">
+            This is an old shop that needs migration to a user account.
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Action Buttons -->
+<div class="action-buttons">
+    {% if not shop.is_approved and not shop.is_suspended %}
+        <a href="{{ url_for('admin.approve_shop', shop_id=shop.id) }}" class="btn-action-lg btn-approve-lg"
+           onclick="return confirm('Approve this shop?')">
+            <i class="bi bi-check-circle"></i> Approve Shop
+        </a>
+        <a href="{{ url_for('admin.reject_shop', shop_id=shop.id) }}" class="btn-action-lg btn-reject-lg"
+           onclick="return confirm('Reject this shop?')">
+            <i class="bi bi-x-circle"></i> Reject Shop
+        </a>
+    {% endif %}
+    
+    {% if shop.is_suspended %}
+        <a href="{{ url_for('admin.unsuspend_shop', shop_id=shop.id) }}" class="btn-action-lg btn-unsuspend-lg"
+           onclick="return confirm('Unsuspend this shop?')">
+            <i class="bi bi-play-circle"></i> Unsuspend Shop
+        </a>
+    {% elif shop.is_approved %}
+        <a href="{{ url_for('admin.suspend_shop', shop_id=shop.id) }}" class="btn-action-lg btn-suspend-lg"
+           onclick="return confirm('Suspend this shop?')">
+            <i class="bi bi-pause-circle"></i> Suspend Shop
+        </a>
+    {% endif %}
+    
+    <a href="{{ url_for('admin.delete_shop', shop_id=shop.id) }}" class="btn-action-lg btn-delete-lg"
+       onclick="return confirm('Delete this shop? This cannot be undone.')">
+        <i class="bi bi-trash"></i> Delete Shop
+    </a>
+</div>
+
+<!-- Stats Row -->
+<div class="stats-row">
+    <div class="stat-box">
+        <div class="stat-value">{{ products|length }}</div>
+        <div class="stat-label">Products</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-value">{{ orders|length }}</div>
+        <div class="stat-label">Orders</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-value">{{ shop.total_views }}</div>
+        <div class="stat-label">Views</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-value">{{ shop_reviews|length + product_reviews|length }}</div>
+        <div class="stat-label">Reviews</div>
+    </div>
+</div>
+
+<!-- Shop Gallery -->
+{% if shop.shop_photo_1 or shop.shop_photo_2 or shop.shop_photo_3 %}
+<div class="shop-gallery-detail">
+    <h5><i class="bi bi-images"></i> Shop Gallery</h5>
+    <div class="shop-gallery-detail-grid">
+        <div class="shop-photo-detail {% if not shop.shop_photo_1 %}shop-photo-empty{% endif %}"
+             {% if shop.shop_photo_1 %}onclick="openLightbox('{{ url_for('static', filename='uploads/shops/' + shop.shop_photo_1) }}')"{% endif %}>
+            {% if shop.shop_photo_1 %}
+                <img src="{{ url_for('static', filename='uploads/shops/' + shop.shop_photo_1) }}" alt="Shop Photo 1">
+            {% else %}
+                <i class="bi bi-image"></i>
+            {% endif %}
+        </div>
+        
+        <div class="shop-photo-detail {% if not shop.shop_photo_2 %}shop-photo-empty{% endif %}"
+             {% if shop.shop_photo_2 %}onclick="openLightbox('{{ url_for('static', filename='uploads/shops/' + shop.shop_photo_2) }}')"{% endif %}>
+            {% if shop.shop_photo_2 %}
+                <img src="{{ url_for('static', filename='uploads/shops/' + shop.shop_photo_2) }}" alt="Shop Photo 2">
+            {% else %}
+                <i class="bi bi-image"></i>
+            {% endif %}
+        </div>
+        
+        <div class="shop-photo-detail {% if not shop.shop_photo_3 %}shop-photo-empty{% endif %}"
+             {% if shop.shop_photo_3 %}onclick="openLightbox('{{ url_for('static', filename='uploads/shops/' + shop.shop_photo_3) }}')"{% endif %}>
+            {% if shop.shop_photo_3 %}
+                <img src="{{ url_for('static', filename='uploads/shops/' + shop.shop_photo_3) }}" alt="Shop Photo 3">
+            {% else %}
+                <i class="bi bi-image"></i>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Shop Info -->
+<div class="section-card">
+    <h5><i class="bi bi-info-circle"></i> Shop Information</h5>
+    <div class="info-grid">
+        <div class="info-item">
+            <div class="label">Owner Name</div>
+            <div class="value">{{ shop.owner.username if shop.owner else 'N/A' }}</div>
+        </div>
+        <div class="info-item">
+            <div class="label">Phone</div>
+            <div class="value">{{ shop.owner.phone if shop.owner else 'N/A' }}</div>
+        </div>
+        {% if shop.email %}
+        <div class="info-item">
+            <div class="label">Email</div>
+            <div class="value">{{ shop.email }}</div>
+        </div>
+        {% endif %}
+        {% if shop.whatsapp_number %}
+        <div class="info-item">
+            <div class="label">WhatsApp</div>
+            <div class="value">{{ shop.whatsapp_number }}</div>
+        </div>
+        {% endif %}
+        <div class="info-item">
+            <div class="label">Opening Hours</div>
+            <div class="value">{{ shop.opening_time }} - {{ shop.closing_time }}</div>
+        </div>
+        <div class="info-item">
+            <div class="label">Working Days</div>
+            <div class="value">{{ shop.working_days }}</div>
+        </div>
+        <div class="info-item">
+            <div class="label">City</div>
+            <div class="value">{{ shop.city }}{% if shop.state %}, {{ shop.state }}{% endif %}</div>
+        </div>
+        <div class="info-item">
+            <div class="label">Pincode</div>
+            <div class="value">{{ shop.pincode or 'N/A' }}</div>
+        </div>
+        <div class="info-item">
+            <div class="label">Subscription</div>
+            <div class="value">{{ shop.subscription_plan|title }}</div>
+        </div>
+        <div class="info-item">
+            <div class="label">Trial Ends</div>
+            <div class="value">{{ shop.trial_end|date_format if shop.trial_end else 'N/A' }}</div>
+        </div>
+    </div>
+    
+    {% if shop.description %}
+    <div style="margin-top: 15px; padding: 15px; background: #f8fafc; border-radius: 10px;">
+        <div class="label" style="color: #64748b; font-size: 12px; font-weight: 600; text-transform: uppercase; margin-bottom: 5px;">About Shop</div>
+        <div style="color: #475569; line-height: 1.6;">{{ shop.description }}</div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Products -->
+<div class="section-card">
+    <h5><i class="bi bi-box-seam"></i> Products ({{ products|length }})</h5>
+    {% if products %}
+        {% for product in products[:20] %}
+        <div class="product-row">
+            <div class="product-thumb">
+                {% if product.main_image %}
+                    <img src="{{ url_for('static', filename='uploads/products/' + product.main_image) }}" alt="{{ product.name }}">
+                {% else %}
+                    <i class="bi bi-box-seam"></i>
+                {% endif %}
+            </div>
+            <div class="product-info-sm">
+                <div class="name">{{ product.name }}</div>
+                <div class="brand">{{ product.brand or 'Generic' }} • {{ product.category.name if product.category else 'N/A' }}</div>
+            </div>
+            <div class="product-price-sm">₹{{ product.current_price|int }}</div>
+            {% if product.is_approved %}
+                <span class="meta-badge meta-approved" style="font-size: 11px;">Approved</span>
+            {% else %}
+                <span class="meta-badge meta-pending" style="font-size: 11px;">Pending</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+        
+        {% if products|length > 20 %}
+        <div style="text-align: center; margin-top: 15px;">
+            <a href="{{ url_for('admin.products', shop_id=shop.id) }}" class="btn btn-sm btn-outline-primary">
+                View All {{ products|length }} Products
+            </a>
+        </div>
+        {% endif %}
+    {% else %}
+        <div class="empty-state-sm">
+            <i class="bi bi-box-seam"></i>
+            <p>No products yet</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Reviews -->
+<div class="section-card">
+    <h5><i class="bi bi-star"></i> Reviews</h5>
+    
+    <!-- Tabs -->
+    <div class="review-tabs">
+        <a href="?type=shop" class="review-tab {% if not request.args.get('type') or request.args.get('type') == 'shop' %}active{% endif %}">
+            <i class="bi bi-shop"></i> Shop Reviews ({{ shop_reviews|length }})
+        </a>
+        <a href="?type=product" class="review-tab {% if request.args.get('type') == 'product' %}active{% endif %}">
+            <i class="bi bi-box-seam"></i> Product Reviews ({{ product_reviews|length }})
+        </a>
+    </div>
+    
+    {% set current_type = request.args.get('type', 'shop') %}
+    {% if current_type == 'product' %}
+        {% set active_reviews = product_reviews %}
+    {% else %}
+        {% set active_reviews = shop_reviews %}
+    {% endif %}
+    
+    {% if active_reviews %}
+        {% for review in active_reviews[:10] %}
+        <div class="review-item">
+            <div class="review-header-sm">
+                <div class="review-author-sm">
+                    {{ review.customer.name if review.customer else 'Anonymous' }}
+                    {% if review.is_flagged %}
+                    <span class="flagged-badge"><i class="bi bi-flag-fill"></i> Flagged</span>
+                    {% endif %}
+                </div>
+                <div class="review-rating-sm">
+                    {% for i in range(5) %}
+                        {% if i < review.rating %}
+                            <i class="bi bi-star-fill"></i>
+                        {% else %}
+                            <i class="bi bi-star"></i>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            
+            {% if current_type == 'product' and review.product %}
+            <div style="color: #2563eb; font-size: 12px; margin-bottom: 5px;">
+                <i class="bi bi-box-seam"></i> {{ review.product.name }}
+            </div>
+            {% endif %}
+            
+            {% if review.comment %}
+            <div class="review-comment-sm">{{ review.comment }}</div>
+            {% endif %}
+            
+            <div class="review-date-sm">
+                <i class="bi bi-calendar"></i> {{ review.created_at|date_format }}
+            </div>
+        </div>
+        {% endfor %}
+        
+        {% if active_reviews|length > 10 %}
+        <div style="text-align: center; margin-top: 15px;">
+            <a href="{{ url_for('admin.shop_reviews', shop_id=shop.id) }}" class="btn btn-sm btn-outline-primary">
+                View All Reviews
+            </a>
+        </div>
+        {% endif %}
+    {% else %}
+        <div class="empty-state-sm">
+            <i class="bi bi-star"></i>
+            <p>No {{ 'product' if current_type == 'product' else 'shop' }} reviews yet</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Subscription History -->
+{% if subscriptions %}
+<div class="section-card">
+    <h5><i class="bi bi-credit-card"></i> Subscription History</h5>
+    {% for sub in subscriptions %}
+    <div class="review-item">
+        <div class="review-header-sm">
+            <div class="review-author-sm">
+                {{ sub.plan|title }} Plan — ₹{{ sub.amount|int }}
+            </div>
+            <span class="meta-badge 
+                {% if sub.payment_status == 'success' %}meta-approved
+                {% elif sub.payment_status == 'pending' %}meta-pending
+                {% else %}meta-rejected{% endif %}"
+                style="font-size: 11px;">
+                {{ sub.payment_status|title }}
+            </span>
+        </div>
+        <div class="review-date-sm">
+            <i class="bi bi-calendar"></i> {{ sub.start_date|date_format }} → {{ sub.end_date|date_format }}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" onclick="closeLightbox()">
+        <i class="bi bi-x-lg"></i>
+    </button>
+    <img src="" alt="Photo" id="lightboxImg" onclick="event.stopPropagation()">
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function openLightbox(imageUrl) {
+        document.getElementById('lightboxImg').src = imageUrl;
+        document.getElementById('lightbox').classList.add('active');
+    }
+    
+    function closeLightbox() {
+        document.getElementById('lightbox').classList.remove('active');
+    }
+    
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeLightbox();
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,705 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Product Reviews - LocalShop{% endblock %}
+
+{% block page_title %}Product Reviews{% endblock %}
+
+{% block extra_css %}
+<style>
+    .back-link {
+        color: #64748b;
+        text-decoration: none;
+        font-weight: 600;
+        margin-bottom: 20px;
+        display: inline-block;
+        font-size: 14px;
+    }
+    
+    .back-link:hover {
+        color: #2563eb;
+    }
+    
+    /* Product Header */
+    .product-header {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    
+    .product-image-large {
+        width: 100px;
+        height: 100px;
+        background: #f1f5f9;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 45px;
+        color: #94a3b8;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+    
+    .product-image-large img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .product-info {
+        flex: 1;
+        min-width: 200px;
+    }
+    
+    .product-name {
+        font-size: 24px;
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 5px;
+    }
+    
+    .product-brand {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+    
+    .product-meta {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        font-size: 13px;
+        color: #64748b;
+    }
+    
+    .product-meta span {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    /* Rating Summary */
+    .rating-summary {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        flex-wrap: wrap;
+    }
+    
+    .average-rating {
+        text-align: center;
+        min-width: 150px;
+    }
+    
+    .average-rating .number {
+        font-size: 50px;
+        font-weight: 800;
+        color: #1e293b;
+        line-height: 1;
+    }
+    
+    .average-rating .stars {
+        color: #f59e0b;
+        font-size: 20px;
+        margin: 10px 0 5px;
+    }
+    
+    .average-rating .count {
+        color: #64748b;
+        font-size: 14px;
+    }
+    
+    .rating-bars {
+        flex: 1;
+        min-width: 200px;
+    }
+    
+    .rating-bar-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+        font-size: 13px;
+    }
+    
+    .rating-bar-row .star-label {
+        width: 40px;
+        color: #64748b;
+        font-weight: 600;
+    }
+    
+    .rating-bar {
+        flex: 1;
+        height: 8px;
+        background: #e2e8f0;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    
+    .rating-bar-fill {
+        height: 100%;
+        background: #f59e0b;
+        border-radius: 10px;
+    }
+    
+    .rating-bar-row .bar-count {
+        width: 40px;
+        color: #64748b;
+        text-align: right;
+        font-size: 13px;
+    }
+    
+    /* Review Card */
+    .review-card {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 15px;
+        border-left: 4px solid transparent;
+        transition: all 0.3s;
+    }
+    
+    .review-card:hover {
+        box-shadow: 0 5px 20px rgba(0,0,0,0.12);
+    }
+    
+    .review-card.flagged {
+        border-left-color: #ef4444;
+        background: #fef2f2;
+    }
+    
+    .review-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .reviewer-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: 1;
+    }
+    
+    .reviewer-avatar {
+        width: 45px;
+        height: 45px;
+        background: #2563eb;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+    
+    .reviewer-details {
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .reviewer-name {
+        font-weight: 700;
+        color: #1e293b;
+        font-size: 15px;
+    }
+    
+    .reviewer-email {
+        color: #64748b;
+        font-size: 12px;
+    }
+    
+    .review-meta {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .review-rating {
+        color: #f59e0b;
+        font-size: 16px;
+    }
+    
+    .flagged-badge {
+        background: #ef4444;
+        color: white;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    
+    /* Flag Reason */
+    .flag-reason {
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 10px 15px;
+        border-radius: 8px;
+        font-size: 13px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    /* Review Comment */
+    .review-comment {
+        color: #475569;
+        line-height: 1.6;
+        margin-bottom: 15px;
+        font-size: 14px;
+        padding: 12px;
+        background: #f8fafc;
+        border-radius: 8px;
+    }
+    
+    .review-comment.empty {
+        font-style: italic;
+        color: #94a3b8;
+    }
+    
+    /* Shop Reply */
+    .shop-reply {
+        background: #e0e7ff;
+        border-radius: 10px;
+        padding: 12px 15px;
+        margin-bottom: 15px;
+        border-left: 3px solid #2563eb;
+    }
+    
+    .shop-reply strong {
+        color: #2563eb;
+        font-size: 12px;
+        display: block;
+        margin-bottom: 5px;
+    }
+    
+    .shop-reply p {
+        margin: 0;
+        color: #475569;
+        font-size: 13px;
+    }
+    
+    /* Actions */
+    .review-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        padding-top: 15px;
+        border-top: 1px solid #f1f5f9;
+    }
+    
+    .btn-action {
+        padding: 7px 14px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: all 0.3s;
+    }
+    
+    .btn-flag {
+        background: #fef3c7;
+        color: #92400e;
+    }
+    
+    .btn-flag:hover {
+        background: #f59e0b;
+        color: white;
+    }
+    
+    .btn-unflag {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .btn-unflag:hover {
+        background: #10b981;
+        color: white;
+    }
+    
+    .btn-delete {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    
+    .btn-delete:hover {
+        background: #ef4444;
+        color: white;
+    }
+    
+    .btn-view-product {
+        background: #dbeafe;
+        color: #1e40af;
+        margin-left: auto;
+    }
+    
+    .btn-view-product:hover {
+        background: #2563eb;
+        color: white;
+    }
+    
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    
+    .empty-state i {
+        font-size: 80px;
+        color: #cbd5e1;
+        margin-bottom: 20px;
+    }
+    
+    .empty-state h4 {
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: #1e293b;
+    }
+    
+    .empty-state p {
+        color: #64748b;
+    }
+    
+    /* Flag Modal */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .modal-overlay.active {
+        display: flex;
+    }
+    
+    .modal-content {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        max-width: 500px;
+        width: 90%;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    
+    .modal-content h5 {
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+    
+    .modal-content label {
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 8px;
+        display: block;
+    }
+    
+    .modal-content select {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        font-family: inherit;
+        font-size: 14px;
+    }
+    
+    .modal-actions {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .btn-confirm {
+        background: #ef4444;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        flex: 1;
+    }
+    
+    .btn-cancel {
+        background: #f1f5f9;
+        color: #475569;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        flex: 1;
+    }
+    
+    @media (max-width: 768px) {
+        .product-header {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .rating-summary {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .btn-view-product {
+            margin-left: 0;
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Back Link -->
+<a href="{{ url_for('admin.reviews') }}" class="back-link">
+    <i class="bi bi-arrow-left"></i> Back to All Reviews
+</a>
+
+<!-- Product Header -->
+<div class="product-header">
+    <div class="product-image-large">
+        {% if product.main_image %}
+            <img src="{{ url_for('static', filename='uploads/products/' + product.main_image) }}" alt="{{ product.name }}">
+        {% else %}
+            <i class="bi bi-box-seam"></i>
+        {% endif %}
+    </div>
+    
+    <div class="product-info">
+        <div class="product-name">{{ product.name }}</div>
+        <div class="product-brand">{{ product.brand or 'Generic' }}</div>
+        <div class="product-meta">
+            <span><i class="bi bi-shop"></i> {{ product.shop.shop_name }}</span>
+            <span><i class="bi bi-tag"></i> {{ product.category.name }}</span>
+            <span><i class="bi bi-currency-rupee"></i> ₹{{ product.current_price|int }}</span>
+            <span><i class="bi bi-box"></i> {{ product.stock_status|replace('_', ' ')|title }}</span>
+        </div>
+    </div>
+    
+    <div style="text-align: right;">
+        <a href="{{ url_for('public.product_detail', slug=product.slug) }}" target="_blank" class="btn-action btn-view-product">
+            <i class="bi bi-eye"></i> View on Site
+        </a>
+    </div>
+</div>
+
+<!-- Rating Summary -->
+{% if reviews %}
+<div class="rating-summary">
+    <div class="average-rating">
+        <div class="number">
+            {% if reviews|length > 0 %}
+                {{ (reviews|sum(attribute='rating') / reviews|length)|round(1) }}
+            {% else %}
+                0
+            {% endif %}
+        </div>
+        <div class="stars">
+            {% set avg = (reviews|sum(attribute='rating') / reviews|length)|round(0, 'floor')|int if reviews|length > 0 else 0 %}
+            {% for i in range(5) %}
+                {% if i < avg %}
+                    <i class="bi bi-star-fill"></i>
+                {% else %}
+                    <i class="bi bi-star"></i>
+                {% endif %}
+            {% endfor %}
+        </div>
+        <div class="count">{{ reviews|length }} review{{ 's' if reviews|length != 1 else '' }}</div>
+    </div>
+    
+    <div class="rating-bars">
+        {% for star in [5, 4, 3, 2, 1] %}
+        <div class="rating-bar-row">
+            <span class="star-label">{{ star }} ★</span>
+            <div class="rating-bar">
+                <div class="rating-bar-fill" style="width: {% if reviews|length > 0 %}{{ (rating_dist[star] / reviews|length * 100)|int }}{% else %}0{% endif %}%;"></div>
+            </div>
+            <span class="bar-count">{{ rating_dist[star] }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Reviews List -->
+{% if reviews %}
+    {% for review in reviews %}
+    <div class="review-card {% if review.is_flagged %}flagged{% endif %}">
+        <!-- Header -->
+        <div class="review-header">
+            <div class="reviewer-info">
+                <div class="reviewer-avatar">
+                    {{ review.customer.name[0]|upper if review.customer else '?' }}
+                </div>
+                <div class="reviewer-details">
+                    <div class="reviewer-name">{{ review.customer.name if review.customer else 'Anonymous' }}</div>
+                    <div class="reviewer-email">{{ review.customer.email if review.customer else 'N/A' }}</div>
+                </div>
+            </div>
+            
+            <div class="review-meta">
+                <span class="review-rating">
+                    {% for i in range(5) %}
+                        {% if i < review.rating %}
+                            <i class="bi bi-star-fill"></i>
+                        {% else %}
+                            <i class="bi bi-star"></i>
+                        {% endif %}
+                    {% endfor %}
+                </span>
+                
+                {% if review.is_flagged %}
+                <span class="flagged-badge">
+                    <i class="bi bi-flag-fill"></i> Flagged
+                </span>
+                {% endif %}
+                
+                <span style="color: #94a3b8; font-size: 12px;">
+                    <i class="bi bi-calendar"></i> {{ review.created_at|date_format }}
+                </span>
+            </div>
+        </div>
+        
+        <!-- Flag Reason -->
+        {% if review.is_flagged and review.flag_reason %}
+        <div class="flag-reason">
+            <i class="bi bi-flag-fill"></i>
+            <strong>Flagged:</strong> {{ review.flag_reason }}
+        </div>
+        {% endif %}
+        
+        <!-- Comment -->
+        {% if review.comment %}
+        <div class="review-comment">{{ review.comment }}</div>
+        {% else %}
+        <div class="review-comment empty">No comment provided</div>
+        {% endif %}
+        
+        <!-- Shop Reply -->
+        {% if review.reply %}
+        <div class="shop-reply">
+            <strong><i class="bi bi-reply"></i> Shop Reply:</strong>
+            <p>{{ review.reply }}</p>
+        </div>
+        {% endif %}
+        
+        <!-- Actions -->
+        <div class="review-actions">
+            {% if review.is_flagged %}
+                <a href="{{ url_for('admin.unflag_review', review_id=review.id) }}" 
+                   class="btn-action btn-unflag"
+                   onclick="return confirm('Remove flag from this review?')">
+                    <i class="bi bi-check-circle"></i> Unflag
+                </a>
+            {% else %}
+                <button type="button" class="btn-action btn-flag" 
+                        onclick="openFlagModal({{ review.id }})">
+                    <i class="bi bi-flag"></i> Flag
+                </button>
+            {% endif %}
+            
+            <a href="{{ url_for('admin.delete_review', review_id=review.id) }}" 
+               class="btn-action btn-delete"
+               onclick="return confirm('Delete this review permanently?')">
+                <i class="bi bi-trash"></i> Delete
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+
+{% else %}
+    <div class="empty-state">
+        <i class="bi bi-star"></i>
+        <h4>No Reviews Yet</h4>
+        <p>This product has no reviews.</p>
+        <a href="{{ url_for('public.product_detail', slug=product.slug) }}" target="_blank" class="btn btn-primary mt-3">
+            <i class="bi bi-eye"></i> View Product
+        </a>
+    </div>
+{% endif %}
+
+<!-- Flag Modal -->
+<div class="modal-overlay" id="flagModal">
+    <div class="modal-content">
+        <h5><i class="bi bi-flag-fill"></i> Flag Review</h5>
+        
+        <form id="flagForm" method="POST" action="">
+            <label>Reason for flagging:</label>
+            <select name="flag_reason" required>
+                <option value="Inappropriate language">Inappropriate language</option>
+                <option value="Spam">Spam</option>
+                <option value="Fake review">Fake review</option>
+                <option value="Offensive content">Offensive content</option>
+                <option value="Personal attack">Personal attack</option>
+                <option value="Other">Other</option>
+            </select>
+            
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeFlagModal()">Cancel</button>
+                <button type="submit" class="btn-confirm">
+                    <i class="bi bi-flag"></i> Flag Review
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function openFlagModal(reviewId) {
+        const modal = document.getElementById('flagModal');
+        const form = document.getElementById('flagForm');
+        form.action = '/admin/reviews/' + reviewId + '/flag';
+        modal.classList.add('active');
+    }
+    
+    function closeFlagModal() {
+        document.getElementById('flagModal').classList.remove('active');
+    }
+    
+    // Close modal on outside click
+    document.getElementById('flagModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeFlagModal();
+        }
+    });
+</script>
+{% endblock %}

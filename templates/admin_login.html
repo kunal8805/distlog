@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Login - LocalShop{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-container {
+        max-width: 400px;
+        margin: 80px auto;
+        padding: 40px;
+        background: #0f172a;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    }
+    
+    .auth-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .auth-header .icon {
+        width: 70px;
+        height: 70px;
+        background: #ef4444;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        margin: 0 auto 15px;
+    }
+    
+    .auth-header h2 {
+        font-weight: 800;
+        color: white;
+    }
+    
+    .auth-header p {
+        color: #94a3b8;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        font-weight: 600;
+        color: #e2e8f0;
+        margin-bottom: 8px;
+        display: block;
+    }
+    
+    .form-control {
+        padding: 12px;
+        border-radius: 10px;
+        border: 2px solid #334155;
+        background: #1e293b;
+        color: white;
+        width: 100%;
+    }
+    
+    .form-control:focus {
+        border-color: #ef4444;
+        box-shadow: none;
+        background: #1e293b;
+        color: white;
+    }
+    
+    .form-control::placeholder {
+        color: #64748b;
+    }
+    
+    .btn-admin-login {
+        width: 100%;
+        padding: 12px;
+        font-weight: 700;
+        font-size: 16px;
+        background: #ef4444;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        color: white;
+    }
+    
+    .btn-admin-login:hover {
+        background: #dc2626;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="auth-container">
+        <div class="auth-header">
+            <div class="icon">
+                <i class="bi bi-shield-lock"></i>
+            </div>
+            <h2>Admin Login</h2>
+            <p>Access the admin panel</p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('auth.admin_login') }}">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" class="form-control" id="email" name="email" 
+                       placeholder="Enter admin email" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" class="form-control" id="password" name="password" 
+                       placeholder="Enter password" required>
+            </div>
+            
+            <button type="submit" class="btn btn-admin-login">
+                Login to Admin Panel
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

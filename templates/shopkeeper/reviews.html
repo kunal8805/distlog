@@ -1,0 +1,508 @@
+{% extends "shopkeeper_base.html" %}
+
+{% block title %}Reviews - LocalShop{% endblock %}
+
+{% block page_title %}Customer Reviews{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Tabs */
+    .review-tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+    }
+    
+    .review-tab {
+        padding: 12px 25px;
+        border-radius: 50px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        color: #475569;
+        background: white;
+        transition: all 0.3s;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .review-tab:hover {
+        color: #2563eb;
+    }
+    
+    .review-tab.active {
+        background: #2563eb;
+        color: white;
+    }
+    
+    .review-tab .count {
+        background: #e2e8f0;
+        color: #475569;
+        padding: 2px 10px;
+        border-radius: 10px;
+        font-size: 12px;
+    }
+    
+    .review-tab.active .count {
+        background: white;
+        color: #2563eb;
+    }
+    
+    /* Rating Summary */
+    .rating-summary {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        flex-wrap: wrap;
+    }
+    
+    .average-rating {
+        text-align: center;
+        min-width: 150px;
+    }
+    
+    .average-rating .number {
+        font-size: 50px;
+        font-weight: 800;
+        color: #1e293b;
+        line-height: 1;
+    }
+    
+    .average-rating .stars {
+        color: #f59e0b;
+        font-size: 20px;
+        margin: 10px 0 5px;
+    }
+    
+    .average-rating .count {
+        color: #64748b;
+        font-size: 14px;
+    }
+    
+    .rating-bars {
+        flex: 1;
+        min-width: 200px;
+    }
+    
+    .rating-bar-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+        font-size: 13px;
+    }
+    
+    .rating-bar-row .star-label {
+        width: 40px;
+        color: #64748b;
+        font-weight: 600;
+    }
+    
+    .rating-bar {
+        flex: 1;
+        height: 8px;
+        background: #e2e8f0;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    
+    .rating-bar-fill {
+        height: 100%;
+        background: #f59e0b;
+        border-radius: 10px;
+    }
+    
+    .rating-bar-row .bar-count {
+        width: 40px;
+        color: #64748b;
+        text-align: right;
+        font-size: 13px;
+    }
+    
+    /* Review Card */
+    .review-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 20px;
+    }
+    
+    .review-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .reviewer-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    
+    .reviewer-avatar {
+        width: 45px;
+        height: 45px;
+        background: #2563eb;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+    
+    .reviewer-details {
+        flex: 1;
+    }
+    
+    .reviewer-name {
+        font-weight: 700;
+        color: #1e293b;
+    }
+    
+    .review-date {
+        color: #94a3b8;
+        font-size: 12px;
+        margin-top: 2px;
+    }
+    
+    .review-rating {
+        color: #f59e0b;
+        font-size: 18px;
+    }
+    
+    /* Product Info */
+    .product-info {
+        background: #f8fafc;
+        border-radius: 10px;
+        padding: 12px 15px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    
+    .product-image-small {
+        width: 45px;
+        height: 45px;
+        background: #e2e8f0;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        color: #94a3b8;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+    
+    .product-image-small img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .product-info-text {
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .product-info-label {
+        font-size: 11px;
+        color: #64748b;
+        text-transform: uppercase;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+    
+    .product-info-name {
+        font-weight: 600;
+        color: #1e293b;
+        font-size: 14px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    /* Review Comment */
+    .review-comment {
+        color: #475569;
+        margin-bottom: 15px;
+        line-height: 1.6;
+        font-size: 15px;
+    }
+    
+    /* Shop Reply */
+    .shop-reply {
+        background: #e0e7ff;
+        border-radius: 10px;
+        padding: 15px;
+        margin-top: 15px;
+        border-left: 4px solid #2563eb;
+    }
+    
+    .shop-reply-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+    
+    .shop-reply-header strong {
+        color: #2563eb;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .shop-reply-header .reply-date {
+        color: #64748b;
+        font-size: 11px;
+    }
+    
+    .shop-reply p {
+        margin: 0;
+        color: #475569;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+    
+    /* Reply Form */
+    .reply-form {
+        margin-top: 15px;
+    }
+    
+    .reply-form textarea {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        font-family: inherit;
+        font-size: 14px;
+        resize: vertical;
+        min-height: 80px;
+    }
+    
+    .reply-form textarea:focus {
+        outline: none;
+        border-color: #2563eb;
+    }
+    
+    .btn-reply {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: background 0.3s;
+        font-size: 14px;
+    }
+    
+    .btn-reply:hover {
+        background: #1e40af;
+    }
+    
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    
+    .empty-state i {
+        font-size: 80px;
+        color: #94a3b8;
+        margin-bottom: 20px;
+    }
+    
+    .empty-state h4 {
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    
+    .empty-state p {
+        color: #64748b;
+    }
+    
+    @media (max-width: 768px) {
+        .rating-summary {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .review-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .review-rating {
+            align-self: flex-start;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Tabs -->
+<div class="review-tabs">
+    <a href="{{ url_for('shopkeeper.reviews', type='shop') }}" class="review-tab {% if review_type == 'shop' %}active{% endif %}">
+        <i class="bi bi-shop"></i> Shop Reviews
+        <span class="count">{{ shop_review_count }}</span>
+    </a>
+    <a href="{{ url_for('shopkeeper.reviews', type='product') }}" class="review-tab {% if review_type == 'product' %}active{% endif %}">
+        <i class="bi bi-box-seam"></i> Product Reviews
+        <span class="count">{{ product_review_count }}</span>
+    </a>
+</div>
+
+<!-- Rating Summary -->
+{% if reviews_with_customers %}
+<div class="rating-summary">
+    <div class="average-rating">
+        <div class="number">{{ average_rating }}</div>
+        <div class="stars">
+            {% for i in range(5) %}
+                {% if i < average_rating|round(0, 'floor')|int %}
+                    <i class="bi bi-star-fill"></i>
+                {% else %}
+                    <i class="bi bi-star"></i>
+                {% endif %}
+            {% endfor %}
+        </div>
+        <div class="count">{{ review_count }} reviews</div>
+    </div>
+    
+    <div class="rating-bars">
+        {% set star_counts = {5: 0, 4: 0, 3: 0, 2: 0, 1: 0} %}
+        {% for item in reviews_with_customers %}
+            {% if star_counts.update({item.review.rating: star_counts[item.review.rating] + 1}) %}{% endif %}
+        {% endfor %}
+        
+        {% for star in [5, 4, 3, 2, 1] %}
+        <div class="rating-bar-row">
+            <span class="star-label">{{ star }} ★</span>
+            <div class="rating-bar">
+                <div class="rating-bar-fill" style="width: {% if review_count > 0 %}{{ (star_counts[star] / review_count * 100)|int }}{% else %}0{% endif %}%;"></div>
+            </div>
+            <span class="bar-count">{{ star_counts[star] }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Reviews List -->
+{% if reviews_with_customers %}
+    {% for item in reviews_with_customers %}
+    <div class="review-card">
+        <!-- Header -->
+        <div class="review-header">
+            <div class="reviewer-info">
+                <div class="reviewer-avatar">
+                    {{ item.customer.name[0]|upper if item.customer else '?' }}
+                </div>
+                <div class="reviewer-details">
+                    <div class="reviewer-name">{{ item.customer.name if item.customer else 'Anonymous' }}</div>
+                    <div class="review-date">
+                        <i class="bi bi-calendar"></i> {{ item.review.created_at|date_format }}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="review-rating">
+                {% for i in range(5) %}
+                    {% if i < item.review.rating %}
+                        <i class="bi bi-star-fill"></i>
+                    {% else %}
+                        <i class="bi bi-star"></i>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Product Info (only for product reviews) -->
+        {% if review_type == 'product' and item.product %}
+        <div class="product-info">
+            <div class="product-image-small">
+                {% if item.product.main_image %}
+                    <img src="{{ url_for('static', filename='uploads/products/' + item.product.main_image) }}" alt="{{ item.product.name }}">
+                {% else %}
+                    <i class="bi bi-box-seam"></i>
+                {% endif %}
+            </div>
+            <div class="product-info-text">
+                <div class="product-info-label">Product Review</div>
+                <div class="product-info-name">{{ item.product.name }}</div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Comment -->
+        {% if item.review.comment %}
+        <div class="review-comment">{{ item.review.comment }}</div>
+        {% endif %}
+        
+        <!-- Shop Reply (if exists) -->
+        {% if item.review.reply %}
+        <div class="shop-reply">
+            <div class="shop-reply-header">
+                <strong><i class="bi bi-reply"></i> Your Reply</strong>
+                <span class="reply-date">
+                    {% if item.review.replied_at %}
+                        {{ item.review.replied_at|date_format }}
+                    {% endif %}
+                </span>
+            </div>
+            <p>{{ item.review.reply }}</p>
+        </div>
+        {% else %}
+        <!-- Reply Form -->
+        <form action="{{ url_for('shopkeeper.reply_to_review', review_id=item.review.id) }}" method="POST" class="reply-form">
+            <textarea name="reply" placeholder="Write your reply to this customer..." required></textarea>
+            <button type="submit" class="btn-reply">
+                <i class="bi bi-send"></i> Post Reply
+            </button>
+        </form>
+        {% endif %}
+    </div>
+    {% endfor %}
+
+{% else %}
+    <div class="empty-state">
+        <i class="bi bi-star"></i>
+        <h4>No {{ review_type|title }} Reviews Yet</h4>
+        <p>
+            {% if review_type == 'product' %}
+                Customer reviews for your products will appear here.
+            {% else %}
+                Customer reviews for your shop will appear here.
+            {% endif %}
+        </p>
+    </div>
+{% endif %}
+{% endblock %}

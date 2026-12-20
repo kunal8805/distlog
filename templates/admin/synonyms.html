@@ -1,0 +1,259 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Manage Search Synonyms - LocalShop Admin{% endblock %}
+
+{% block page_title %}Search Synonym Manager{% endblock %}
+
+{% block extra_css %}
+<style>
+    .synonym-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+    }
+    
+    .synonym-card h5 {
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+    
+    .form-control-custom {
+        padding: 10px 15px;
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        width: 100%;
+        font-size: 14px;
+    }
+    
+    .form-control-custom:focus {
+        border-color: #2563eb;
+        outline: none;
+    }
+    
+    .btn-add-synonym {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 10px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+    
+    .btn-add-synonym:hover {
+        background: #1e40af;
+    }
+    
+    .btn-test {
+        background: #10b981;
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 10px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+    
+    .table-container {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    
+    .table th {
+        border-bottom: 2px solid #e2e8f0;
+        color: #64748b;
+        font-weight: 700;
+        font-size: 13px;
+    }
+    
+    .synonym-badge {
+        background: #e0e7ff;
+        color: #2563eb;
+        padding: 4px 10px;
+        border-radius: 15px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+        margin: 2px;
+    }
+    
+    .primary-word {
+        font-weight: 700;
+        color: #1e293b;
+    }
+    
+    .btn-action {
+        padding: 5px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+    }
+    
+    .btn-edit {
+        background: #f1f5f9;
+        color: #475569;
+    }
+    .btn-edit:hover {
+        background: #e2e8f0;
+    }
+    
+    .btn-delete {
+        background: #fee2e2;
+        color: #ef4444;
+    }
+    .btn-delete:hover {
+        background: #fca5a5;
+    }
+    
+    .test-result-box {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 12px;
+        padding: 15px;
+        margin-top: 15px;
+    }
+    
+    .edit-form-row {
+        display: none;
+        background: #f8fafc;
+    }
+    .edit-form-row.active {
+        display: table-row;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Add Synonym Form -->
+<div class="synonym-card">
+    <h5><i class="bi bi-plus-circle"></i> Add New Search Synonym</h5>
+    
+    <form action="{{ url_for('admin.add_synonym') }}" method="POST" style="display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end;">
+        <div style="flex: 1; min-width: 200px;">
+            <label class="form-label font-bold">Primary Word</label>
+            <input type="text" name="primary_word" class="form-control-custom" placeholder="e.g. mobile" required>
+        </div>
+        
+        <div style="flex: 2; min-width: 300px;">
+            <label class="form-label font-bold">Synonyms (Comma-separated)</label>
+            <input type="text" name="synonyms" class="form-control-custom" placeholder="e.g. phone, smartphone, cell, cellphone" required>
+        </div>
+        
+        <div>
+            <button type="submit" class="btn-add-synonym">
+                <i class="bi bi-plus"></i> Add Synonym
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Test Synonym Expansion Tool -->
+<div class="synonym-card">
+    <h5><i class="bi bi-magic"></i> Test Synonym Expansion Tool</h5>
+    <p class="text-muted small mb-3">Type any user search query to see how the system automatically expands tokens with registered synonyms.</p>
+    
+    <form action="{{ url_for('admin.synonyms') }}" method="GET" style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 250px;">
+            <input type="text" name="test_query" value="{{ test_query }}" class="form-control-custom" placeholder="Enter query e.g. samsung mobile tv...">
+        </div>
+        <button type="submit" class="btn-test">
+            <i class="bi bi-lightning-charge"></i> Test Expansion
+        </button>
+        {% if test_query %}
+            <a href="{{ url_for('admin.synonyms') }}" class="btn btn-sm btn-outline-secondary">Clear</a>
+        {% endif %}
+    </form>
+    
+    {% if expanded_terms %}
+    <div class="test-result-box">
+        <h6 class="fw-bold text-success mb-2"><i class="bi bi-check-circle-fill"></i> Expanded Token Map:</h6>
+        {% for item in expanded_terms %}
+            <div class="mb-2">
+                <strong>Token "{{ item.token }}":</strong>
+                {% for term in item.terms %}
+                    <span class="synonym-badge">{{ term }}</span>
+                {% endfor %}
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Synonyms Table -->
+{% if synonyms %}
+<div class="table-container">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th style="width: 20%;">Primary Word</th>
+                <th style="width: 60%;">Synonyms</th>
+                <th style="width: 20%;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for syn in synonyms %}
+            <tr>
+                <td class="primary-word">
+                    <i class="bi bi-arrow-right-short text-primary"></i> {{ syn.primary_word }}
+                </td>
+                <td>
+                    {% for term in syn.synonyms.split(',') %}
+                        <span class="synonym-badge">{{ term.strip() }}</span>
+                    {% endfor %}
+                </td>
+                <td>
+                    <button class="btn-action btn-edit" onclick="toggleEditRow({{ syn.id }})">
+                        <i class="bi bi-pencil"></i> Edit
+                    </button>
+                    
+                    <a href="{{ url_for('admin.delete_synonym', synonym_id=syn.id) }}" class="btn-action btn-delete" onclick="return confirm('Delete this synonym mapping?')">
+                        <i class="bi bi-trash"></i> Delete
+                    </a>
+                </td>
+            </tr>
+            <!-- Inline Edit Form Row -->
+            <tr class="edit-form-row" id="edit-row-{{ syn.id }}">
+                <td colspan="3" class="p-3">
+                    <form action="{{ url_for('admin.edit_synonym', synonym_id=syn.id) }}" method="POST" style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 150px;">
+                            <input type="text" name="primary_word" value="{{ syn.primary_word }}" class="form-control-custom" required>
+                        </div>
+                        <div style="flex: 2; min-width: 250px;">
+                            <input type="text" name="synonyms" value="{{ syn.synonyms }}" class="form-control-custom" required>
+                        </div>
+                        <div>
+                            <button type="submit" class="btn btn-sm btn-primary">Save Changes</button>
+                            <button type="button" class="btn btn-sm btn-light" onclick="toggleEditRow({{ syn.id }})">Cancel</button>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="table-container text-center py-5">
+    <i class="bi bi-arrow-left-right text-muted" style="font-size: 60px;"></i>
+    <h5 class="mt-3">No Synonyms Configured</h5>
+    <p class="text-muted">Add your first primary word and synonyms above.</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleEditRow(id) {
+        const row = document.getElementById('edit-row-' + id);
+        if (row) {
+            row.classList.toggle('active');
+        }
+    }
+</script>
+{% endblock %}

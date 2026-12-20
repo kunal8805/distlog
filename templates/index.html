@@ -1,0 +1,1220 @@
+{% extends "base.html" %}
+
+{% block title %}LocalShop — Find Products In Shops Near You{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ══════════════════════════════════════════════
+       HERO SECTION
+       ══════════════════════════════════════════════ */
+    .hero-premium {
+        position: relative;
+        min-height: 620px;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+        background: #0a0e27;
+        padding: 80px 0 60px;
+    }
+    
+    .hero-blob {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(90px);
+        opacity: 0.5;
+        pointer-events: none;
+    }
+    
+    .blob-1 {
+        width: 550px;
+        height: 550px;
+        background: #2563eb;
+        top: -180px;
+        left: -120px;
+        animation: float-blob 18s ease-in-out infinite;
+    }
+    
+    .blob-2 {
+        width: 480px;
+        height: 480px;
+        background: #10b981;
+        top: 80px;
+        right: -140px;
+        animation: float-blob 22s ease-in-out infinite reverse;
+    }
+    
+    .blob-3 {
+        width: 380px;
+        height: 380px;
+        background: #8b5cf6;
+        bottom: -150px;
+        left: 40%;
+        animation: float-blob 25s ease-in-out infinite;
+    }
+    
+    @keyframes float-blob {
+        0%, 100% { transform: translate(0, 0) scale(1); }
+        33% { transform: translate(70px, -50px) scale(1.1); }
+        66% { transform: translate(-50px, 50px) scale(0.95); }
+    }
+    
+    .hero-grid-pattern {
+        position: absolute;
+        inset: 0;
+        background-image: 
+            linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+        background-size: 60px 60px;
+        mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+        -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+        pointer-events: none;
+    }
+    
+    .hero-content-premium {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        color: white;
+        pointer-events: auto;
+    }
+    
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255,255,255,0.08);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255,255,255,0.12);
+        padding: 8px 18px;
+        border-radius: 50px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #a5f3fc;
+        margin-bottom: 26px;
+        animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    
+    .hero-badge .pulse-dot {
+        width: 8px;
+        height: 8px;
+        background: #10b981;
+        border-radius: 50%;
+        position: relative;
+        display: inline-block;
+    }
+    
+    .hero-badge .pulse-dot::after {
+        content: '';
+        position: absolute;
+        inset: -4px;
+        background: #10b981;
+        border-radius: 50%;
+        opacity: 0.6;
+        animation: pulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+        0% { transform: scale(1); opacity: 0.6; }
+        100% { transform: scale(2); opacity: 0; }
+    }
+    
+    .hero-title-premium {
+        font-size: clamp(38px, 5.5vw, 68px);
+        font-weight: 800;
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+        margin-bottom: 22px;
+        animation: fadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+    }
+    
+    .hero-title-premium .gradient-text {
+        background: linear-gradient(135deg, #60a5fa 0%, #34d399 50%, #a78bfa 100%);
+        background-size: 200% 200%;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        animation: gradient-shift 6s ease infinite;
+    }
+    
+    @keyframes gradient-shift {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+    }
+    
+    .hero-subtitle-premium {
+        font-size: clamp(15px, 1.6vw, 19px);
+        color: #94a3b8;
+        max-width: 560px;
+        margin: 0 auto 38px;
+        line-height: 1.6;
+        animation: fadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+    }
+    
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(24px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* Search Bar */
+    .search-premium {
+        max-width: 640px;
+        margin: 0 auto 30px;
+        background: rgba(255,255,255,0.95);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-radius: 100px;
+        padding: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 
+            0 0 0 1px rgba(255,255,255,0.1),
+            0 20px 60px rgba(37, 99, 235, 0.3);
+        animation: fadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+        position: relative;
+        z-index: 3;
+    }
+    
+    .search-premium input {
+        flex: 1;
+        border: none;
+        outline: none;
+        padding: 16px 24px;
+        font-size: 16px;
+        background: transparent;
+        color: #0f172a;
+        font-weight: 500;
+        min-width: 0;
+    }
+    
+    .search-premium input::placeholder {
+        color: #94a3b8;
+        font-weight: 400;
+    }
+    
+    .search-premium button {
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        color: white;
+        border: none;
+        padding: 14px 26px;
+        border-radius: 100px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+    }
+    
+    .search-premium button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px rgba(37, 99, 235, 0.5);
+    }
+    
+    .search-premium button:active {
+        transform: translateY(0);
+    }
+    
+    /* Hero Stats */
+    .hero-stats-premium {
+        display: flex;
+        justify-content: center;
+        gap: 50px;
+        margin-top: 36px;
+        flex-wrap: wrap;
+        animation: fadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+    }
+    
+    .hero-stat-premium {
+        text-align: center;
+    }
+    
+    .hero-stat-premium .num {
+        font-size: 32px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #60a5fa 0%, #34d399 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        line-height: 1;
+    }
+    
+    .hero-stat-premium .lbl {
+        font-size: 13px;
+        color: #94a3b8;
+        margin-top: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 600;
+    }
+    
+    /* ══════════════════════════════════════════════
+       SECTIONS
+       ══════════════════════════════════════════════ */
+    .section-premium {
+        padding: 70px 0;
+    }
+    
+    .section-premium.tight {
+        padding: 50px 0;
+    }
+    
+    .section-header-premium {
+        text-align: center;
+        margin-bottom: 45px;
+    }
+    
+    .section-header-premium .eyebrow {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 700;
+        color: #2563eb;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        margin-bottom: 12px;
+    }
+    
+    .section-header-premium h2 {
+        font-size: clamp(28px, 3.5vw, 42px);
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 10px;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+    }
+    
+    .section-header-premium p {
+        color: #64748b;
+        font-size: 16px;
+        max-width: 500px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+    
+    /* ══════════════════════════════════════════════
+       CATEGORY GRID
+       ══════════════════════════════════════════════ */
+    .category-grid-premium {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 14px;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+    
+    .cat-chip-premium {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 22px 14px;
+        text-align: center;
+        text-decoration: none;
+        color: #0f172a;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+    }
+    
+    .cat-chip-premium::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, #2563eb 0%, #10b981 100%);
+        opacity: 0;
+        transition: opacity 0.3s;
+        z-index: 0;
+    }
+    
+    .cat-chip-premium > * {
+        position: relative;
+        z-index: 1;
+        transition: color 0.3s;
+    }
+    
+    .cat-chip-premium:hover {
+        transform: translateY(-4px);
+        border-color: transparent;
+        box-shadow: 0 12px 30px rgba(37, 99, 235, 0.2);
+    }
+    
+    .cat-chip-premium:hover::before {
+        opacity: 1;
+    }
+    
+    .cat-chip-premium:hover .cat-icon-premium,
+    .cat-chip-premium:hover .cat-name-premium {
+        color: white;
+    }
+    
+    .cat-icon-premium {
+        font-size: 30px;
+        color: #2563eb;
+        line-height: 1;
+    }
+    
+    .cat-name-premium {
+        font-weight: 700;
+        font-size: 14px;
+        color: #0f172a;
+    }
+    
+    /* ══════════════════════════════════════════════
+       PRODUCT CARDS (3D HOVER)
+       ══════════════════════════════════════════════ */
+    .products-grid-premium {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 20px;
+    }
+    
+    .product-card-premium {
+        background: white;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        position: relative;
+        text-decoration: none;
+        color: inherit;
+        display: block;
+        cursor: pointer;
+        border: 1px solid #f1f5f9;
+    }
+    
+    .product-card-premium:hover {
+        transform: translateY(-6px);
+        box-shadow: 
+            0 20px 40px rgba(0,0,0,0.1),
+            0 0 0 1px rgba(37, 99, 235, 0.1);
+        border-color: transparent;
+    }
+    
+    .product-img-wrap {
+        position: relative;
+        height: 200px;
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .product-img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    
+    .product-card-premium:hover .product-img-wrap img {
+        transform: scale(1.08);
+    }
+    
+    .product-img-wrap .placeholder-icon {
+        font-size: 60px;
+        color: #cbd5e1;
+    }
+    
+    /* Discount badge */
+    .badge-discount {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+        padding: 5px 12px;
+        border-radius: 100px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+    
+    /* Stock badge */
+    .badge-stock-premium {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        padding: 5px 10px;
+        border-radius: 100px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        backdrop-filter: blur(10px);
+    }
+    
+    .badge-stock-premium.in-stock {
+        background: rgba(16, 185, 129, 0.9);
+        color: white;
+    }
+    
+    .badge-stock-premium.out-of-stock {
+        background: rgba(239, 68, 68, 0.9);
+        color: white;
+    }
+    
+    .product-info-premium {
+        padding: 16px;
+    }
+    
+    .product-name-premium {
+        font-weight: 700;
+        font-size: 15px;
+        color: #0f172a;
+        margin-bottom: 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .product-brand-premium {
+        color: #64748b;
+        font-size: 12px;
+        margin-bottom: 10px;
+        font-weight: 500;
+    }
+    
+    .product-price-premium {
+        font-weight: 800;
+        color: #0f172a;
+        font-size: 18px;
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+    
+    .product-price-premium .current {
+        color: #2563eb;
+    }
+    
+    .product-price-premium .original {
+        color: #94a3b8;
+        text-decoration: line-through;
+        font-size: 13px;
+        font-weight: 500;
+    }
+    
+    .product-shop-premium {
+        color: #64748b;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding-top: 10px;
+        border-top: 1px solid #f1f5f9;
+    }
+    
+    .product-shop-premium i {
+        color: #2563eb;
+    }
+    
+    /* ══════════════════════════════════════════════
+       HOW IT WORKS
+       ══════════════════════════════════════════════ */
+    .steps-grid-premium {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 24px;
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+    
+    .step-premium {
+        background: white;
+        border-radius: 20px;
+        padding: 32px 24px;
+        text-align: center;
+        border: 1px solid #f1f5f9;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        position: relative;
+    }
+    
+    .step-premium:hover {
+        transform: translateY(-6px);
+        border-color: #e2e8f0;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+    }
+    
+    .step-number-badge {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        width: 28px;
+        height: 28px;
+        background: #f1f5f9;
+        color: #64748b;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 13px;
+    }
+    
+    .step-icon-premium {
+        width: 64px;
+        height: 64px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        margin: 0 auto 20px;
+        color: white;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+    
+    .step-premium h5 {
+        font-weight: 700;
+        font-size: 17px;
+        color: #0f172a;
+        margin-bottom: 8px;
+    }
+    
+    .step-premium p {
+        color: #64748b;
+        font-size: 14px;
+        margin: 0;
+        line-height: 1.5;
+    }
+    
+    /* ══════════════════════════════════════════════
+       SHOPKEEPER CTA
+       ══════════════════════════════════════════════ */
+    .shopkeeper-cta-premium {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        border-radius: 28px;
+        padding: 56px 48px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .shopkeeper-cta-premium::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(circle, rgba(16, 185, 129, 0.15) 0%, transparent 70%);
+        pointer-events: none;
+    }
+    
+    .shopkeeper-cta-premium h2 {
+        font-size: clamp(24px, 3vw, 34px);
+        font-weight: 800;
+        margin-bottom: 14px;
+        letter-spacing: -0.02em;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .shopkeeper-cta-premium .subtitle {
+        color: #94a3b8;
+        font-size: 15px;
+        margin-bottom: 26px;
+        line-height: 1.6;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .benefit-list-premium {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-bottom: 30px;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .benefit-item-premium {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        color: #e2e8f0;
+        font-weight: 500;
+    }
+    
+    .benefit-item-premium i {
+        color: #10b981;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+    
+    .btn-cta-premium {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        padding: 15px 32px;
+        border-radius: 100px;
+        font-weight: 700;
+        font-size: 15px;
+        text-decoration: none;
+        transition: all 0.3s;
+        box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+        position: relative;
+        z-index: 1;
+    }
+    
+    .btn-cta-premium:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 35px rgba(16, 185, 129, 0.5);
+        color: white;
+    }
+    
+    /* ══════════════════════════════════════════════
+       SCROLL REVEAL
+       ══════════════════════════════════════════════ */
+    .reveal {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), 
+                    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    
+    .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    
+    /* ══════════════════════════════════════════════
+       RESPONSIVE
+       ══════════════════════════════════════════════ */
+    @media (max-width: 768px) {
+        .hero-premium {
+            min-height: auto;
+            padding: 60px 0 50px;
+        }
+        
+        .hero-stats-premium {
+            gap: 30px;
+        }
+        
+        .hero-stat-premium .num {
+            font-size: 26px;
+        }
+        
+        .search-premium {
+            flex-direction: column;
+            border-radius: 20px;
+            padding: 10px;
+            background: rgba(255,255,255,0.98);
+        }
+        
+        .search-premium input {
+            width: 100%;
+            text-align: center;
+            padding: 14px 20px;
+        }
+        
+        .search-premium button {
+            width: 100%;
+            justify-content: center;
+            padding: 14px;
+        }
+        
+        .section-premium {
+            padding: 50px 0;
+        }
+        
+        .products-grid-premium {
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 12px;
+        }
+        
+        .product-img-wrap {
+            height: 150px;
+        }
+        
+        .product-info-premium {
+            padding: 12px;
+        }
+        
+        .product-name-premium {
+            font-size: 13px;
+        }
+        
+        .product-price-premium {
+            font-size: 16px;
+        }
+        
+        .shopkeeper-cta-premium {
+            padding: 36px 24px;
+            border-radius: 20px;
+        }
+        
+        .benefit-list-premium {
+            grid-template-columns: 1fr;
+        }
+        
+        .category-grid-premium {
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 10px;
+        }
+        
+        .cat-chip-premium {
+            padding: 16px 10px;
+        }
+        
+        .cat-icon-premium {
+            font-size: 24px;
+        }
+        
+        .cat-name-premium {
+            font-size: 12px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══════════════════════════════════════════
+     HERO SECTION
+     ═══════════════════════════════════════════ -->
+<section class="hero-premium">
+    <div class="hero-blob blob-1"></div>
+    <div class="hero-blob blob-2"></div>
+    <div class="hero-blob blob-3"></div>
+    <div class="hero-grid-pattern"></div>
+    
+    <div class="container hero-content-premium">
+        <div class="hero-badge">
+            <span class="pulse-dot"></span>
+            Now live in your city
+        </div>
+        
+        <h1 class="hero-title-premium">
+            Find what you want<br>
+            <span class="gradient-text">in a shop near you</span>
+        </h1>
+        
+        <p class="hero-subtitle-premium">
+            Search products from local shops before you leave home. Compare prices, check stock, and get directions instantly.
+        </p>
+        
+        <form action="{{ url_for('public.search') }}" method="GET" class="search-premium">
+            <input type="text" name="q" placeholder="Search for products... Nike shoes, iPhone 15" required autocomplete="off">
+            <button type="submit">
+                <i class="bi bi-search"></i>
+                Search
+            </button>
+        </form>
+        
+        <div class="hero-stats-premium">
+            <div class="hero-stat-premium">
+                <div class="num" data-count="{{ total_shops }}">{{ total_shops }}</div>
+                <div class="lbl">Local Shops</div>
+            </div>
+            <div class="hero-stat-premium">
+                <div class="num" data-count="{{ total_products }}">{{ total_products }}</div>
+                <div class="lbl">Products</div>
+            </div>
+            <div class="hero-stat-premium">
+                <div class="num" data-count="{{ total_customers }}">{{ total_customers }}</div>
+                <div class="lbl">Happy Customers</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     HOW IT WORKS
+     ═══════════════════════════════════════════ -->
+<section class="section-premium">
+    <div class="container">
+        <div class="section-header-premium reveal">
+            <div class="eyebrow">Simple as 1-2-3</div>
+            <h2>How It Works</h2>
+            <p>Find what you need in three quick steps</p>
+        </div>
+        
+        <div class="steps-grid-premium">
+            <div class="step-premium reveal reveal-delay-1">
+                <div class="step-number-badge">1</div>
+                <div class="step-icon-premium" style="background: linear-gradient(135deg, #2563eb, #1d4ed8);">
+                    <i class="bi bi-search"></i>
+                </div>
+                <h5>Search Product</h5>
+                <p>Type what you're looking for and see who has it</p>
+            </div>
+            
+            <div class="step-premium reveal reveal-delay-2">
+                <div class="step-number-badge">2</div>
+                <div class="step-icon-premium" style="background: linear-gradient(135deg, #10b981, #059669);">
+                    <i class="bi bi-shop"></i>
+                </div>
+                <h5>Compare Nearby Shops</h5>
+                <p>Compare prices, distance, and stock availability</p>
+            </div>
+            
+            <div class="step-premium reveal reveal-delay-3">
+                <div class="step-number-badge">3</div>
+                <div class="step-icon-premium" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                    <i class="bi bi-geo-alt"></i>
+                </div>
+                <h5>Visit & Buy</h5>
+                <p>Get directions or call the shop directly</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     CATEGORIES
+     ═══════════════════════════════════════════ -->
+{% if all_categories %}
+<section class="section-premium tight" style="background: #f8fafc;">
+    <div class="container">
+        <div class="section-header-premium reveal">
+            <div class="eyebrow">Browse</div>
+            <h2>Popular Categories</h2>
+            <p>Explore products by category</p>
+        </div>
+        
+        <div class="category-grid-premium">
+            {% for category in all_categories[:8] %}
+            <a href="{{ url_for('public.category_page', slug=category.slug) }}" class="cat-chip-premium reveal">
+                <div class="cat-icon-premium">
+                    {% if 'electronic' in category.name.lower() or 'tv' in category.name.lower() %}
+                        <i class="bi bi-tv"></i>
+                    {% elif 'foot' in category.name.lower() or 'shoe' in category.name.lower() %}
+                        <i class="bi bi-basket"></i>
+                    {% elif 'cloth' in category.name.lower() %}
+                        <i class="bi bi-person"></i>
+                    {% elif 'mobile' in category.name.lower() or 'phone' in category.name.lower() %}
+                        <i class="bi bi-phone"></i>
+                    {% elif 'accessor' in category.name.lower() %}
+                        <i class="bi bi-gem"></i>
+                    {% elif 'watch' in category.name.lower() %}
+                        <i class="bi bi-clock"></i>
+                    {% elif 'bag' in category.name.lower() %}
+                        <i class="bi bi-briefcase"></i>
+                    {% else %}
+                        <i class="bi bi-grid"></i>
+                    {% endif %}
+                </div>
+                <div class="cat-name-premium">{{ category.name }}</div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ═══════════════════════════════════════════
+     FEATURED PRODUCTS
+     ═══════════════════════════════════════════ -->
+{% if featured_products %}
+<section class="section-premium">
+    <div class="container">
+        <div class="section-header-premium reveal">
+            <div class="eyebrow">Featured</div>
+            <h2>Hand-Picked Products</h2>
+            <p>Popular items from trusted local shops</p>
+        </div>
+        
+        <div class="products-grid-premium">
+            {% for product in featured_products %}
+            <a href="{{ url_for('public.product_detail', slug=product.slug) }}" class="product-card-premium reveal">
+                <div class="product-img-wrap">
+                    {% if product.main_image %}
+                        <img src="{{ url_for('static', filename='uploads/products/' + product.main_image) }}" alt="{{ product.name }}" loading="lazy">
+                    {% else %}
+                        <i class="bi bi-box-seam placeholder-icon"></i>
+                    {% endif %}
+                    
+                    {% if product.discount_percentage > 0 %}
+                    <span class="badge-discount">-{{ product.discount_percentage }}%</span>
+                    {% endif %}
+                    
+                    {% if product.stock_status == 'in_stock' %}
+                        <span class="badge-stock-premium in-stock">In Stock</span>
+                    {% elif product.stock_status == 'out_of_stock' %}
+                        <span class="badge-stock-premium out-of-stock">Sold Out</span>
+                    {% endif %}
+                </div>
+                
+                <div class="product-info-premium">
+                    <div class="product-name-premium">{{ product.name }}</div>
+                    <div class="product-brand-premium">{{ product.brand or 'Generic' }}</div>
+                    <div class="product-price-premium">
+                        <span class="current">₹{{ product.current_price|int }}</span>
+                        {% if product.discount_percentage > 0 %}
+                        <span class="original">₹{{ product.price|int }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="product-shop-premium">
+                        <i class="bi bi-shop"></i>
+                        {{ product.shop.shop_name }}
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ═══════════════════════════════════════════
+     RECENT PRODUCTS
+     ═══════════════════════════════════════════ -->
+{% if recent_products %}
+<section class="section-premium tight" style="background: #f8fafc;">
+    <div class="container">
+        <div class="section-header-premium reveal">
+            <div class="eyebrow">Fresh Arrivals</div>
+            <h2>Recently Added</h2>
+            <p>New products from shops around you</p>
+        </div>
+        
+        <div class="products-grid-premium">
+            {% for product in recent_products %}
+            <a href="{{ url_for('public.product_detail', slug=product.slug) }}" class="product-card-premium reveal">
+                <div class="product-img-wrap">
+                    {% if product.main_image %}
+                        <img src="{{ url_for('static', filename='uploads/products/' + product.main_image) }}" alt="{{ product.name }}" loading="lazy">
+                    {% else %}
+                        <i class="bi bi-box-seam placeholder-icon"></i>
+                    {% endif %}
+                    
+                    {% if product.discount_percentage > 0 %}
+                    <span class="badge-discount">-{{ product.discount_percentage }}%</span>
+                    {% endif %}
+                    
+                    {% if product.stock_status == 'in_stock' %}
+                        <span class="badge-stock-premium in-stock">In Stock</span>
+                    {% elif product.stock_status == 'out_of_stock' %}
+                        <span class="badge-stock-premium out-of-stock">Sold Out</span>
+                    {% endif %}
+                </div>
+                
+                <div class="product-info-premium">
+                    <div class="product-name-premium">{{ product.name }}</div>
+                    <div class="product-brand-premium">{{ product.brand or 'Generic' }}</div>
+                    <div class="product-price-premium">
+                        <span class="current">₹{{ product.current_price|int }}</span>
+                        {% if product.discount_percentage > 0 %}
+                        <span class="original">₹{{ product.price|int }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="product-shop-premium">
+                        <i class="bi bi-shop"></i>
+                        {{ product.shop.shop_name }}
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ═══════════════════════════════════════════
+     SHOPKEEPER CTA
+     ═══════════════════════════════════════════ -->
+<section class="section-premium">
+    <div class="container">
+        <div class="shopkeeper-cta-premium reveal">
+            <div class="row align-items-center">
+                <div class="col-lg-7 mb-4 mb-lg-0">
+                    <h2>Get Your Shop Online in Minutes</h2>
+                    <p class="subtitle">
+                        Join local shopkeepers reaching new customers every day. No commission, no hassle.
+                    </p>
+                    
+                    <div class="benefit-list-premium">
+                        <div class="benefit-item-premium">
+                            <i class="bi bi-check-circle-fill"></i>
+                            <span>60 days free trial</span>
+                        </div>
+                        <div class="benefit-item-premium">
+                            <i class="bi bi-check-circle-fill"></i>
+                            <span>Zero commission</span>
+                        </div>
+                        <div class="benefit-item-premium">
+                            <i class="bi bi-check-circle-fill"></i>
+                            <span>Reach nearby customers</span>
+                        </div>
+                        <div class="benefit-item-premium">
+                            <i class="bi bi-check-circle-fill"></i>
+                            <span>Calls & WhatsApp leads</span>
+                        </div>
+                    </div>
+                    
+                    <a href="{{ url_for('auth.register', type='shopkeeper') }}" class="btn-cta-premium">
+                        <i class="bi bi-shop"></i>
+                        Register Your Shop
+                    </a>
+                </div>
+                
+                <div class="col-lg-5 text-center">
+                    <div style="position: relative;">
+                        <div style="
+                            width: 180px;
+                            height: 180px;
+                            margin: 0 auto;
+                            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(37, 99, 235, 0.2));
+                            border-radius: 50%;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            animation: float-blob 8s ease-in-out infinite;
+                        ">
+                            <i class="bi bi-shop" style="font-size: 80px; color: #10b981;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     FEATURED SHOPS
+     ═══════════════════════════════════════════ -->
+{% if featured_shops %}
+<section class="section-premium tight" style="background: #f8fafc;">
+    <div class="container">
+        <div class="section-header-premium reveal">
+            <div class="eyebrow">Trusted</div>
+            <h2>Featured Shops</h2>
+            <p>Top-rated shops that customers love</p>
+        </div>
+        
+        <div class="category-grid-premium" style="max-width: 1000px;">
+            {% for shop in featured_shops %}
+            <a href="{{ url_for('public.shop_detail', slug=shop.slug) }}" class="cat-chip-premium reveal">
+                <div style="
+                    width: 56px;
+                    height: 56px;
+                    border-radius: 14px;
+                    overflow: hidden;
+                    background: linear-gradient(135deg, #2563eb, #10b981);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 24px;
+                    color: white;
+                ">
+                    {% if shop.logo %}
+                        <img src="{{ url_for('static', filename='uploads/shops/' + shop.logo) }}" alt="{{ shop.shop_name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    {% else %}
+                        <i class="bi bi-shop"></i>
+                    {% endif %}
+                </div>
+                <div class="cat-name-premium">{{ shop.shop_name }}</div>
+                <div style="font-size: 11px; color: #64748b;">
+                    <i class="bi bi-geo-alt"></i> {{ shop.city }}
+                </div>
+                {% if shop.average_rating > 0 %}
+                <div style="font-size: 12px; color: #f59e0b; font-weight: 700;">
+                    ⭐ {{ shop.average_rating }} ({{ shop.review_count }})
+                </div>
+                {% endif %}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // ══════════════════════════════════════════════
+    // SCROLL REVEAL ANIMATIONS
+    // ══════════════════════════════════════════════
+    document.addEventListener('DOMContentLoaded', function() {
+        const reveals = document.querySelectorAll('.reveal');
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        });
+        
+        reveals.forEach(el => observer.observe(el));
+    });
+    
+    // ══════════════════════════════════════════════
+    // ANIMATED COUNTERS
+    // ══════════════════════════════════════════════
+    document.addEventListener('DOMContentLoaded', function() {
+        const counters = document.querySelectorAll('[data-count]');
+        
+        const countObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const el = entry.target;
+                    const target = parseInt(el.dataset.count) || 0;
+                    const duration = 1500;
+                    const start = performance.now();
+                    
+                    function update(now) {
+                        const progress = Math.min((now - start) / duration, 1);
+                        const eased = 1 - Math.pow(1 - progress, 3);
+                        el.textContent = Math.floor(target * eased);
+                        
+                        if (progress < 1) {
+                            requestAnimationFrame(update);
+                        } else {
+                            el.textContent = target;
+                        }
+                    }
+                    
+                    requestAnimationFrame(update);
+                    countObserver.unobserve(el);
+                }
+            });
+        }, { threshold: 0.5 });
+        
+        counters.forEach(c => countObserver.observe(c));
+    });
+    
+    // ══════════════════════════════════════════════
+    // CARD CLICK SAFETY (ensure clicks work)
+    // ══════════════════════════════════════════════
+    document.addEventListener('DOMContentLoaded', function() {
+        // Ensure all product/shop card links work even if inner elements have pointer-events issues
+        document.querySelectorAll('.product-card-premium, .cat-chip-premium').forEach(card => {
+            card.style.cursor = 'pointer';
+            
+            // If card is an <a>, no action needed. If not, make the whole card clickable.
+            card.addEventListener('click', function(e) {
+                // Don't interfere if user clicked on an inner link
+                if (e.target.closest('a')) return;
+                
+                const href = this.getAttribute('href') || this.dataset.href;
+                if (href) {
+                    window.location.href = href;
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

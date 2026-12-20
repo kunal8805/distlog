@@ -1,0 +1,181 @@
+{% if view_mode == 'user' %}
+    {% extends "user_base.html" %}
+{% else %}
+    {% extends "base.html" %}
+{% endif %}
+
+{% block title %}Shops Directory - LocalShop{% endblock %}
+
+{% block extra_css %}
+<style>
+    .shops-page {
+        background: #f8fafc;
+        min-height: 100vh;
+        padding: 40px 0;
+    }
+    .shops-header {
+        background: linear-gradient(135deg, #2563eb 0%, #10b981 100%);
+        color: white;
+        padding: 40px;
+        border-radius: 20px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+    .shops-header h2 {
+        font-weight: 800;
+        margin: 0;
+    }
+    .shops-header p {
+        margin: 10px 0 0;
+        opacity: 0.9;
+    }
+    .shops-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+    }
+    .shop-card {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+        text-decoration: none;
+        color: #1e293b;
+        display: flex;
+        flex-direction: column;
+    }
+    .shop-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        color: #1e293b;
+    }
+    .shop-card-logo {
+        width: 60px;
+        height: 60px;
+        background: #2563eb;
+        color: white;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        margin-bottom: 15px;
+        overflow: hidden;
+    }
+    .shop-card-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .shop-card-name {
+        font-weight: 700;
+        font-size: 18px;
+        margin-bottom: 5px;
+    }
+    .shop-card-city {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 10px;
+    }
+    .shop-card-rating {
+        color: #f59e0b;
+        font-size: 13px;
+        font-weight: 600;
+        margin-top: auto;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% set product_url = 'customer.product_view' if view_mode == 'user' else 'public.product_detail' %}
+{% set shop_url = 'customer.shop_view' if view_mode == 'user' else 'public.shop_detail' %}
+{% set category_url = 'customer.category_view' if view_mode == 'user' else 'public.category_page' %}
+{% set search_url = 'customer.search_view' if view_mode == 'user' else 'public.search' %}
+{% set shops_url = 'customer.shops_view' if view_mode == 'user' else 'public.shops_directory' %}
+
+<div class="shops-page">
+    <div class="container">
+        {% if view_mode == 'user' %}
+        <div style="margin-bottom: 20px;">
+            <a href="{{ url_for('customer.dashboard') }}" 
+               style="display: inline-flex; align-items: center; gap: 6px; color: #64748b; text-decoration: none; font-weight: 600; font-size: 14px;">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+        {% endif %}
+
+        <div class="shops-header">
+            <h2>Local Shops Directory</h2>
+            <p>Discover local shops in your area</p>
+        </div>
+
+        {% if cities %}
+        <div style="margin-bottom: 25px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+            <span style="font-weight: 600; color: #64748b;">Filter by City:</span>
+            <a href="{{ url_for(shops_url) }}" 
+               class="btn btn-sm {% if not current_city %}btn-primary{% else %}btn-outline-secondary{% endif %}" style="border-radius: 20px;">All Cities</a>
+            {% for city in cities %}
+            <a href="{{ url_for(shops_url, city=city[0]) }}" 
+               class="btn btn-sm {% if current_city == city[0] %}btn-primary{% else %}btn-outline-secondary{% endif %}" style="border-radius: 20px;">{{ city[0] }}</a>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if shops.items %}
+        <div class="shops-grid">
+            {% for shop in shops.items %}
+            <a href="{{ url_for(shop_url, slug=shop.slug) }}" class="shop-card">
+                <div class="shop-card-logo">
+                    {% if shop.logo %}
+                    <img src="{{ url_for('static', filename='uploads/shops/' + shop.logo) }}" alt="{{ shop.shop_name }}">
+                    {% else %}
+                    <i class="bi bi-shop"></i>
+                    {% endif %}
+                </div>
+                <div class="shop-card-name">{{ shop.shop_name }}</div>
+                <div class="shop-card-city"><i class="bi bi-geo-alt"></i> {{ shop.address }}, {{ shop.city }}</div>
+                {% if shop.average_rating > 0 %}
+                <div class="shop-card-rating">
+                    <i class="bi bi-star-fill"></i> {{ shop.average_rating }} ({{ shop.review_count }} reviews)
+                </div>
+                {% endif %}
+            </a>
+            {% endfor %}
+        </div>
+
+        {% if shops.pages > 1 %}
+        <div style="display: flex; justify-content: center; margin-top: 30px; gap: 5px;">
+            {% if shops.has_prev %}
+                <a href="{{ url_for(shops_url, page=shops.prev_num, city=current_city) }}" 
+                   style="padding: 8px 15px; border: 1px solid #e2e8f0; border-radius: 8px; text-decoration: none; color: #475569;">Previous</a>
+            {% endif %}
+            
+            {% for page_num in shops.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if page_num %}
+                    {% if page_num == shops.page %}
+                        <span style="padding: 8px 15px; background: #2563eb; color: white; border-radius: 8px;">{{ page_num }}</span>
+                    {% else %}
+                        <a href="{{ url_for(shops_url, page=page_num, city=current_city) }}" 
+                           style="padding: 8px 15px; border: 1px solid #e2e8f0; border-radius: 8px; text-decoration: none; color: #475569;">{{ page_num }}</a>
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+            
+            {% if shops.has_next %}
+                <a href="{{ url_for(shops_url, page=shops.next_num, city=current_city) }}" 
+                   style="padding: 8px 15px; border: 1px solid #e2e8f0; border-radius: 8px; text-decoration: none; color: #475569;">Next</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div style="text-align: center; padding: 60px 20px; background: white; border-radius: 20px;">
+            <i class="bi bi-shop" style="font-size: 60px; color: #cbd5e1;"></i>
+            <h4 style="margin-top: 15px;">No Shops Found</h4>
+            <p style="color: #64748b;">No shops match your criteria.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

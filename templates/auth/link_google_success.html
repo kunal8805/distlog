@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block title %}Google Linked - LocalShop{% endblock %}
+
+{% block extra_css %}
+<style>
+    .link-success-container {
+        max-width: 520px;
+        margin: 60px auto;
+        padding: 50px 40px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .link-success-container::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle at 30% 30%, rgba(66, 133, 244, 0.06) 0%, transparent 50%),
+                    radial-gradient(circle at 70% 70%, rgba(16, 185, 129, 0.06) 0%, transparent 50%);
+        pointer-events: none;
+    }
+    
+    .link-success-container > * {
+        position: relative;
+        z-index: 1;
+    }
+    
+    .icon-wrap {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #4285f4 0%, #2563eb 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 25px;
+        box-shadow: 0 15px 40px rgba(66, 133, 244, 0.3);
+        position: relative;
+        animation: pop 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+    }
+    
+    @keyframes pop {
+        0% { transform: scale(0); opacity: 0; }
+        60% { transform: scale(1.15); }
+        100% { transform: scale(1); opacity: 1; }
+    }
+    
+    .icon-wrap svg {
+        width: 46px;
+        height: 46px;
+    }
+    
+    /* Checkmark badge */
+    .check-badge {
+        position: absolute;
+        bottom: -5px;
+        right: -5px;
+        width: 38px;
+        height: 38px;
+        background: #10b981;
+        border: 4px solid white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 18px;
+        box-shadow: 0 4px 10px rgba(16, 185, 129, 0.4);
+    }
+    
+    h1 {
+        font-weight: 800;
+        color: #1e293b;
+        font-size: 28px;
+        margin: 0 0 12px;
+        letter-spacing: -0.02em;
+    }
+    
+    .lead {
+        color: #64748b;
+        font-size: 15px;
+        line-height: 1.6;
+        margin-bottom: 30px;
+    }
+    
+    .lead strong {
+        color: #4285f4;
+        font-weight: 700;
+    }
+    
+    .info-box {
+        background: #f0f9ff;
+        border: 1px solid #bae6fd;
+        border-radius: 12px;
+        padding: 16px 20px;
+        margin-bottom: 25px;
+        text-align: left;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        line-height: 1.5;
+    }
+    
+    .info-box i {
+        color: #0284c7;
+        font-size: 18px;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+    
+    .info-box-text {
+        font-size: 13px;
+        color: #075985;
+    }
+    
+    .info-box-text strong {
+        color: #0c4a6e;
+        font-weight: 700;
+    }
+    
+    .btn-primary-cta {
+        width: 100%;
+        padding: 16px;
+        background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+        color: white;
+        border: none;
+        border-radius: 14px;
+        font-weight: 800;
+        font-size: 16px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        text-decoration: none;
+        transition: all 0.25s;
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+        margin-bottom: 12px;
+    }
+    
+    .btn-primary-cta:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px rgba(37, 99, 235, 0.4);
+        color: white;
+    }
+    
+    .btn-secondary-cta {
+        width: 100%;
+        padding: 13px;
+        background: white;
+        color: #475569;
+        border: 2px solid #e2e8f0;
+        border-radius: 14px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    
+    .btn-secondary-cta:hover {
+        border-color: #cbd5e1;
+        background: #f8fafc;
+        color: #1e293b;
+    }
+    
+    .footer-note {
+        margin-top: 22px;
+        font-size: 12px;
+        color: #94a3b8;
+    }
+    
+    @media (max-width: 600px) {
+        .link-success-container {
+            margin: 30px 16px;
+            padding: 40px 24px;
+        }
+        
+        h1 {
+            font-size: 24px;
+        }
+        
+        .icon-wrap {
+            width: 85px;
+            height: 85px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="link-success-container">
+        <div class="icon-wrap">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                <path fill="#FFFFFF" d="M43.611,20.083H42V20H24c0,0,0,0,0,0v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12s5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24s8.955,20,20,20s20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
+            </svg>
+            <div class="check-badge">
+                <i class="bi bi-check-lg"></i>
+            </div>
+        </div>
+        
+        <h1>Google Account Linked! 🎉</h1>
+        
+        <p class="lead">
+            Your Google account is now <strong>connected to LocalShop</strong>. You can use it to log in next time.
+        </p>
+        
+        <div class="info-box">
+            <i class="bi bi-info-circle-fill"></i>
+            <div class="info-box-text">
+                <strong>Next time:</strong> Just click <strong>"Continue with Google"</strong> on the login page to sign in instantly. No password needed.
+            </div>
+        </div>
+        
+        {% if user_type == 'shopkeeper' %}
+            <a href="{{ url_for('shopkeeper.dashboard') }}" class="btn-primary-cta">
+                <i class="bi bi-speedometer2"></i> Go to Dashboard
+            </a>
+            <a href="{{ url_for('auth.shop_settings') }}" class="btn-secondary-cta">
+                <i class="bi bi-gear"></i> Account Settings
+            </a>
+        {% else %}
+            <a href="{{ url_for('customer.dashboard') }}" class="btn-primary-cta">
+                <i class="bi bi-speedometer2"></i> Go to Dashboard            </a>
+            <a href="{{ url_for('public.index') }}" class="btn-secondary-cta">
+                <i class="bi bi-house"></i> Back to Home
+            </a>
+        {% endif %}
+        
+        <div class="footer-note">
+            Need help? Contact <a href="mailto:support@localshop.com" style="color: #2563eb; text-decoration: none;">support@localshop.com</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

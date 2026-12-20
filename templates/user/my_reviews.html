@@ -1,0 +1,476 @@
+{% extends "user_base.html" %}
+
+{% block title %}My Reviews - LocalShop{% endblock %}
+
+{% block extra_css %}
+<style>
+    .reviews-page {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .reviews-header {
+        margin-bottom: 30px;
+    }
+    
+    .reviews-header h2 {
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 5px;
+    }
+    
+    .reviews-header p {
+        color: #64748b;
+        margin: 0;
+    }
+    
+    /* Tabs */
+    .review-tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+    }
+    
+    .review-tab {
+        padding: 10px 20px;
+        border-radius: 50px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        color: #475569;
+        background: white;
+        transition: all 0.3s;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    
+    .review-tab:hover {
+        color: #2563eb;
+    }
+    
+    .review-tab.active {
+        background: #2563eb;
+        color: white;
+    }
+    
+    .review-tab .count {
+        background: #e2e8f0;
+        color: #475569;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 12px;
+        margin-left: 5px;
+    }
+    
+    .review-tab.active .count {
+        background: white;
+        color: #2563eb;
+    }
+    
+    /* Review Card */
+    .review-card {
+        background: white;
+        border-radius: 20px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 20px;
+        transition: transform 0.3s;
+    }
+    
+    .review-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 20px rgba(0,0,0,0.12);
+    }
+    
+    .review-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .target-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: 1;
+    }
+    
+    .target-icon {
+        width: 50px;
+        height: 50px;
+        background: #2563eb;
+        color: white;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        flex-shrink: 0;
+        overflow: hidden;
+    }
+    
+    .target-icon img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .target-details {
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .target-name {
+        font-weight: 700;
+        color: #1e293b;
+        font-size: 16px;
+        margin-bottom: 3px;
+    }
+    
+    .target-name a {
+        color: #1e293b;
+        text-decoration: none;
+    }
+    
+    .target-name a:hover {
+        color: #2563eb;
+    }
+    
+    .target-type {
+        font-size: 12px;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .type-badge {
+        background: #e0e7ff;
+        color: #2563eb;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+    
+    .type-badge.product {
+        background: #fef3c7;
+        color: #92400e;
+    }
+    
+    .type-badge.shop {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+    
+    .review-rating {
+        color: #f59e0b;
+        font-size: 18px;
+    }
+    
+    .review-comment {
+        color: #475569;
+        margin-bottom: 15px;
+        line-height: 1.6;
+        font-size: 15px;
+    }
+    
+    .review-date {
+        color: #94a3b8;
+        font-size: 12px;
+        margin-bottom: 15px;
+    }
+    
+    .review-reply {
+        background: #e0e7ff;
+        border-radius: 10px;
+        padding: 12px;
+        margin-top: 15px;
+    }
+    
+    .review-reply strong {
+        color: #2563eb;
+        font-size: 13px;
+    }
+    
+    .review-reply p {
+        margin: 5px 0 0;
+        color: #475569;
+        font-size: 14px;
+    }
+    
+    .review-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #f1f5f9;
+        flex-wrap: wrap;
+    }
+    
+    .btn-edit {
+        background: #f1f5f9;
+        color: #475569;
+        padding: 8px 15px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 13px;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .btn-edit:hover {
+        background: #2563eb;
+        color: white;
+    }
+    
+    .btn-delete {
+        background: transparent;
+        color: #ef4444;
+        padding: 8px 15px;
+        border-radius: 8px;
+        border: 1px solid #ef4444;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 13px;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .btn-delete:hover {
+        background: #ef4444;
+        color: white;
+    }
+    
+    .btn-view-target {
+        background: transparent;
+        color: #2563eb;
+        padding: 8px 15px;
+        border-radius: 8px;
+        border: 1px solid #2563eb;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 13px;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin-left: auto;
+    }
+    
+    .btn-view-target:hover {
+        background: #2563eb;
+        color: white;
+    }
+    
+    /* Empty State */
+    .empty-reviews {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    
+    .empty-reviews i {
+        font-size: 80px;
+        color: #94a3b8;
+        margin-bottom: 20px;
+    }
+    
+    .empty-reviews h4 {
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    
+    .empty-reviews p {
+        color: #64748b;
+        margin-bottom: 20px;
+    }
+    
+    @media (max-width: 768px) {
+        .review-card {
+            padding: 20px;
+        }
+        
+        .target-icon {
+            width: 40px;
+            height: 40px;
+            font-size: 18px;
+        }
+        
+        .btn-view-target {
+            margin-left: 0;
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="reviews-page">
+    <div class="reviews-header">
+        <h2>My Reviews</h2>
+        <p>Reviews you've written for products and shops</p>
+    </div>
+    
+    <!-- Tabs -->
+    {% set shop_count = reviews_with_details|selectattr('review_type', 'equalto', 'shop')|list|length %}
+    {% set product_count = reviews_with_details|selectattr('review_type', 'equalto', 'product')|list|length %}
+    
+    <div class="review-tabs">
+        <a href="{{ url_for('customer.my_reviews') }}" class="review-tab {% if not request.args.get('type') %}active{% endif %}">
+            All Reviews <span class="count">{{ reviews_with_details|length }}</span>
+        </a>
+        <a href="{{ url_for('customer.my_reviews', type='shop') }}" class="review-tab {% if request.args.get('type') == 'shop' %}active{% endif %}">
+            <i class="bi bi-shop"></i> Shop Reviews <span class="count">{{ shop_count }}</span>
+        </a>
+        <a href="{{ url_for('customer.my_reviews', type='product') }}" class="review-tab {% if request.args.get('type') == 'product' %}active{% endif %}">
+            <i class="bi bi-box-seam"></i> Product Reviews <span class="count">{{ product_count }}</span>
+        </a>
+    </div>
+    
+    <!-- Reviews List -->
+    {% set filtered_reviews = reviews_with_details %}
+    {% if request.args.get('type') %}
+        {% set filtered_reviews = reviews_with_details|selectattr('review_type', 'equalto', request.args.get('type'))|list %}
+    {% endif %}
+    
+    {% if filtered_reviews %}
+        {% for item in filtered_reviews %}
+        <div class="review-card">
+            <!-- Header -->
+            <div class="review-header">
+                <div class="target-info">
+                    <div class="target-icon">
+                        {% if item.review_type == 'product' and item.product %}
+                            {% if item.product.main_image %}
+                                <img src="{{ url_for('static', filename='uploads/products/' + item.product.main_image) }}" alt="{{ item.product.name }}">
+                            {% else %}
+                                <i class="bi bi-box-seam"></i>
+                            {% endif %}
+                        {% else %}
+                            {% if item.shop.logo %}
+                                <img src="{{ url_for('static', filename='uploads/shops/' + item.shop.logo) }}" alt="{{ item.shop.shop_name }}">
+                            {% else %}
+                                <i class="bi bi-shop"></i>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                    <div class="target-details">
+                        <div class="target-name">
+                            {% if item.review_type == 'product' and item.product %}
+                                <a href="{{ url_for('public.product_detail', slug=item.product.slug) }}">
+                                    {{ item.product.name }}
+                                </a>
+                            {% else %}
+                                <a href="{{ url_for('public.shop_detail', slug=item.shop.slug) }}">
+                                    {{ item.shop.shop_name }}
+                                </a>
+                            {% endif %}
+                        </div>
+                        <div class="target-type">
+                            {% if item.review_type == 'product' %}
+                                <span class="type-badge product">Product</span>
+                                <span>from {{ item.shop.shop_name }}</span>
+                            {% else %}
+                                <span class="type-badge shop">Shop</span>
+                                <span>{{ item.shop.city }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="review-rating">
+                    {% for i in range(5) %}
+                        {% if i < item.review.rating %}
+                            <i class="bi bi-star-fill"></i>
+                        {% else %}
+                            <i class="bi bi-star"></i>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Comment -->
+            {% if item.review.comment %}
+            <div class="review-comment">{{ item.review.comment }}</div>
+            {% endif %}
+            
+            <!-- Date -->
+            <div class="review-date">
+                <i class="bi bi-calendar"></i> {{ item.review.created_at|date_format }}
+                {% if item.review.updated_at != item.review.created_at %}
+                    • Updated {{ item.review.updated_at|date_format }}
+                {% endif %}
+            </div>
+            
+            <!-- Shop Reply -->
+            {% if item.review.reply %}
+            <div class="review-reply">
+                <strong><i class="bi bi-shop"></i> Shop Reply:</strong>
+                <p>{{ item.review.reply }}</p>
+            </div>
+            {% endif %}
+            
+            <!-- Actions -->
+            <div class="review-actions">
+                {% if item.review_type == 'product' %}
+                    <a href="{{ url_for('customer.write_product_review', product_id=item.product.id) }}" class="btn-edit">
+                        <i class="bi bi-pencil"></i> Edit
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('customer.write_review', shop_id=item.shop.id) }}" class="btn-edit">
+                        <i class="bi bi-pencil"></i> Edit
+                    </a>
+                {% endif %}
+                
+                <a href="{{ url_for('customer.delete_review', review_id=item.review.id) }}" 
+                   class="btn-delete"
+                   onclick="return confirm('Are you sure you want to delete this review?')">
+                    <i class="bi bi-trash"></i> Delete
+                </a>
+                
+                {% if item.review_type == 'product' %}
+                    <a href="{{ url_for('public.product_detail', slug=item.product.slug) }}" class="btn-view-target">
+                        View Product <i class="bi bi-arrow-right"></i>
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('public.shop_detail', slug=item.shop.slug) }}" class="btn-view-target">
+                        View Shop <i class="bi bi-arrow-right"></i>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    
+    {% else %}
+        <div class="empty-reviews">
+            <i class="bi bi-star"></i>
+            <h4>No Reviews Yet</h4>
+            <p>
+                {% if request.args.get('type') == 'product' %}
+                    You haven't reviewed any products yet.
+                {% elif request.args.get('type') == 'shop' %}
+                    You haven't reviewed any shops yet.
+                {% else %}
+                    You haven't written any reviews yet. Share your experience!
+                {% endif %}
+            </p>
+            <a href="{{ url_for('public.search') }}" class="btn btn-primary">
+                <i class="bi bi-search"></i> Find Products
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

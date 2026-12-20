@@ -1,0 +1,1731 @@
+{% extends "shopkeeper_base.html" %}
+
+{% block title %}Freshness - LocalShop{% endblock %}
+
+{% block page_title %}Product Freshness{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ═══════════════════════════════════════════ */
+    /* PAGE HEADER                                */
+    /* ═══════════════════════════════════════════ */
+    .freshness-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    
+    .freshness-header-text h4 {
+        font-weight: 800;
+        color: #1e293b;
+        margin: 0 0 5px;
+        font-size: 22px;
+    }
+    
+    .freshness-header-text p {
+        color: #64748b;
+        margin: 0;
+        font-size: 14px;
+        max-width: 600px;
+    }
+    
+    .btn-verify-all {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        padding: 14px 28px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 15px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    }
+    
+    .btn-verify-all:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+        color: white;
+    }
+    
+    .btn-verify-all i {
+        font-size: 20px;
+    }
+    
+    /* ═══════════════════════════════════════════ */
+    /* STATS CARDS                                */
+    /* ═══════════════════════════════════════════ */
+    .freshness-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 18px;
+        margin-bottom: 25px;
+    }
+    
+    .fresh-stat-card {
+        background: white;
+        border-radius: 15px;
+        padding: 22px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        transition: all 0.3s;
+        border-left: 5px solid #cbd5e1;
+        cursor: pointer;
+        text-decoration: none;
+        color: inherit;
+    }
+    
+    .fresh-stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        color: inherit;
+    }
+    
+    .fresh-stat-card.fresh { border-left-color: #10b981; }
+    .fresh-stat-card.recent { border-left-color: #f59e0b; }
+    .fresh-stat-card.old { border-left-color: #f97316; }
+    .fresh-stat-card.stale { border-left-color: #ef4444; }
+    
+    .fresh-stat-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: white;
+        flex-shrink: 0;
+    }
+    
+    .fresh-stat-card.fresh .fresh-stat-icon { background: #10b981; }
+    .fresh-stat-card.recent .fresh-stat-icon { background: #f59e0b; }
+    .fresh-stat-card.old .fresh-stat-icon { background: #f97316; }
+    .fresh-stat-card.stale .fresh-stat-icon { background: #ef4444; }
+    
+    .fresh-stat-value {
+        font-size: 28px;
+        font-weight: 800;
+        color: #1e293b;
+        line-height: 1;
+        margin-bottom: 4px;
+    }
+    
+    .fresh-stat-label {
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 600;
+    }
+    
+    .fresh-stat-sub {
+        color: #94a3b8;
+        font-size: 11px;
+        margin-top: 2px;
+    }
+    
+    /* ═══════════════════════════════════════════ */
+    /* ALERT BANNER                                */
+    /* ═══════════════════════════════════════════ */
+    .stale-alert {
+        background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+        border: 1px solid #ef4444;
+        border-radius: 15px;
+        padding: 18px 22px;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .stale-alert-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: #ef4444;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        flex-shrink: 0;
+    }
+    
+    .stale-alert-text {
+        flex: 1;
+        min-width: 200px;
+    }
+    
+    .stale-alert-title {
+        font-weight: 700;
+        color: #991b1b;
+        font-size: 15px;
+        margin-bottom: 2px;
+    }
+    
+    .stale-alert-sub {
+        color: #7f1d1d;
+        font-size: 13px;
+    }
+    
+    /* ═══════════════════════════════════════════ */
+    /* FILTER BAR                                  */
+    /* ═══════════════════════════════════════════ */
+    .filter-section {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+    }
+    
+    .filter-tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+        border-bottom: 2px solid #f1f5f9;
+        padding-bottom: 12px;
+    }
+    
+    .filter-tab {
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        color: #64748b;
+        background: #f1f5f9;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .filter-tab:hover {
+        background: #e2e8f0;
+        color: #1e293b;
+    }
+    
+    .filter-tab.active {
+        background: #2563eb;
+        color: white;
+    }
+    
+    .filter-tab.active.tab-fresh { background: #10b981; }
+    .filter-tab.active.tab-recent { background: #f59e0b; }
+    .filter-tab.active.tab-old { background: #f97316; }
+    .filter-tab.active.tab-stale { background: #ef4444; }
+    
+    .filter-tab .count {
+        background: rgba(255,255,255,0.3);
+        padding: 1px 7px;
+        border-radius: 10px;
+        font-size: 11px;
+    }
+    
+    .filter-tab:not(.active) .count {
+        background: #cbd5e1;
+        color: #475569;
+    }
+    
+    .filter-row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    
+    .filter-row input,
+    .filter-row select {
+        padding: 10px 14px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 14px;
+        flex: 1;
+        min-width: 150px;
+        background: white;
+    }
+    
+    .filter-row input:focus,
+    .filter-row select:focus {
+        outline: none;
+        border-color: #2563eb;
+    }
+    
+    .btn-apply-filter {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 10px 22px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    /* ═══════════════════════════════════════════ */
+    /* PRODUCTS TABLE                              */
+    /* ═══════════════════════════════════════════ */
+    .table-container {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        overflow-x: auto;
+        margin-bottom: 25px;
+    }
+    
+    .fresh-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .fresh-table thead th {
+        text-align: left;
+        padding: 12px 10px;
+        border-bottom: 2px solid #e2e8f0;
+        color: #64748b;
+        font-weight: 700;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+    }
+    
+    .fresh-table tbody td {
+        padding: 14px 10px;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+        font-size: 14px;
+    }
+    
+    .fresh-table tbody tr:hover {
+        background: #f8fafc;
+    }
+    
+    .fresh-table tbody tr.row-verified-pending {
+        background: #ecfdf5;
+        transition: background 0.3s;
+    }
+    
+    .product-thumb {
+        width: 55px;
+        height: 55px;
+        background: #f1f5f9;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: #94a3b8;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+    
+    .product-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .product-name-cell {
+        min-width: 180px;
+    }
+    
+    .product-name-cell .pname {
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 2px;
+    }
+    
+    .product-name-cell .pbrand {
+        color: #64748b;
+        font-size: 12px;
+    }
+    
+    /* Freshness badge */
+    .fresh-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: all 0.3s;
+    }
+    
+    .fresh-badge.fresh { background: #d1fae5; color: #065f46; }
+    .fresh-badge.recent { background: #fef3c7; color: #92400e; }
+    .fresh-badge.old { background: #fed7aa; color: #9a3412; }
+    .fresh-badge.stale { background: #fee2e2; color: #991b1b; }
+    .fresh-badge.unknown { background: #e5e7eb; color: #374151; }
+    
+    /* Stock badge */
+    .stock-pill {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+    
+    .stock-pill.in_stock { background: #d1fae5; color: #065f46; }
+    .stock-pill.out_of_stock { background: #fee2e2; color: #991b1b; }
+    .stock-pill.low_stock { background: #fef3c7; color: #92400e; }
+    
+    /* Action buttons */
+    .action-group {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+    
+    .btn-sm-action {
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        text-decoration: none;
+        transition: all 0.2s;
+        white-space: nowrap;
+    }
+    
+    .btn-verify-sm {
+        background: #10b981;
+        color: white;
+        position: relative;
+        min-width: 78px;
+        justify-content: center;
+    }
+    
+    .btn-verify-sm:hover {
+        background: #059669;
+        color: white;
+    }
+    
+    /* ✓ VERIFIED state — instant UI feedback */
+    .btn-verify-sm.verified {
+        background: #d1fae5;
+        color: #065f46;
+        border: 1px solid #10b981;
+        cursor: default;
+    }
+    
+    /* ⏳ SAVING state — during network call */
+    .btn-verify-sm.saving {
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #f59e0b;
+        cursor: wait;
+    }
+    
+    /* ❌ FAILED state */
+    .btn-verify-sm.failed {
+        background: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #ef4444;
+        cursor: pointer;
+    }
+    
+    /* ⏳ COOLDOWN state — 8-hour lockout */
+    .btn-verify-sm.cooldown {
+        background: #f1f5f9;
+        color: #94a3b8;
+        border: 1px solid #e2e8f0;
+        cursor: not-allowed;
+        min-width: 110px;
+    }
+    
+    .btn-verify-sm.cooldown:hover {
+        background: #f1f5f9;
+        color: #94a3b8;
+    }
+    
+    .btn-verify-sm.cooldown i {
+        font-size: 12px;
+    }
+    
+    .btn-verify-sm.cooldown .cooldown-time {
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+    }
+    
+    .btn-toggle-sm {
+        background: #f1f5f9;
+        color: #475569;
+        border: 1px solid #e2e8f0;
+    }
+    
+    .btn-toggle-sm:hover {
+        background: #e2e8f0;
+        color: #1e293b;
+    }
+    
+    .btn-edit-sm {
+        background: #2563eb;
+        color: white;
+    }
+    
+    .btn-edit-sm:hover {
+        background: #1e40af;
+        color: white;
+    }
+    
+    /* Empty state */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+    
+    .empty-state i {
+        font-size: 70px;
+        color: #cbd5e1;
+        margin-bottom: 15px;
+        display: block;
+    }
+    
+    .empty-state h5 {
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 8px;
+    }
+    
+    .empty-state p {
+        color: #64748b;
+        margin-bottom: 20px;
+    }
+    
+    /* ═══════════════════════════════════════════ */
+    /* ANALYTICS CARDS                             */
+    /* ═══════════════════════════════════════════ */
+    .analytics-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 25px;
+    }
+    
+    @media (max-width: 900px) {
+        .analytics-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+    
+    .analytics-card {
+        background: white;
+        border-radius: 15px;
+        padding: 22px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    
+    .analytics-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+    }
+    
+    .analytics-header h6 {
+        font-weight: 800;
+        color: #1e293b;
+        margin: 0;
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .analytics-header h6 i {
+        color: #2563eb;
+    }
+    
+    /* Trend chart (pure CSS bars) */
+    .trend-chart {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 8px;
+        height: 160px;
+        padding: 10px 0;
+        border-bottom: 2px solid #f1f5f9;
+    }
+    
+    .trend-bar-wrap {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        height: 100%;
+        justify-content: flex-end;
+        gap: 6px;
+    }
+    
+    .trend-bar {
+        width: 100%;
+        max-width: 50px;
+        background: linear-gradient(180deg, #2563eb 0%, #1e40af 100%);
+        border-radius: 6px 6px 0 0;
+        min-height: 4px;
+        transition: all 0.3s;
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding-top: 4px;
+    }
+    
+    .trend-bar:hover {
+        filter: brightness(1.15);
+    }
+    
+    .trend-bar-val {
+        color: white;
+        font-size: 10px;
+        font-weight: 800;
+    }
+    
+    .trend-bar-label {
+        font-size: 10px;
+        color: #64748b;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    
+    /* Top stale list */
+    .stale-list-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    
+    .stale-list-item:last-child {
+        border-bottom: none;
+    }
+    
+    .stale-list-thumb {
+        width: 44px;
+        height: 44px;
+        background: #f1f5f9;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        color: #94a3b8;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+    
+    .stale-list-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .stale-list-info {
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .stale-list-name {
+        font-weight: 600;
+        color: #1e293b;
+        font-size: 14px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .stale-list-meta {
+        color: #64748b;
+        font-size: 12px;
+        display: flex;
+        gap: 10px;
+    }
+    
+    .stale-list-views {
+        color: #ef4444;
+        font-weight: 700;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+    
+    /* ═══════════════════════════════════════════ */
+    /* COOLDOWN INFO BANNER — NEW                 */
+    /* ═══════════════════════════════════════════ */
+    .cooldown-info-banner {
+        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        border: 1px solid #3b82f6;
+        border-radius: 12px;
+        padding: 14px 20px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 13px;
+        color: #1e40af;
+    }
+    
+    .cooldown-info-banner i {
+        font-size: 20px;
+        color: #2563eb;
+        flex-shrink: 0;
+    }
+    
+    .cooldown-info-banner strong {
+        color: #1e3a8a;
+    }
+    
+    /* ═══════════════════════════════════════════ */
+    /* BATCH TOAST + PENDING BADGE                 */
+    /* ═══════════════════════════════════════════ */
+    .batch-pending-pill {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        background: linear-gradient(135deg, #2563eb, #1e40af);
+        color: white;
+        padding: 14px 22px;
+        border-radius: 100px;
+        font-weight: 700;
+        font-size: 14px;
+        box-shadow: 0 8px 30px rgba(37, 99, 235, 0.4);
+        display: none;
+        align-items: center;
+        gap: 10px;
+        z-index: 9998;
+        animation: slideUp 0.3s ease-out;
+    }
+    
+    .batch-pending-pill.active {
+        display: flex;
+    }
+    
+    .batch-pending-pill i {
+        font-size: 18px;
+    }
+    
+    .batch-pending-pill .spin {
+        animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    
+    @keyframes slideUp {
+        from { transform: translateY(100px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+    
+    /* Success/fail toast */
+    .batch-toast {
+        position: fixed;
+        bottom: 24px;
+        left: 24px;
+        padding: 12px 20px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 14px;
+        color: white;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        z-index: 9999;
+        opacity: 0;
+        transform: translateY(20px);
+        transition: all 0.3s;
+        pointer-events: none;
+    }
+    
+    .batch-toast.active {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    
+    .batch-toast.success {
+        background: linear-gradient(135deg, #10b981, #059669);
+    }
+    
+    .batch-toast.warning {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+    }
+    
+    .batch-toast.error {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        pointer-events: auto;
+    }
+    
+    .batch-toast .retry-btn {
+        background: rgba(255,255,255,0.25);
+        border: none;
+        color: white;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-weight: 700;
+        font-size: 12px;
+        cursor: pointer;
+        margin-left: 8px;
+    }
+    
+    /* Mobile responsive */
+    @media (max-width: 768px) {
+        .freshness-header {
+            flex-direction: column;
+        }
+        
+        .btn-verify-all {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .freshness-stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .filter-tabs {
+            overflow-x: auto;
+            flex-wrap: nowrap;
+            padding-bottom: 8px;
+        }
+        
+        .filter-tab {
+            white-space: nowrap;
+        }
+        
+        .batch-pending-pill {
+            bottom: 16px;
+            right: 16px;
+            left: 16px;
+            justify-content: center;
+        }
+        
+        .batch-toast {
+            bottom: 90px;
+            left: 16px;
+            right: 16px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+{# ═══════════════════════════════════════════════════════ #}
+{# PAGE HEADER + VERIFY ALL BUTTON                        #}
+{# ═══════════════════════════════════════════════════════ #}
+<div class="freshness-header">
+    <div class="freshness-header-text">
+        <h4>✅ Product Freshness</h4>
+        <p>
+            Keep your product listings fresh. Verify products regularly so customers
+            know your shop's info is up to date. Stale products lose customer trust.
+        </p>
+    </div>
+    
+    {% if products or all_products %}
+    <button type="button" class="btn-verify-all" onclick="verifyAllBatch()">
+        <i class="bi bi-check2-all"></i> Verify All Available
+    </button>
+    {% endif %}
+</div>
+
+{# ═══════════════════════════════════════════════════════ #}
+{# 8-HOUR COOLDOWN INFO — NEW                             #}
+{# ═══════════════════════════════════════════════════════ #}
+<div class="cooldown-info-banner">
+    <i class="bi bi-info-circle-fill"></i>
+    <div>
+        <strong>8-hour cooldown:</strong>
+        Each product can be verified once every {{ cooldown_hours }} hours.
+        Verified products show a countdown until they can be verified again.
+    </div>
+</div>
+
+{# ═══════════════════════════════════════════════════════ #}
+{# STALE ALERT (only if stale products exist)             #}
+{# ═══════════════════════════════════════════════════════ #}
+{% if stale_count > 0 %}
+<div class="stale-alert">
+    <div class="stale-alert-icon">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+    </div>
+    <div class="stale-alert-text">
+        <div class="stale-alert-title">
+            {{ stale_count }} product{{ 's' if stale_count != 1 else '' }} not verified in 7+ days
+        </div>
+        <div class="stale-alert-sub">
+            These products may confuse customers. Verify or mark them out of stock.
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{# ═══════════════════════════════════════════════════════ #}
+{# STATS CARDS (clickable filters)                        #}
+{# ═══════════════════════════════════════════════════════ #}
+<div class="freshness-stats">
+    <a href="{{ url_for('shopkeeper.freshness', status='fresh') }}" class="fresh-stat-card fresh">
+        <div class="fresh-stat-icon">
+            <i class="bi bi-check-circle-fill"></i>
+        </div>
+        <div>
+            <div class="fresh-stat-value">{{ fresh_count }}</div>
+            <div class="fresh-stat-label">Fresh</div>
+            <div class="fresh-stat-sub">0–2 days</div>
+        </div>
+    </a>
+    
+    <a href="{{ url_for('shopkeeper.freshness', status='recent') }}" class="fresh-stat-card recent">
+        <div class="fresh-stat-icon">
+            <i class="bi bi-clock-fill"></i>
+        </div>
+        <div>
+            <div class="fresh-stat-value">{{ recent_count }}</div>
+            <div class="fresh-stat-label">Recent</div>
+            <div class="fresh-stat-sub">3–5 days</div>
+        </div>
+    </a>
+    
+    <a href="{{ url_for('shopkeeper.freshness', status='old') }}" class="fresh-stat-card old">
+        <div class="fresh-stat-icon">
+            <i class="bi bi-hourglass-split"></i>
+        </div>
+        <div>
+            <div class="fresh-stat-value">{{ old_count }}</div>
+            <div class="fresh-stat-label">Old</div>
+            <div class="fresh-stat-sub">6–7 days</div>
+        </div>
+    </a>
+    
+    <a href="{{ url_for('shopkeeper.freshness', status='stale') }}" class="fresh-stat-card stale">
+        <div class="fresh-stat-icon">
+            <i class="bi bi-x-circle-fill"></i>
+        </div>
+        <div>
+            <div class="fresh-stat-value">{{ stale_count }}</div>
+            <div class="fresh-stat-label">Stale</div>
+            <div class="fresh-stat-sub">7+ days</div>
+        </div>
+    </a>
+</div>
+
+{# ═══════════════════════════════════════════════════════ #}
+{# FILTER BAR                                             #}
+{# ═══════════════════════════════════════════════════════ #}
+<div class="filter-section">
+    <div class="filter-tabs">
+        <a href="{{ url_for('shopkeeper.freshness', status='all', category=category_filter, search=search, sort=sort_by) }}" 
+           class="filter-tab {% if status_filter == 'all' %}active{% endif %}">
+            <i class="bi bi-grid"></i> All
+            <span class="count">{{ total_count }}</span>
+        </a>
+        <a href="{{ url_for('shopkeeper.freshness', status='needs_verification', category=category_filter, search=search, sort=sort_by) }}" 
+           class="filter-tab {% if status_filter == 'needs_verification' %}active{% endif %}">
+            <i class="bi bi-exclamation-circle"></i> Needs Verification
+            <span class="count">{{ old_count + stale_count }}</span>
+        </a>
+        <a href="{{ url_for('shopkeeper.freshness', status='fresh', category=category_filter, search=search, sort=sort_by) }}" 
+           class="filter-tab tab-fresh {% if status_filter == 'fresh' %}active{% endif %}">
+            🟢 Fresh
+            <span class="count">{{ fresh_count }}</span>
+        </a>
+        <a href="{{ url_for('shopkeeper.freshness', status='recent', category=category_filter, search=search, sort=sort_by) }}" 
+           class="filter-tab tab-recent {% if status_filter == 'recent' %}active{% endif %}">
+            🟡 Recent
+            <span class="count">{{ recent_count }}</span>
+        </a>
+        <a href="{{ url_for('shopkeeper.freshness', status='old', category=category_filter, search=search, sort=sort_by) }}" 
+           class="filter-tab tab-old {% if status_filter == 'old' %}active{% endif %}">
+            🟠 Old
+            <span class="count">{{ old_count }}</span>
+        </a>
+        <a href="{{ url_for('shopkeeper.freshness', status='stale', category=category_filter, search=search, sort=sort_by) }}" 
+           class="filter-tab tab-stale {% if status_filter == 'stale' %}active{% endif %}">
+            🔴 Stale
+            <span class="count">{{ stale_count }}</span>
+        </a>
+    </div>
+    
+    <form method="GET" action="{{ url_for('shopkeeper.freshness') }}" class="filter-row">
+        <input type="hidden" name="status" value="{{ status_filter }}">
+        
+        <input type="text" name="search" value="{{ search }}" placeholder="🔍 Search products...">
+        
+        <select name="category">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+                <option value="{{ cat.slug }}" {% if category_filter == cat.slug %}selected{% endif %}>
+                    {{ cat.name }}
+                </option>
+            {% endfor %}
+        </select>
+        
+        <select name="sort">
+            <option value="oldest" {% if sort_by == 'oldest' %}selected{% endif %}>Sort: Oldest First</option>
+            <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Sort: Newest First</option>
+            <option value="views" {% if sort_by == 'views' %}selected{% endif %}>Sort: Most Viewed</option>
+            <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Sort: Name (A–Z)</option>
+        </select>
+        
+        <button type="submit" class="btn-apply-filter">
+            <i class="bi bi-funnel"></i> Apply
+        </button>
+    </form>
+</div>
+
+{# ═══════════════════════════════════════════════════════ #}
+{# PRODUCTS TABLE                                         #}
+{# ═══════════════════════════════════════════════════════ #}
+<div class="table-container">
+    {% if products %}
+    <table class="fresh-table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Freshness</th>
+                <th>Last Updated</th>
+                <th>Stock</th>
+                <th>Views</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+            {% set cooldown_seconds = 0 %}
+            {% if product.last_verified_at %}
+                {% set elapsed = (now - product.last_verified_at).total_seconds() %}
+                {% set cooldown_total = cooldown_hours * 3600 %}
+                {% if elapsed < cooldown_total %}
+                    {% set cooldown_seconds = (cooldown_total - elapsed)|int %}
+                {% endif %}
+            {% endif %}
+            <tr id="row-{{ product.id }}">
+                <td>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div class="product-thumb">
+                            {% if product.main_image %}
+                                <img src="{{ url_for('static', filename='uploads/products/' + product.main_image) }}" alt="{{ product.name }}">
+                            {% else %}
+                                <i class="bi bi-box-seam"></i>
+                            {% endif %}
+                        </div>
+                        <div class="product-name-cell">
+                            <div class="pname">{{ product.name }}</div>
+                            <div class="pbrand">{{ product.brand or 'Generic' }}</div>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <span class="fresh-badge {{ product.freshness.color }}" 
+                          id="badge-{{ product.id }}">
+                        {{ product.freshness.emoji }} {{ product.freshness.label }}
+                    </span>
+                </td>
+                <td style="color: #64748b; font-size: 13px;"
+                    id="verified-{{ product.id }}">
+                    {% if product.last_verified_at %}
+                        {{ product.last_verified_at|time_ago }}
+                    {% else %}
+                        Never
+                    {% endif %}
+                </td>
+                <td>
+                    <span class="stock-pill {{ product.stock_status }}">
+                        {% if product.stock_status == 'in_stock' %}In Stock
+                        {% elif product.stock_status == 'out_of_stock' %}Out of Stock
+                        {% elif product.stock_status == 'low_stock' %}Low Stock
+                        {% else %}{{ product.stock_status|title }}
+                        {% endif %}
+                    </span>
+                </td>
+                <td style="color: #64748b; font-weight: 600;">
+                    {{ product.views }}
+                </td>
+                <td>
+                    <div class="action-group">
+                        {% if product.is_approved and product.stock_status == 'in_stock' %}
+                            {% if cooldown_seconds > 0 %}
+                            <button type="button" 
+                                    class="btn-sm-action btn-verify-sm cooldown" 
+                                    data-product-id="{{ product.id }}"
+                                    data-cooldown-until="{{ cooldown_seconds }}"
+                                    disabled
+                                    title="Available in {{ cooldown_seconds }} seconds">
+                                <i class="bi bi-hourglass-split"></i>
+                                <span class="cooldown-time" data-seconds="{{ cooldown_seconds }}">--</span>
+                            </button>
+                            {% else %}
+                            <button type="button" 
+                                    class="btn-sm-action btn-verify-sm" 
+                                    data-product-id="{{ product.id }}"
+                                    onclick="queueVerify({{ product.id }}, this)"
+                                    title="Mark as available now">
+                                <i class="bi bi-check2"></i> <span>Verify</span>
+                            </button>
+                            {% endif %}
+                        {% endif %}
+                        
+                        <form method="POST" 
+                              action="{{ url_for('shopkeeper.toggle_stock', product_id=product.id) }}" 
+                              style="display: inline;">
+                            <button type="submit" class="btn-sm-action btn-toggle-sm" 
+                                    title="{% if product.stock_status == 'in_stock' %}Mark as out of stock{% else %}Mark as in stock{% endif %}">
+                                {% if product.stock_status == 'in_stock' %}
+                                    <i class="bi bi-x-circle"></i> Out
+                                {% else %}
+                                    <i class="bi bi-check-circle"></i> In
+                                {% endif %}
+                            </button>
+                        </form>
+                        
+                        <a href="{{ url_for('shopkeeper.edit_product', product_id=product.id) }}" 
+                           class="btn-sm-action btn-edit-sm" title="Edit product">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <i class="bi bi-check2-circle"></i>
+        <h5>
+            {% if status_filter == 'all' %}
+                No products yet
+            {% else %}
+                No products match this filter
+            {% endif %}
+        </h5>
+        <p>
+            {% if status_filter == 'all' %}
+                Add products to your shop and start verifying them.
+            {% else %}
+                Try a different filter or clear your search.
+            {% endif %}
+        </p>
+        {% if status_filter == 'all' %}
+            <a href="{{ url_for('shopkeeper.add_product') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Add Your First Product
+            </a>
+        {% else %}
+            <a href="{{ url_for('shopkeeper.freshness') }}" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left"></i> Clear Filters
+            </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+{# ═══════════════════════════════════════════════════════ #}
+{# ANALYTICS                                              #}
+{# ═══════════════════════════════════════════════════════ #}
+{% if all_products %}
+<div class="analytics-grid">
+    
+    {# ── Verification Trend (Last 7 Days) ── #}
+    <div class="analytics-card">
+        <div class="analytics-header">
+            <h6>
+                <i class="bi bi-graph-up-arrow"></i>
+                Verification Activity (Last 7 Days)
+            </h6>
+        </div>
+        
+        <div class="trend-chart">
+            {% set max_count = verification_trend|map(attribute='count')|max %}
+            {% set max_val = max_count if max_count > 0 else 1 %}
+            
+            {% for item in verification_trend %}
+                {% set height_pct = (item.count / max_val * 100) if item.count > 0 else 2 %}
+                <div class="trend-bar-wrap">
+                    <div class="trend-bar" style="height: {{ height_pct }}%;">
+                        {% if item.count > 0 %}
+                            <span class="trend-bar-val">{{ item.count }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="trend-bar-label">{{ item.date }}</div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <div style="text-align: center; margin-top: 12px; color: #64748b; font-size: 12px;">
+            {% set total_week = verification_trend|sum(attribute='count') %}
+            <strong style="color: #2563eb;">{{ total_week }}</strong> verifications in the last 7 days
+        </div>
+    </div>
+    
+    {# ── Top Stale Products ── #}
+    <div class="analytics-card">
+        <div class="analytics-header">
+            <h6>
+                <i class="bi bi-fire" style="color: #ef4444;"></i>
+                Popular but Stale
+            </h6>
+            <span style="font-size: 11px; color: #64748b;">Most viewed, not verified</span>
+        </div>
+        
+        {% if top_stale_products %}
+            {% for p in top_stale_products %}
+            <div class="stale-list-item">
+                <div class="stale-list-thumb">
+                    {% if p.main_image %}
+                        <img src="{{ url_for('static', filename='uploads/products/' + p.main_image) }}" alt="{{ p.name }}">
+                    {% else %}
+                        <i class="bi bi-box-seam"></i>
+                    {% endif %}
+                </div>
+                <div class="stale-list-info">
+                    <div class="stale-list-name">{{ p.name }}</div>
+                    <div class="stale-list-meta">
+                        <span>{{ p.freshness.emoji }} {{ p.freshness.label }}</span>
+                    </div>
+                </div>
+                <div class="stale-list-views">
+                    {{ p.views }} views
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div style="text-align: center; padding: 30px 10px; color: #64748b;">
+                <i class="bi bi-check2-circle" style="font-size: 40px; color: #10b981; display: block; margin-bottom: 10px;"></i>
+                <div style="font-weight: 600; color: #1e293b;">All caught up! 🎉</div>
+                <div style="font-size: 13px; margin-top: 4px;">No popular products are stale.</div>
+            </div>
+        {% endif %}
+    </div>
+    
+</div>
+{% endif %}
+
+{# ═══════════════════════════════════════════════════════ #}
+{# BATCH UI ELEMENTS                                      #}
+{# ═══════════════════════════════════════════════════════ #}
+
+<!-- Floating "Saving..." pill -->
+<div class="batch-pending-pill" id="batchPendingPill">
+    <i class="bi bi-arrow-repeat spin"></i>
+    <span id="batchPendingText">Saving...</span>
+</div>
+
+<!-- Success/Error toast -->
+<div class="batch-toast" id="batchToast">
+    <i class="bi bi-check-circle-fill" id="batchToastIcon"></i>
+    <span id="batchToastText">Saved!</span>
+    <button type="button" class="retry-btn" id="batchRetryBtn" style="display: none;" onclick="retryFailedBatch()">Retry</button>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// ══════════════════════════════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════════════════════════════
+const VERIFY_COOLDOWN_SECONDS = {{ cooldown_hours * 3600 }};  // 8 * 3600 = 28800
+
+// ══════════════════════════════════════════════════════════════
+// COOLDOWN COUNTDOWN TIMERS — Updates every second
+// ══════════════════════════════════════════════════════════════
+(function startCooldownTimers() {
+    'use strict';
+
+    function formatTime(seconds) {
+        if (seconds <= 0) return 'now';
+        const h = Math.floor(seconds / 3600);
+        const m = Math.floor((seconds % 3600) / 60);
+        const s = seconds % 60;
+        if (h > 0) {
+            return h + 'h ' + m + 'm';
+        } else if (m > 0) {
+            return m + 'm ' + s + 's';
+        } else {
+            return s + 's';
+        }
+    }
+
+    function tick() {
+        const now = Date.now();
+        const cooldownBtns = document.querySelectorAll('.btn-verify-sm.cooldown');
+
+        cooldownBtns.forEach(function(btn) {
+            const secondsLeft = parseInt(btn.dataset.cooldownUntil || '0');
+            const newSeconds = secondsLeft - 1;
+
+            if (newSeconds <= 0) {
+                // Cooldown expired → unlock button
+                unlockButton(btn);
+            } else {
+                // Update countdown display
+                btn.dataset.cooldownUntil = newSeconds;
+                const timeSpan = btn.querySelector('.cooldown-time');
+                if (timeSpan) {
+                    timeSpan.textContent = formatTime(newSeconds);
+                }
+            }
+        });
+    }
+
+    function unlockButton(btn) {
+        const productId = btn.dataset.productId;
+        btn.classList.remove('cooldown');
+        btn.removeAttribute('disabled');
+        btn.removeAttribute('data-cooldown-until');
+        btn.setAttribute('onclick', 'queueVerify(' + productId + ', this)');
+        btn.setAttribute('title', 'Mark as available now');
+        btn.innerHTML = '<i class="bi bi-check2"></i> <span>Verify</span>';
+    }
+
+    // Initial render
+    document.querySelectorAll('.btn-verify-sm.cooldown').forEach(function(btn) {
+        const timeSpan = btn.querySelector('.cooldown-time');
+        if (timeSpan) {
+            const seconds = parseInt(timeSpan.dataset.seconds || '0');
+            timeSpan.textContent = formatTime(seconds);
+        }
+    });
+
+    // Tick every second
+    setInterval(tick, 1000);
+})();
+
+// ══════════════════════════════════════════════════════════════
+// OPTION A — BATCH VERIFY WITH AUTO-SAVE
+// ══════════════════════════════════════════════════════════════
+(function() {
+    'use strict';
+
+    // ─────────────────────────────────────────
+    // CONFIG
+    // ─────────────────────────────────────────
+    const BATCH_URL = "{{ url_for('shopkeeper.verify_batch') }}";
+    const DEBOUNCE_MS = 5000;       // 5 sec after last click
+    const MAX_QUEUE_SIZE = 25;       // force-send when queue hits this
+    const MAX_RETRIES = 2;
+
+    // ─────────────────────────────────────────
+    // STATE
+    // ─────────────────────────────────────────
+    const pendingIds = new Set();
+    const failedIds = new Set();
+    const skippedIds = new Set();
+    let debounceTimer = null;
+    let isSaving = false;
+
+    // ─────────────────────────────────────────
+    // DOM REFERENCES
+    // ─────────────────────────────────────────
+    const pendingPill = document.getElementById('batchPendingPill');
+    const pendingText = document.getElementById('batchPendingText');
+    const toast = document.getElementById('batchToast');
+    const toastIcon = document.getElementById('batchToastIcon');
+    const toastText = document.getElementById('batchToastText');
+    const retryBtn = document.getElementById('batchRetryBtn');
+
+    // ─────────────────────────────────────────
+    // PUBLIC: Called from Verify button click
+    // ─────────────────────────────────────────
+    window.queueVerify = function(productId, btnEl) {
+        // Ignore if already in a "done" state
+        if (btnEl.classList.contains('verified')) return;
+        if (btnEl.classList.contains('saving')) return;
+        if (btnEl.classList.contains('cooldown')) return;
+
+        // 1. Instant UI feedback
+        flipToVerified(productId, btnEl);
+
+        // 2. Add to queue
+        pendingIds.add(productId);
+        failedIds.delete(productId);
+        skippedIds.delete(productId);
+
+        // 3. Update floating pill
+        updatePendingUI();
+
+        // 4. Debounce
+        scheduleSave();
+    };
+
+    // ─────────────────────────────────────────
+    // PUBLIC: Called from "Verify All" button
+    // ─────────────────────────────────────────
+    window.verifyAllBatch = function() {
+        const verifyBtns = document.querySelectorAll('.btn-verify-sm:not(.verified):not(.saving):not(.cooldown)');
+        if (verifyBtns.length === 0) {
+            showToast('No products available to verify right now.', 'warning', false);
+            return;
+        }
+
+        verifyBtns.forEach(function(btn) {
+            const pid = parseInt(btn.dataset.productId);
+            if (!isNaN(pid)) {
+                flipToVerified(pid, btn);
+                pendingIds.add(pid);
+                failedIds.delete(pid);
+                skippedIds.delete(pid);
+            }
+        });
+
+        updatePendingUI();
+        clearTimeout(debounceTimer);
+        sendBatch();
+    };
+
+    // ─────────────────────────────────────────
+    // PUBLIC: Retry failed items
+    // ─────────────────────────────────────────
+    window.retryFailedBatch = function() {
+        if (failedIds.size === 0) return;
+
+        failedIds.forEach(function(id) {
+            pendingIds.add(id);
+            const btn = document.querySelector(`.btn-verify-sm[data-product-id="${id}"]`);
+            if (btn) {
+                btn.classList.remove('failed');
+                btn.classList.add('verified');
+            }
+        });
+        failedIds.clear();
+
+        hideToast();
+        updatePendingUI();
+        sendBatch();
+    };
+
+    // ─────────────────────────────────────────
+    // INTERNAL: Instantly flip UI to verified
+    // ─────────────────────────────────────────
+    function flipToVerified(productId, btnEl) {
+        btnEl.classList.add('verified');
+        const icon = btnEl.querySelector('i');
+        const span = btnEl.querySelector('span');
+        if (icon) icon.className = 'bi bi-check2-circle';
+        if (span) span.textContent = 'Verified';
+
+        const badge = document.getElementById('badge-' + productId);
+        if (badge) {
+            badge.classList.remove('fresh', 'recent', 'old', 'stale', 'unknown');
+            badge.classList.add('fresh');
+            badge.innerHTML = '🟢 Updated today';
+        }
+
+        const verifiedCell = document.getElementById('verified-' + productId);
+        if (verifiedCell) {
+            verifiedCell.textContent = 'just now';
+        }
+
+        const row = document.getElementById('row-' + productId);
+        if (row) row.classList.add('row-verified-pending');
+    }
+
+    // ─────────────────────────────────────────
+    // INTERNAL: Convert button to cooldown mode
+    // ─────────────────────────────────────────
+    function applyCooldown(productId, secondsLeft) {
+        const btn = document.querySelector(`.btn-verify-sm[data-product-id="${productId}"]`);
+        if (!btn) return;
+
+        btn.classList.remove('verified', 'saving', 'failed');
+        btn.classList.add('cooldown');
+        btn.setAttribute('disabled', 'disabled');
+        btn.setAttribute('data-cooldown-until', secondsLeft);
+
+        // Format time
+        const h = Math.floor(secondsLeft / 3600);
+        const m = Math.floor((secondsLeft % 3600) / 60);
+
+        btn.innerHTML = '<i class="bi bi-hourglass-split"></i> ' +
+                        '<span class="cooldown-time" data-seconds="' + secondsLeft + '">' +
+                        h + 'h ' + m + 'm</span>';
+    }
+
+    // ─────────────────────────────────────────
+    // INTERNAL: Reset UI (on failure)
+    // ─────────────────────────────────────────
+    function resetToFailed(productId) {
+        const btn = document.querySelector(`.btn-verify-sm[data-product-id="${productId}"]`);
+        if (btn) {
+            btn.classList.remove('verified', 'saving', 'cooldown');
+            btn.classList.add('failed');
+            const icon = btn.querySelector('i');
+            const span = btn.querySelector('span');
+            if (icon) icon.className = 'bi bi-x-circle';
+            if (span) span.textContent = 'Retry';
+        }
+
+        const row = document.getElementById('row-' + productId);
+        if (row) row.classList.remove('row-verified-pending');
+    }
+
+    // ─────────────────────────────────────────
+    // INTERNAL: Schedule debounced save
+    // ─────────────────────────────────────────
+    function scheduleSave() {
+        clearTimeout(debounceTimer);
+
+        if (pendingIds.size >= MAX_QUEUE_SIZE) {
+            sendBatch();
+            return;
+        }
+
+        debounceTimer = setTimeout(sendBatch, DEBOUNCE_MS);
+    }
+
+    // ─────────────────────────────────────────
+    // INTERNAL: Send the batch to server
+    // ─────────────────────────────────────────
+    function sendBatch() {
+        if (isSaving) return;
+        if (pendingIds.size === 0) return;
+
+        const idsToSend = Array.from(pendingIds);
+        isSaving = true;
+        pendingText.textContent = 'Saving...';
+
+        fetch(BATCH_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify({ product_ids: idsToSend })
+        })
+        .then(function(response) {
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            return response.json();
+        })
+        .then(function(data) {
+            isSaving = false;
+
+            if (data.success) {
+                // Remove all sent IDs from pending
+                idsToSend.forEach(function(id) { pendingIds.delete(id); });
+
+                // Handle failed server-side
+                if (data.failed_ids && data.failed_ids.length > 0) {
+                    data.failed_ids.forEach(function(id) {
+                        pendingIds.delete(id);
+                        failedIds.add(id);
+                        resetToFailed(id);
+                    });
+                }
+
+                // Handle cooldown-skipped products
+                if (data.skipped_ids && data.skipped_ids.length > 0) {
+                    data.skipped_ids.forEach(function(id) {
+                        pendingIds.delete(id);
+                        skippedIds.add(id);
+                        // Apply cooldown UI based on remaining time
+                        applyCooldownFromServer(id);
+                    });
+                }
+
+                updatePendingUI();
+
+                // Build toast message
+                const verifiedCount = data.verified_count || 0;
+                const skippedCount = (data.skipped_ids && data.skipped_ids.length) || 0;
+
+                let msg = '';
+                if (verifiedCount > 0 && skippedCount > 0) {
+                    msg = '✓ ' + verifiedCount + ' saved • ' + skippedCount + ' in cooldown';
+                } else if (verifiedCount > 0) {
+                    msg = '✓ ' + verifiedCount + ' verification' + (verifiedCount !== 1 ? 's' : '') + ' saved';
+                } else if (skippedCount > 0) {
+                    msg = '⏳ ' + skippedCount + ' still in cooldown';
+                }
+
+                if (msg) {
+                    showToast(msg, skippedCount > 0 && verifiedCount === 0 ? 'warning' : 'success', false);
+                }
+
+                if (pendingIds.size > 0) {
+                    scheduleSave();
+                }
+            } else {
+                handleBatchFailure(idsToSend, data.error || 'Server error');
+            }
+        })
+        .catch(function(err) {
+            isSaving = false;
+            console.error('Batch verify error:', err);
+            handleBatchFailure(idsToSend, 'Network error');
+        });
+    }
+
+    // ─────────────────────────────────────────
+    // INTERNAL: Apply cooldown for a skipped product
+    // (Uses approximate time since last verify = 8h - small buffer)
+    // ─────────────────────────────────────────
+    function applyCooldownFromServer(productId) {
+        // Since the server rejected due to cooldown, the product was recently
+        // verified. Show a reasonable starting countdown (up to 8h).
+        // The safest value: full 8h, since we don't know exact remaining time.
+        // The live countdown will adjust visually but won't be exact.
+        // Better: query server or read from the button's existing data attribute.
+        const btn = document.querySelector(`.btn-verify-sm[data-product-id="${productId}"]`);
+        if (!btn) return;
+
+        // If button already had cooldown data, keep it
+        const existing = parseInt(btn.dataset.cooldownUntil || '0');
+        if (existing > 0) {
+            applyCooldown(productId, existing);
+        } else {
+            // Fallback: assume most of 8h remains (rare case)
+            applyCooldown(productId, VERIFY_COOLDOWN_SECONDS);
+        }
+    }
+
+    // ─────────────────────────────────────────
+    // INTERNAL: Handle send failure with retry
+    // ─────────────────────────────────────────
+    function handleBatchFailure(ids, errorMsg) {
+        let attempts = 0;
+        const attemptRetry = function() {
+            attempts++;
+            fetch(BATCH_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify({ product_ids: ids })
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.success) {
+                    ids.forEach(function(id) { pendingIds.delete(id); });
+                    updatePendingUI();
+                    const count = data.verified_count || ids.length;
+                    showToast(`✓ ${count} saved after retry`, 'success', false);
+                } else {
+                    if (attempts < MAX_RETRIES) {
+                        setTimeout(attemptRetry, 1500);
+                    } else {
+                        finalizeFailure(ids);
+                    }
+                }
+            })
+            .catch(function() {
+                if (attempts < MAX_RETRIES) {
+                    setTimeout(attemptRetry, 1500);
+                } else {
+                    finalizeFailure(ids);
+                }
+            });
+        };
+
+        setTimeout(attemptRetry, 1000);
+    }
+
+    function finalizeFailure(ids) {
+        ids.forEach(function(id) {
+            pendingIds.delete(id);
+            failedIds.add(id);
+            resetToFailed(id);
+        });
+        updatePendingUI();
+        showToast(`⚠️ ${ids.length} could not save`, 'error', true);
+    }
+
+    // ─────────────────────────────────────────
+    // INTERNAL: Update floating pill
+    // ─────────────────────────────────────────
+    function updatePendingUI() {
+        if (pendingIds.size === 0) {
+            pendingPill.classList.remove('active');
+        } else {
+            pendingPill.classList.add('active');
+            pendingText.textContent = pendingIds.size + ' pending...';
+        }
+    }
+
+    // ─────────────────────────────────────────
+    // INTERNAL: Show toast
+    // ─────────────────────────────────────────
+    let toastTimeout = null;
+    function showToast(msg, type, showRetry) {
+        toastText.textContent = msg;
+        toast.className = 'batch-toast ' + type;
+        const iconClass = type === 'success' ? 'bi-check-circle-fill'
+                        : type === 'warning' ? 'bi-hourglass-split'
+                        : 'bi-exclamation-triangle-fill';
+        toastIcon.className = 'bi ' + iconClass;
+        retryBtn.style.display = showRetry ? 'inline-block' : 'none';
+
+        requestAnimationFrame(function() {
+            toast.classList.add('active');
+        });
+
+        clearTimeout(toastTimeout);
+        if (type === 'success' || type === 'warning') {
+            toastTimeout = setTimeout(hideToast, 3500);
+        }
+    }
+
+    function hideToast() {
+        toast.classList.remove('active');
+    }
+
+    // ─────────────────────────────────────────
+    // FLUSH BEFORE NAVIGATION / UNLOAD
+    // ─────────────────────────────────────────
+    window.addEventListener('beforeunload', function(e) {
+        if (pendingIds.size === 0) return;
+
+        const ids = Array.from(pendingIds);
+        const payload = JSON.stringify({ product_ids: ids });
+
+        if (navigator.sendBeacon) {
+            const blob = new Blob([payload], { type: 'application/json' });
+            navigator.sendBeacon(BATCH_URL, blob);
+        } else {
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', BATCH_URL, false);
+            xhr.setRequestHeader('Content-Type', 'application/json');
+            xhr.send(payload);
+        }
+
+        pendingIds.clear();
+    });
+
+    // ─────────────────────────────────────────
+    // SAFETY: Periodic auto-save every 15s
+    // ─────────────────────────────────────────
+    setInterval(function() {
+        if (pendingIds.size > 0 && !isSaving) {
+            sendBatch();
+        }
+    }, 15000);
+
+})();
+</script>
+{% endblock %}

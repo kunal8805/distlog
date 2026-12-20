@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LocalShop - Find Products Near You{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <!-- Theme (dark mode) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    
+    <script>
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.documentElement.classList.add('dark-mode-preload');
+        }
+    </script>
+    
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #10b981;
+            --dark-color: #1e293b;
+            --light-color: #f8fafc;
+            --accent-color: #f59e0b;
+        }
+        
+        /* ══════════════════════════════════════════════
+           GLOBAL OVERFLOW FIX — SMOOTH + NO H-SCROLL
+           ══════════════════════════════════════════════ */
+        html {
+            width: 100%;
+            scroll-behavior: smooth;
+            /* NOTE: NO overflow-x here — breaks vertical scroll on mobile */
+        }
+        
+        body {
+            overflow-x: hidden;
+            width: 100%;
+            max-width: 100vw;
+            position: relative;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        * img,
+        * svg,
+        * video,
+        * iframe,
+        * canvas {
+            max-width: 100%;
+            height: auto;
+        }
+        
+        /* Prevent wide tables from breaking layout */
+        table {
+            max-width: 100%;
+        }
+        
+        /* Bootstrap container safety */
+        .container,
+        .container-fluid,
+        .container-lg,
+        .container-md,
+        .container-sm,
+        .container-xl,
+        .container-xxl {
+            max-width: 100%;
+        }
+        
+        .row {
+            max-width: 100%;
+        }
+        
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        /* Navbar */
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            padding: 14px 0;
+            position: relative;
+            z-index: 1000;
+            transition: background 0.3s;
+            width: 100%;
+        }
+        
+        .navbar-brand {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--primary-color) !important;
+            text-decoration: none;
+            letter-spacing: -0.02em;
+        }
+        
+        .navbar-brand span {
+            color: var(--secondary-color);
+        }
+        
+        .nav-link {
+            font-weight: 500;
+            color: #475569 !important;
+            transition: color 0.3s;
+            font-size: 15px;
+        }
+        
+        .nav-link:hover {
+            color: var(--primary-color) !important;
+        }
+        
+        /* Buttons */
+        .btn-primary {
+            background: var(--primary-color);
+            border: none;
+            padding: 10px 22px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            color: white;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary:hover {
+            background: #1e40af;
+            color: white;
+            transform: translateY(-1px);
+        }
+        
+        .btn-outline-primary {
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            border-radius: 50px;
+            font-weight: 600;
+            padding: 8px 20px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            background: transparent;
+            transition: all 0.2s;
+        }
+        
+        .btn-outline-primary:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-success {
+            background: var(--secondary-color);
+            border: none;
+            padding: 10px 22px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            color: white;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.2s;
+        }
+        
+        .btn-success:hover {
+            background: #059669;
+            color: white;
+            transform: translateY(-1px);
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            color: white;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.2s;
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+            color: white;
+        }
+        
+        /* Dark mode toggle */
+        .theme-toggle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #e2e8f0;
+            background: white;
+            color: #64748b;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        
+        .theme-toggle:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        /* Auth Buttons */
+        .auth-buttons {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .auth-buttons a {
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        
+        /* Flash Messages */
+        .flash-messages {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 9999;
+            max-width: 400px;
+            pointer-events: none;
+        }
+        
+        .flash-messages .alert {
+            pointer-events: auto;
+        }
+        
+        .alert {
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            animation: slideIn 0.3s ease;
+            border: none;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        /* Main Content */
+        main {
+            flex: 1;
+            position: relative;
+            z-index: 1;
+            width: 100%;
+        }
+        
+        /* Footer — SLIM */
+        footer {
+            background: var(--dark-color);
+            color: white;
+            padding: 36px 0 18px;
+            margin-top: 36px;
+            position: relative;
+            z-index: 1;
+            width: 100%;
+        }
+        
+        footer h5 {
+            font-weight: 700;
+            margin-bottom: 14px;
+            font-size: 14px;
+            color: white;
+            letter-spacing: 0.02em;
+        }
+        
+        footer a {
+            color: #94a3b8;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 7px;
+            transition: color 0.3s;
+            font-size: 13px;
+        }
+        
+        footer a:hover {
+            color: white;
+        }
+        
+        footer p {
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        
+        .footer-bottom {
+            border-top: 1px solid #334155;
+            margin-top: 20px;
+            padding-top: 14px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar-brand {
+                font-size: 22px;
+            }
+            
+            .auth-buttons {
+                flex-direction: column;
+                align-items: stretch;
+                width: 100%;
+                padding: 10px 0;
+            }
+            
+            .auth-buttons a,
+            .auth-buttons .theme-toggle {
+                width: 100%;
+                justify-content: center;
+                text-align: center;
+            }
+            
+            footer {
+                padding: 28px 0 14px;
+            }
+            
+            footer .col-md-4,
+            footer .col-md-2,
+            footer .col-md-3 {
+                margin-bottom: 20px;
+            }
+        }
+        
+        {% block extra_css %}{% endblock %}
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('public.index') }}">
+                Local<span>Shop</span>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto me-4">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('public.index') }}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('public.shops_directory') }}">Shops</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('public.about') }}">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('public.contact') }}">Contact</a>
+                    </li>
+                </ul>
+                
+                <div class="auth-buttons">
+                    <!-- Dark Mode Toggle -->
+                    <button class="theme-toggle" onclick="toggleDarkMode()" title="Toggle theme" type="button">
+                        <i class="bi bi-moon" id="darkModeIcon"></i>
+                    </button>
+                    
+                    {% if current_user.is_authenticated %}
+                        {% if current_user.__class__.__name__ == 'Customer' %}
+                            <a href="{{ url_for('customer.dashboard') }}" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-person"></i> Dashboard
+                            </a>
+                        {% elif current_user.__class__.__name__ == 'Shop' or current_user.__class__.__name__ == 'User' %}
+                            <a href="{{ url_for('shopkeeper.dashboard') }}" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-shop"></i> Dashboard
+                            </a>
+                        {% elif current_user.__class__.__name__ == 'Admin' %}
+                            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-shield-lock"></i> Admin Panel
+                            </a>
+                        {% endif %}
+                        <a href="{{ url_for('auth.logout') }}" class="btn btn-danger btn-sm">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-person"></i> Login
+                        </a>
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-person-plus"></i> Register
+                        </a>
+                        <a href="{{ url_for('auth.register', type='shopkeeper') }}" class="btn btn-success btn-sm">
+                            <i class="bi bi-shop"></i> Register Shop
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Flash Messages -->
+    <div class="flash-messages">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+    
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h3 style="color: white; font-weight: 800; margin-bottom: 10px; font-size: 22px;">
+                        Local<span style="color: var(--secondary-color);">Shop</span>
+                    </h3>
+                    <p style="color: #94a3b8; margin: 0;">
+                        Find what you want in a shop near you before you go there.
+                    </p>
+                </div>
+                
+                <div class="col-md-2 mb-4">
+                    <h5>Quick Links</h5>
+                    <a href="{{ url_for('public.index') }}">Home</a>
+                    <a href="{{ url_for('public.shops_directory') }}">All Shops</a>
+                    <a href="{{ url_for('auth.register') }}">Register</a>
+                    <a href="{{ url_for('auth.login') }}">Login</a>
+                </div>
+                
+                <div class="col-md-3 mb-4">
+                    <h5>For Shopkeepers</h5>
+                    <a href="{{ url_for('auth.register', type='shopkeeper') }}">Register Your Shop</a>
+                    <a href="{{ url_for('auth.login') }}">Shop Login</a>
+                    <a href="{{ url_for('public.about') }}">Why Join Us</a>
+                </div>
+                
+                <div class="col-md-3 mb-4">
+                    <h5>Support</h5>
+                    <a href="{{ url_for('public.contact') }}">Contact Us</a>
+                    <a href="{{ url_for('public.privacy') }}">Privacy Policy</a>
+                    <a href="{{ url_for('public.terms') }}">Terms & Conditions</a>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p style="margin: 0;">&copy; {{ current_year }} LocalShop. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Theme JS (dark mode) -->
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    
+    <!-- Search Suggestion JS -->
+    <script src="{{ url_for('static', filename='js/search-suggest.js') }}"></script>
+    
+    <!-- Auto-dismiss flash messages -->
+    <script>
+        setTimeout(function() {
+            document.querySelectorAll('.alert').forEach(function(alert) {
+                alert.style.transition = 'opacity 0.5s';
+                alert.style.opacity = '0';
+                setTimeout(function() {
+                    alert.remove();
+                }, 500);
+            });
+        }, 5000);
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

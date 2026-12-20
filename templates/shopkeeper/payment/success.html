@@ -1,0 +1,299 @@
+{% extends "shopkeeper_base.html" %}
+
+{% block title %}Payment Successful - LocalShop{% endblock %}
+
+{% block page_title %}Payment Success{% endblock %}
+
+{% block extra_css %}
+<style>
+    .result-container {
+        max-width: 620px;
+        margin: 30px auto;
+        padding: 45px 40px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    /* Confetti-ish background */
+    .result-container::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle at 25% 25%, rgba(16, 185, 129, 0.08) 0%, transparent 50%),
+                    radial-gradient(circle at 75% 75%, rgba(37, 99, 235, 0.06) 0%, transparent 50%);
+        pointer-events: none;
+    }
+    
+    .result-container > * {
+        position: relative;
+        z-index: 1;
+    }
+    
+    .result-icon {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 25px;
+        box-shadow: 0 15px 40px rgba(16, 185, 129, 0.35);
+        animation: bounceIn 0.7s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+    }
+    
+    @keyframes bounceIn {
+        0% { transform: scale(0); opacity: 0; }
+        50% { transform: scale(1.15); }
+        100% { transform: scale(1); opacity: 1; }
+    }
+    
+    .result-icon i {
+        font-size: 50px;
+        color: white;
+    }
+    
+    .result-container h1 {
+        font-weight: 800;
+        color: #1e293b;
+        font-size: 28px;
+        margin: 0 0 12px;
+        letter-spacing: -0.02em;
+    }
+    
+    .result-container .lead {
+        color: #64748b;
+        font-size: 15px;
+        line-height: 1.6;
+        margin-bottom: 30px;
+        max-width: 450px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    
+    .result-container .lead strong {
+        color: #10b981;
+        font-weight: 700;
+    }
+    
+    /* Receipt card */
+    .receipt-card {
+        background: #f8fafc;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        text-align: left;
+        border: 1px dashed #cbd5e1;
+    }
+    
+    .receipt-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        font-size: 14px;
+    }
+    
+    .receipt-row:not(:last-child) {
+        border-bottom: 1px dashed #e2e8f0;
+    }
+    
+    .receipt-row .label {
+        color: #64748b;
+        font-weight: 600;
+    }
+    
+    .receipt-row .value {
+        color: #1e293b;
+        font-weight: 700;
+        text-align: right;
+        word-break: break-word;
+        max-width: 60%;
+    }
+    
+    .receipt-row .value.amount {
+        color: #10b981;
+        font-size: 18px;
+    }
+    
+    .receipt-row .value.mono {
+        font-family: 'Courier New', monospace;
+        font-size: 12px;
+        color: #475569;
+    }
+    
+    /* Next steps */
+    .next-steps {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 12px;
+        padding: 18px 20px;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        text-align: left;
+    }
+    
+    .next-steps i {
+        color: #2563eb;
+        font-size: 20px;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+    
+    .next-steps-text {
+        font-size: 13px;
+        color: #1e40af;
+        line-height: 1.6;
+    }
+    
+    .next-steps-text strong {
+        color: #1e3a8a;
+        font-weight: 700;
+    }
+    
+    /* Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .btn-primary-cta {
+        background: linear-gradient(135deg, #2563eb, #1e40af);
+        color: white;
+        padding: 14px 28px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 15px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+        box-shadow: 0 6px 20px rgba(37, 99, 235, 0.25);
+        border: none;
+        cursor: pointer;
+    }
+    
+    .btn-primary-cta:hover {
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35);
+    }
+    
+    .btn-ghost {
+        background: white;
+        color: #475569;
+        border: 2px solid #e2e8f0;
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+    }
+    
+    .btn-ghost:hover {
+        border-color: #cbd5e1;
+        background: #f8fafc;
+        color: #1e293b;
+    }
+    
+    @media (max-width: 600px) {
+        .result-container {
+            margin: 15px;
+            padding: 35px 24px;
+        }
+        
+        .result-container h1 {
+            font-size: 24px;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .btn-primary-cta,
+        .btn-ghost {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="result-container">
+    <div class="result-icon">
+        <i class="bi bi-check-lg"></i>
+    </div>
+    
+    <h1>Payment Successful! 🎉</h1>
+    
+    <p class="lead">
+        Your <strong>{{ subscription.plan|title }}</strong> subscription is now active.
+        You have full access to all features.
+    </p>
+    
+    <!-- Receipt -->
+    <div class="receipt-card">
+        <div class="receipt-row">
+            <span class="label">Plan</span>
+            <span class="value">{{ subscription.plan|title }}</span>
+        </div>
+        <div class="receipt-row">
+            <span class="label">Amount Paid</span>
+            <span class="value amount">₹{{ subscription.amount|int }}</span>
+        </div>
+        <div class="receipt-row">
+            <span class="label">Payment Method</span>
+            <span class="value">{{ (subscription.payment_method or 'Cashfree')|title }}</span>
+        </div>
+        <div class="receipt-row">
+            <span class="label">Payment ID</span>
+            <span class="value mono">{{ subscription.cashfree_payment_id or subscription.cashfree_order_id or '—' }}</span>
+        </div>
+        <div class="receipt-row">
+            <span class="label">Valid From</span>
+            <span class="value">{{ subscription.start_date|date_format }}</span>
+        </div>
+        <div class="receipt-row">
+            <span class="label">Valid Till</span>
+            <span class="value">{{ subscription.end_date|date_format }}</span>
+        </div>
+    </div>
+    
+    <!-- Next steps -->
+    <div class="next-steps">
+        <i class="bi bi-lightning-charge-fill"></i>
+        <div class="next-steps-text">
+            <strong>What's next?</strong> Your shop "{{ shop.shop_name }}" now has access to
+            up to {{ subscription.plan|title }} plan features. Continue adding products, verify freshness,
+            and grow your business.
+        </div>
+    </div>
+    
+    <!-- Buttons -->
+    <div class="action-buttons">
+        <a href="{{ url_for('shopkeeper.dashboard') }}" class="btn-primary-cta">
+            <i class="bi bi-speedometer2"></i> Go to Dashboard
+        </a>
+        <a href="{{ url_for('shopkeeper.payment_history') }}" class="btn-ghost">
+            <i class="bi bi-receipt"></i> View Receipt
+        </a>
+    </div>
+</div>
+{% endblock %}

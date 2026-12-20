@@ -1,0 +1,947 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Freshness Monitor - Admin - LocalShop{% endblock %}
+
+{% block page_title %}Freshness Monitor{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ═══════════════════════════════════════════ */
+    /* PAGE HEADER                                */
+    /* ═══════════════════════════════════════════ */
+    .fresh-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    
+    .fresh-header h3 {
+        font-weight: 800;
+        color: #0f172a;
+        margin: 0 0 5px;
+        font-size: 24px;
+    }
+    
+    .fresh-header p {
+        color: #64748b;
+        margin: 0;
+        font-size: 14px;
+        max-width: 700px;
+    }
+    
+    /* ═══════════════════════════════════════════ */
+    /* STATS GRID                                 */
+    /* ═══════════════════════════════════════════ */
+    .platform-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 18px;
+        margin-bottom: 25px;
+    }
+    
+    .p-stat-card {
+        background: white;
+        border-radius: 15px;
+        padding: 22px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        position: relative;
+        overflow: hidden;
+        border-left: 5px solid #cbd5e1;
+    }
+    
+    .p-stat-card.total { border-left-color: #2563eb; }
+    .p-stat-card.fresh { border-left-color: #10b981; }
+    .p-stat-card.stale { border-left-color: #ef4444; }
+    .p-stat-card.avg { border-left-color: #8b5cf6; }
+    
+    .p-stat-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+    }
+    
+    .p-stat-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        color: white;
+    }
+    
+    .p-stat-card.total .p-stat-icon { background: #2563eb; }
+    .p-stat-card.fresh .p-stat-icon { background: #10b981; }
+    .p-stat-card.stale .p-stat-icon { background: #ef4444; }
+    .p-stat-card.avg .p-stat-icon { background: #8b5cf6; }
+    
+    .p-stat-badge {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 20px;
+    }
+    
+    .p-stat-badge.good { background: #d1fae5; color: #065f46; }
+    .p-stat-badge.bad { background: #fee2e2; color: #991b1b; }
+    .p-stat-badge.mid { background: #fef3c7; color: #92400e; }
+    
+    .p-stat-value {
+        font-size: 32px;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1;
+        margin-bottom: 6px;
+    }
+    
+    .p-stat-label {
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 600;
+    }
+    
+    /* ═══════════════════════════════════════════ */
+    /* FILTER BAR                                 */
+    /* ═══════════════════════════════════════════ */
+    .filter-section {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+    }
+    
+    .filter-row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    
+    .filter-row input[type="text"] {
+        padding: 11px 15px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 14px;
+        flex: 2;
+        min-width: 220px;
+        background: white;
+    }
+    
+    .filter-row input[type="text"]:focus {
+        outline: none;
+        border-color: #2563eb;
+    }
+    
+    .period-pills {
+        display: flex;
+        gap: 6px;
+        background: #f1f5f9;
+        padding: 5px;
+        border-radius: 12px;
+        flex-wrap: wrap;
+    }
+    
+    .period-pill {
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        color: #64748b;
+        transition: all 0.2s;
+        white-space: nowrap;
+    }
+    
+    .period-pill:hover {
+        background: white;
+        color: #0f172a;
+    }
+    
+    .period-pill.active {
+        background: #2563eb;
+        color: white;
+    }
+    
+    .status-select {
+        padding: 11px 15px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 14px;
+        background: white;
+        min-width: 180px;
+    }
+    
+    .status-select:focus {
+        outline: none;
+        border-color: #2563eb;
+    }
+    
+    .btn-apply {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 11px 22px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+    }
+    
+    .btn-apply:hover {
+        background: #1e40af;
+    }
+    
+    /* ═══════════════════════════════════════════ */
+    /* SECTION CARD                               */
+    /* ═══════════════════════════════════════════ */
+    .section-card {
+        background: white;
+        border-radius: 15px;
+        padding: 22px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+    }
+    
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .section-header h5 {
+        font-weight: 800;
+        margin: 0;
+        color: #0f172a;
+        font-size: 17px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .section-header h5 i {
+        color: #2563eb;
+    }
+    
+    .section-header .muted {
+        color: #64748b;
+        font-size: 12px;
+    }
+    
+    /* ═══════════════════════════════════════════ */
+    /* ALERT BLOCKS                               */
+    /* ═══════════════════════════════════════════ */
+    .alert-block {
+        border-radius: 12px;
+        padding: 16px 20px;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .alert-block.danger {
+        background: #fee2e2;
+        border: 1px solid #ef4444;
+    }
+    
+    .alert-block.warning {
+        background: #fef3c7;
+        border: 1px solid #f59e0b;
+    }
+    
+    .alert-block.success {
+        background: #d1fae5;
+        border: 1px solid #10b981;
+    }
+    
+    .alert-block-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+    
+    .alert-block.danger .alert-block-icon {
+        background: #ef4444;
+        color: white;
+    }
+    
+    .alert-block.warning .alert-block-icon {
+        background: #f59e0b;
+        color: white;
+    }
+    
+    .alert-block.success .alert-block-icon {
+        background: #10b981;
+        color: white;
+    }
+    
+    .alert-block-body {
+        flex: 1;
+        min-width: 200px;
+    }
+    
+    .alert-block-title {
+        font-weight: 700;
+        font-size: 14px;
+        margin-bottom: 2px;
+    }
+    
+    .alert-block.danger .alert-block-title { color: #991b1b; }
+    .alert-block.warning .alert-block-title { color: #92400e; }
+    .alert-block.success .alert-block-title { color: #065f46; }
+    
+    .alert-block-sub {
+        font-size: 12px;
+    }
+    
+    .alert-block.danger .alert-block-sub { color: #7f1d1d; }
+    .alert-block.warning .alert-block-sub { color: #78350f; }
+    .alert-block.success .alert-block-sub { color: #064e3b; }
+    
+    .alert-block-btn {
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        background: white;
+        color: #1e293b;
+        transition: all 0.2s;
+    }
+    
+    .alert-block-btn:hover {
+        background: #0f172a;
+        color: white;
+    }
+    
+    /* ═══════════════════════════════════════════ */
+    /* SHOP RANKING TABLE                         */
+    /* ═══════════════════════════════════════════ */
+    .ranking-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .ranking-table thead th {
+        text-align: left;
+        padding: 12px 10px;
+        border-bottom: 2px solid #e2e8f0;
+        color: #64748b;
+        font-weight: 700;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+    }
+    
+    .ranking-table tbody td {
+        padding: 14px 10px;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+        font-size: 14px;
+    }
+    
+    .ranking-table tbody tr:hover {
+        background: #f8fafc;
+    }
+    
+    .rank-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        font-weight: 800;
+        font-size: 13px;
+        background: #f1f5f9;
+        color: #475569;
+    }
+    
+    .rank-badge.gold { background: #fef3c7; color: #92400e; }
+    .rank-badge.silver { background: #e2e8f0; color: #334155; }
+    .rank-badge.bronze { background: #fed7aa; color: #9a3412; }
+    
+    .shop-name-cell {
+        font-weight: 700;
+        color: #0f172a;
+    }
+    
+    .shop-meta {
+        color: #64748b;
+        font-size: 12px;
+    }
+    
+    .progress-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 130px;
+    }
+    
+    .progress-bar-bg {
+        flex: 1;
+        height: 8px;
+        background: #e2e8f0;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+    
+    .progress-bar-fill {
+        height: 100%;
+        border-radius: 20px;
+        transition: width 0.3s;
+    }
+    
+    .progress-bar-fill.good { background: #10b981; }
+    .progress-bar-fill.mid { background: #f59e0b; }
+    .progress-bar-fill.bad { background: #ef4444; }
+    
+    .progress-pct {
+        font-weight: 700;
+        font-size: 13px;
+        min-width: 42px;
+        text-align: right;
+    }
+    
+    .progress-pct.good { color: #065f46; }
+    .progress-pct.mid { color: #92400e; }
+    .progress-pct.bad { color: #991b1b; }
+    
+    .btn-view-shop {
+        padding: 6px 12px;
+        border-radius: 8px;
+        background: #f1f5f9;
+        color: #2563eb;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        white-space: nowrap;
+    }
+    
+    .btn-view-shop:hover {
+        background: #2563eb;
+        color: white;
+    }
+    
+    /* ═══════════════════════════════════════════ */
+    /* TREND CHART (Pure CSS bars)                */
+    /* ═══════════════════════════════════════════ */
+    .trend-chart {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 4px;
+        height: 180px;
+        padding: 10px 0;
+        border-bottom: 2px solid #f1f5f9;
+    }
+    
+    .trend-bar-wrap {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        height: 100%;
+        justify-content: flex-end;
+        gap: 6px;
+        min-width: 0;
+    }
+    
+    .trend-bar {
+        width: 100%;
+        max-width: 40px;
+        background: linear-gradient(180deg, #2563eb 0%, #1e40af 100%);
+        border-radius: 6px 6px 0 0;
+        min-height: 4px;
+        transition: all 0.3s;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding-top: 4px;
+        position: relative;
+    }
+    
+    .trend-bar:hover {
+        filter: brightness(1.15);
+    }
+    
+    .trend-bar-val {
+        color: white;
+        font-size: 10px;
+        font-weight: 800;
+    }
+    
+    .trend-bar-label {
+        font-size: 9px;
+        color: #94a3b8;
+        font-weight: 600;
+        white-space: nowrap;
+        transform: rotate(-45deg);
+        transform-origin: center;
+    }
+    
+    /* ═══════════════════════════════════════════ */
+    /* EMPTY STATE                                */
+    /* ═══════════════════════════════════════════ */
+    .empty-state {
+        text-align: center;
+        padding: 50px 20px;
+    }
+    
+    .empty-state i {
+        font-size: 60px;
+        color: #cbd5e1;
+        margin-bottom: 15px;
+        display: block;
+    }
+    
+    .empty-state h5 {
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 8px;
+    }
+    
+    .empty-state p {
+        color: #64748b;
+        margin: 0;
+    }
+    
+    /* Mobile responsive */
+    @media (max-width: 768px) {
+        .platform-stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .filter-row {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        
+        .filter-row input[type="text"],
+        .status-select {
+            width: 100%;
+            min-width: unset;
+        }
+        
+        .period-pills {
+            width: 100%;
+            justify-content: space-between;
+        }
+        
+        .trend-bar-label {
+            font-size: 8px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+{# ═══════════════════════════════════════════════════════ #}
+{# PAGE HEADER                                            #}
+{# ═══════════════════════════════════════════════════════ #}
+<div class="fresh-header">
+    <div>
+        <h3>🎯 Platform Freshness Monitor</h3>
+        <p>
+            Track which shops keep their product info up to date — and which don't.
+            Freshness drives customer trust. Contact low-performing shops manually.
+        </p>
+    </div>
+</div>
+
+{# ═══════════════════════════════════════════════════════ #}
+{# PLATFORM STATS                                         #}
+{# ═══════════════════════════════════════════════════════ #}
+<div class="platform-stats">
+    <div class="p-stat-card total">
+        <div class="p-stat-top">
+            <div class="p-stat-icon">
+                <i class="bi bi-box-seam"></i>
+            </div>
+        </div>
+        <div class="p-stat-value">{{ total_products }}</div>
+        <div class="p-stat-label">Total Products</div>
+    </div>
+    
+    <div class="p-stat-card fresh">
+        <div class="p-stat-top">
+            <div class="p-stat-icon">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <span class="p-stat-badge {% if fresh_percent >= 70 %}good{% elif fresh_percent >= 40 %}mid{% else %}bad{% endif %}">
+                {{ fresh_percent }}%
+            </span>
+        </div>
+        <div class="p-stat-value">{{ total_fresh }}</div>
+        <div class="p-stat-label">Fresh (0–2 days)</div>
+    </div>
+    
+    <div class="p-stat-card stale">
+        <div class="p-stat-top">
+            <div class="p-stat-icon">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+            <span class="p-stat-badge {% if stale_percent <= 10 %}good{% elif stale_percent <= 25 %}mid{% else %}bad{% endif %}">
+                {{ stale_percent }}%
+            </span>
+        </div>
+        <div class="p-stat-value">{{ total_stale }}</div>
+        <div class="p-stat-label">Stale (7+ days)</div>
+    </div>
+    
+    <div class="p-stat-card avg">
+        <div class="p-stat-top">
+            <div class="p-stat-icon">
+                <i class="bi bi-clock-history"></i>
+            </div>
+        </div>
+        <div class="p-stat-value">{{ avg_days }}</div>
+        <div class="p-stat-label">Avg Days Since Verified</div>
+    </div>
+</div>
+
+{# ═══════════════════════════════════════════════════════ #}
+{# FILTER BAR                                             #}
+{# ═══════════════════════════════════════════════════════ #}
+<div class="filter-section">
+    <form method="GET" action="{{ url_for('admin.freshness_dashboard') }}" class="filter-row">
+        <input type="text" name="search" value="{{ search }}" 
+               placeholder="🔍 Search shops by name or city...">
+        
+        <div class="period-pills">
+            <a href="{{ url_for('admin.freshness_dashboard', period='7', search=search, status=filter_status) }}" 
+               class="period-pill {% if period == 7 %}active{% endif %}">7 days</a>
+            <a href="{{ url_for('admin.freshness_dashboard', period='30', search=search, status=filter_status) }}" 
+               class="period-pill {% if period == 30 %}active{% endif %}">30 days</a>
+            <a href="{{ url_for('admin.freshness_dashboard', period='90', search=search, status=filter_status) }}" 
+               class="period-pill {% if period == 90 %}active{% endif %}">90 days</a>
+        </div>
+        
+        <select name="status" class="status-select">
+            <option value="all" {% if filter_status == 'all' %}selected{% endif %}>All Shops</option>
+            <option value="fresh" {% if filter_status == 'fresh' %}selected{% endif %}>⭐ Top Performers (≥80%)</option>
+            <option value="stale" {% if filter_status == 'stale' %}selected{% endif %}>⚠️ Need Attention (&lt;50%)</option>
+            <option value="inactive" {% if filter_status == 'inactive' %}selected{% endif %}>💤 Inactive (&gt;3 days)</option>
+        </select>
+        
+        <button type="submit" class="btn-apply">
+            <i class="bi bi-funnel"></i> Apply
+        </button>
+    </form>
+</div>
+
+{# ═══════════════════════════════════════════════════════ #}
+{# ALERTS SECTION                                         #}
+{# ═══════════════════════════════════════════════════════ #}
+
+{# Alert 1: Low freshness shops #}
+{% if low_freshness_shops %}
+<div class="section-card">
+    <div class="section-header">
+        <h5>
+            <i class="bi bi-exclamation-octagon"></i>
+            Shops Needing Attention
+        </h5>
+        <span class="muted">{{ low_freshness_shops|length }} shop{{ 's' if low_freshness_shops|length != 1 else '' }} with &lt;50% fresh products</span>
+    </div>
+    
+    {% for item in low_freshness_shops[:5] %}
+    <div class="alert-block danger">
+        <div class="alert-block-icon">
+            <i class="bi bi-shop"></i>
+        </div>
+        <div class="alert-block-body">
+            <div class="alert-block-title">{{ item.shop.shop_name }}</div>
+            <div class="alert-block-sub">
+                {{ item.shop.city }} • 
+                {% if item.owner %}📞 {{ item.owner.phone }}{% else %}No owner contact{% endif %} • 
+                <strong>{{ item.fresh_percent }}% fresh</strong> ({{ item.stale }} stale of {{ item.total }})
+            </div>
+        </div>
+        <a href="{{ url_for('admin.freshness_shop_detail', shop_id=item.shop.id) }}" 
+           class="alert-block-btn">
+            View Details →
+        </a>
+    </div>
+    {% endfor %}
+    
+    {% if low_freshness_shops|length > 5 %}
+    <div style="text-align: center; margin-top: 12px;">
+        <a href="{{ url_for('admin.freshness_dashboard', status='stale', period=period) }}" 
+           style="color: #2563eb; font-weight: 600; text-decoration: none; font-size: 13px;">
+            View all {{ low_freshness_shops|length }} shops needing attention →
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+{# Alert 2: Inactive shops #}
+{% if inactive_shops %}
+<div class="section-card">
+    <div class="section-header">
+        <h5>
+            <i class="bi bi-moon-stars"></i>
+            Inactive Shops (7+ days without verification)
+        </h5>
+        <span class="muted">{{ inactive_shops|length }} shop{{ 's' if inactive_shops|length != 1 else '' }}</span>
+    </div>
+    
+    {% for item in inactive_shops[:5] %}
+    <div class="alert-block warning">
+        <div class="alert-block-icon">
+            <i class="bi bi-hourglass-split"></i>
+        </div>
+        <div class="alert-block-body">
+            <div class="alert-block-title">{{ item.shop.shop_name }}</div>
+            <div class="alert-block-sub">
+                {{ item.shop.city }} • 
+                {% if item.owner %}📞 {{ item.owner.phone }}{% else %}No owner contact{% endif %} • 
+                Last active: 
+                {% if item.last_active %}
+                    {{ item.last_active|time_ago }}
+                {% else %}
+                    Never
+                {% endif %}
+            </div>
+        </div>
+        <a href="{{ url_for('admin.freshness_shop_detail', shop_id=item.shop.id) }}" 
+           class="alert-block-btn">
+            View Details →
+        </a>
+    </div>
+    {% endfor %}
+    
+    {% if inactive_shops|length > 5 %}
+    <div style="text-align: center; margin-top: 12px;">
+        <a href="{{ url_for('admin.freshness_dashboard', status='inactive', period=period) }}" 
+           style="color: #2563eb; font-weight: 600; text-decoration: none; font-size: 13px;">
+            View all {{ inactive_shops|length }} inactive shops →
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+{# Alert 3: Top performers #}
+{% if top_performers %}
+<div class="section-card">
+    <div class="section-header">
+        <h5>
+            <i class="bi bi-trophy" style="color: #f59e0b;"></i>
+            Top Performers (≥95% Fresh)
+        </h5>
+    </div>
+    
+    {% for item in top_performers %}
+    <div class="alert-block success">
+        <div class="alert-block-icon">
+            <i class="bi bi-trophy-fill"></i>
+        </div>
+        <div class="alert-block-body">
+            <div class="alert-block-title">
+                🏆 {{ item.shop.shop_name }}
+            </div>
+            <div class="alert-block-sub">
+                {{ item.shop.city }} • 
+                <strong>{{ item.fresh_percent }}% fresh</strong> • 
+                {{ item.total }} products • 
+                {% if item.owner %}📞 {{ item.owner.phone }}{% endif %}
+            </div>
+        </div>
+        <a href="{{ url_for('admin.freshness_shop_detail', shop_id=item.shop.id) }}" 
+           class="alert-block-btn">
+            View Details →
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{# ═══════════════════════════════════════════════════════ #}
+{# VERIFICATION TREND CHART                               #}
+{# ═══════════════════════════════════════════════════════ #}
+{% if trend_data %}
+<div class="section-card">
+    <div class="section-header">
+        <h5>
+            <i class="bi bi-graph-up-arrow"></i>
+            Platform Verification Trend (Last {{ period }} Days)
+        </h5>
+        {% set total_verifs = trend_data|sum(attribute='count') %}
+        <span class="muted">
+            <strong style="color: #2563eb;">{{ total_verifs }}</strong> total verifications
+        </span>
+    </div>
+    
+    <div class="trend-chart">
+        {% set max_count = trend_data|map(attribute='count')|max %}
+        {% set max_val = max_count if max_count > 0 else 1 %}
+        
+        {% for item in trend_data %}
+            {% set height_pct = (item.count / max_val * 100) if item.count > 0 else 2 %}
+            <div class="trend-bar-wrap">
+                <div class="trend-bar" style="height: {{ height_pct }}%;">
+                    {% if item.count > 0 %}
+                        <span class="trend-bar-val">{{ item.count }}</span>
+                    {% endif %}
+                </div>
+                {% if period <= 7 %}
+                <div class="trend-bar-label">{{ item.date }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{# ═══════════════════════════════════════════════════════ #}
+{# SHOP RANKING TABLE                                     #}
+{# ═══════════════════════════════════════════════════════ #}
+<div class="section-card">
+    <div class="section-header">
+        <h5>
+            <i class="bi bi-list-ol"></i>
+            Shop Freshness Ranking
+        </h5>
+        <span class="muted">
+            {{ shops_with_stats|length }} shop{{ 's' if shops_with_stats|length != 1 else '' }}
+            {% if search %}• matching "{{ search }}"{% endif %}
+        </span>
+    </div>
+    
+    {% if shops_with_stats %}
+    <div style="overflow-x: auto;">
+        <table class="ranking-table">
+            <thead>
+                <tr>
+                    <th style="width: 60px;">#</th>
+                    <th>Shop</th>
+                    <th>Owner</th>
+                    <th>Freshness</th>
+                    <th>Products</th>
+                    <th>Needs Verify</th>
+                    <th>Last Active</th>
+                    <th style="text-align: right;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in shops_with_stats %}
+                <tr>
+                    <td>
+                        <div class="rank-badge 
+                            {% if item.rank == 1 %}gold
+                            {% elif item.rank == 2 %}silver
+                            {% elif item.rank == 3 %}bronze
+                            {% endif %}">
+                            {% if item.rank == 1 %}🥇
+                            {% elif item.rank == 2 %}🥈
+                            {% elif item.rank == 3 %}🥉
+                            {% else %}{{ item.rank }}
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="shop-name-cell">{{ item.shop.shop_name }}</div>
+                        <div class="shop-meta">
+                            <i class="bi bi-geo-alt"></i> {{ item.shop.city }}
+                        </div>
+                    </td>
+                    <td>
+                        {% if item.owner %}
+                            <div style="font-weight: 600; color: #1e293b; font-size: 13px;">
+                                {{ item.owner.username }}
+                            </div>
+                            <div class="shop-meta">📞 {{ item.owner.phone }}</div>
+                        {% else %}
+                            <span class="shop-meta">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="progress-wrap">
+                            <div class="progress-bar-bg">
+                                {% set pct = item.fresh_percent %}
+                                {% set bar_class = 'good' if pct >= 80 else 'mid' if pct >= 50 else 'bad' %}
+                                <div class="progress-bar-fill {{ bar_class }}" 
+                                     style="width: {{ pct }}%;"></div>
+                            </div>
+                            <span class="progress-pct {{ bar_class }}">{{ pct }}%</span>
+                        </div>
+                    </td>
+                    <td style="color: #64748b; font-weight: 600;">
+                        {{ item.total }}
+                    </td>
+                    <td>
+                        {% if item.needs_verification > 0 %}
+                            <span style="background: #fee2e2; color: #991b1b; padding: 4px 10px; 
+                                         border-radius: 20px; font-size: 12px; font-weight: 700;">
+                                {{ item.needs_verification }}
+                            </span>
+                        {% else %}
+                            <span style="color: #10b981; font-size: 12px; font-weight: 700;">
+                                <i class="bi bi-check-circle-fill"></i> All fresh
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td class="shop-meta">
+                        {% if item.last_active %}
+                            {{ item.last_active|time_ago }}
+                        {% else %}
+                            Never
+                        {% endif %}
+                    </td>
+                    <td style="text-align: right;">
+                        <a href="{{ url_for('admin.freshness_shop_detail', shop_id=item.shop.id) }}" 
+                           class="btn-view-shop">
+                            View <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="bi bi-shop"></i>
+        <h5>No shops match your filters</h5>
+        <p>
+            {% if search %}
+                No shops found matching "{{ search }}". Try a different search.
+            {% elif filter_status != 'all' %}
+                No shops in this category. Try changing the filter.
+            {% else %}
+                No approved shops have products yet.
+            {% endif %}
+        </p>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

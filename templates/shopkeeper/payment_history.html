@@ -1,0 +1,981 @@
+{% extends "shopkeeper_base.html" %}
+
+{% block title %}Payment History - LocalShop{% endblock %}
+
+{% block page_title %}Payment History{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ═══════════════════════════════════════════ */
+    /* CURRENT PLAN CARD                           */
+    /* ═══════════════════════════════════════════ */
+    .current-plan-card {
+        background: linear-gradient(135deg, #2563eb 0%, #10b981 100%);
+        color: white;
+        border-radius: 20px;
+        padding: 28px 32px;
+        margin-bottom: 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 40px rgba(37, 99, 235, 0.25);
+    }
+    
+    .current-plan-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 400px;
+        height: 400px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    
+    .current-plan-left {
+        position: relative;
+        z-index: 1;
+    }
+    
+    .current-plan-label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        opacity: 0.85;
+        margin-bottom: 6px;
+    }
+    
+    .current-plan-name {
+        font-size: 26px;
+        font-weight: 800;
+        margin: 0 0 6px;
+        letter-spacing: -0.02em;
+    }
+    
+    .current-plan-meta {
+        font-size: 14px;
+        opacity: 0.9;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    
+    .current-plan-right {
+        position: relative;
+        z-index: 1;
+        text-align: right;
+    }
+    
+    .current-plan-badge {
+        background: rgba(255,255,255,0.2);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.3);
+        padding: 8px 20px;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+    
+    .current-plan-badge.active {
+        background: rgba(16, 185, 129, 0.3);
+    }
+    
+    .current-plan-badge.expired {
+        background: rgba(239, 68, 68, 0.3);
+    }
+    
+    .current-plan-badge.trial {
+        background: rgba(245, 158, 11, 0.3);
+    }
+    
+    .days-left {
+        font-size: 13px;
+        opacity: 0.85;
+    }
+    
+    .days-left strong {
+        font-weight: 800;
+        font-size: 16px;
+    }
+    
+    /* ═══════════════════════════════════════════ */
+    /* STAT CARDS                                  */
+    /* ═══════════════════════════════════════════ */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 18px;
+        margin-bottom: 25px;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 15px;
+        padding: 22px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        border-left: 5px solid #cbd5e1;
+        transition: transform 0.2s;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-3px);
+    }
+    
+    .stat-card.total { border-left-color: #10b981; }
+    .stat-card.success { border-left-color: #10b981; }
+    .stat-card.pending { border-left-color: #f59e0b; }
+    .stat-card.failed { border-left-color: #ef4444; }
+    
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        color: white;
+        flex-shrink: 0;
+    }
+    
+    .stat-card.total .stat-icon { background: #10b981; }
+    .stat-card.success .stat-icon { background: #10b981; }
+    .stat-card.pending .stat-icon { background: #f59e0b; }
+    .stat-card.failed .stat-icon { background: #ef4444; }
+    
+    .stat-value {
+        font-size: 24px;
+        font-weight: 800;
+        color: #1e293b;
+        line-height: 1.1;
+        margin-bottom: 4px;
+    }
+    
+    .stat-label {
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    /* ═══════════════════════════════════════════ */
+    /* FILTER BAR                                  */
+    /* ═══════════════════════════════════════════ */
+    .filter-bar {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 20px;
+    }
+    
+    .filter-row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    
+    .search-wrap {
+        flex: 2;
+        min-width: 220px;
+        position: relative;
+    }
+    
+    .search-input {
+        width: 100%;
+        padding: 11px 15px 11px 42px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 14px;
+        transition: all 0.2s;
+        background: white;
+    }
+    
+    .search-input:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    
+    .search-icon {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        font-size: 16px;
+        pointer-events: none;
+    }
+    
+    .filter-bar select {
+        padding: 11px 15px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 14px;
+        background: white;
+        min-width: 150px;
+        cursor: pointer;
+        transition: border-color 0.2s;
+    }
+    
+    .filter-bar select:focus {
+        outline: none;
+        border-color: #2563eb;
+    }
+    
+    .btn-apply {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 11px 22px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+    }
+    
+    .btn-apply:hover {
+        background: #1e40af;
+    }
+    
+    .btn-reset {
+        background: white;
+        color: #64748b;
+        border: 2px solid #e2e8f0;
+        padding: 11px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+    }
+    
+    .btn-reset:hover {
+        background: #f8fafc;
+        color: #1e293b;
+        border-color: #cbd5e1;
+    }
+    
+    /* Live search indicator */
+    .live-status {
+        font-size: 12px;
+        color: #94a3b8;
+        margin-top: 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .live-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #10b981;
+        animation: pulse-live 1.5s infinite;
+    }
+    
+    @keyframes pulse-live {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+    }
+    
+    /* ═══════════════════════════════════════════ */
+    /* MONTHLY TREND CHART                         */
+    /* ═══════════════════════════════════════════ */
+    .chart-section {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+    }
+    
+    .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .chart-header h5 {
+        font-weight: 800;
+        color: #1e293b;
+        margin: 0;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .chart-header h5 i {
+        color: #2563eb;
+    }
+    
+    .chart-header .total-spent {
+        font-size: 13px;
+        color: #64748b;
+    }
+    
+    .chart-header .total-spent strong {
+        color: #10b981;
+        font-size: 16px;
+        font-weight: 800;
+    }
+    
+    .bar-chart {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px;
+        height: 180px;
+        padding: 12px 0 0;
+        border-bottom: 2px solid #f1f5f9;
+    }
+    
+    .bar-wrap {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        height: 100%;
+        justify-content: flex-end;
+        gap: 8px;
+        min-width: 0;
+    }
+    
+    .bar {
+        width: 100%;
+        max-width: 60px;
+        background: linear-gradient(180deg, #2563eb 0%, #1e40af 100%);
+        border-radius: 8px 8px 0 0;
+        min-height: 4px;
+        transition: all 0.3s;
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding-top: 6px;
+    }
+    
+    .bar:hover {
+        filter: brightness(1.15);
+    }
+    
+    .bar.zero {
+        background: #e2e8f0;
+    }
+    
+    .bar-value {
+        color: white;
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+    
+    .bar.zero .bar-value {
+        color: #94a3b8;
+    }
+    
+    .bar-label {
+        font-size: 11px;
+        color: #64748b;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    
+    /* ═══════════════════════════════════════════ */
+    /* PAYMENTS TABLE                              */
+    /* ═══════════════════════════════════════════ */
+    .table-section {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        overflow: hidden;
+        margin-bottom: 25px;
+    }
+    
+    .table-header {
+        padding: 20px 25px;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .table-header h5 {
+        font-weight: 800;
+        color: #1e293b;
+        margin: 0;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .table-header h5 i {
+        color: #2563eb;
+    }
+    
+    .table-header .count {
+        font-size: 12px;
+        color: #64748b;
+    }
+    
+    .table-scroll {
+        overflow-x: auto;
+    }
+    
+    .payment-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .payment-table thead th {
+        text-align: left;
+        padding: 14px 20px;
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        color: #64748b;
+        font-weight: 700;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+    }
+    
+    .payment-table tbody td {
+        padding: 16px 20px;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 13px;
+        color: #475569;
+        vertical-align: middle;
+    }
+    
+    .payment-table tbody tr:hover {
+        background: #f8fafc;
+    }
+    
+    .payment-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+    
+    .plan-name-cell {
+        font-weight: 700;
+        color: #1e293b;
+    }
+    
+    .amount-cell {
+        font-weight: 800;
+        color: #1e293b;
+        font-size: 15px;
+    }
+    
+    .date-cell {
+        color: #64748b;
+        font-size: 12px;
+    }
+    
+    .order-id-cell {
+        font-family: 'Courier New', monospace;
+        font-size: 11px;
+        color: #64748b;
+        background: #f8fafc;
+        padding: 4px 8px;
+        border-radius: 6px;
+        display: inline-block;
+        max-width: 180px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+    
+    /* Status badges */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    .status-badge.success {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .status-badge.pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+    
+    .status-badge.failed {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    
+    .status-badge.cancelled {
+        background: #f1f5f9;
+        color: #475569;
+    }
+    
+    /* Empty state */
+    .empty-state {
+        text-align: center;
+        padding: 60px 25px;
+    }
+    
+    .empty-state i {
+        font-size: 70px;
+        color: #cbd5e1;
+        margin-bottom: 18px;
+        display: block;
+    }
+    
+    .empty-state h5 {
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 8px;
+        font-size: 18px;
+    }
+    
+    .empty-state p {
+        color: #64748b;
+        font-size: 14px;
+        margin: 0 0 20px;
+    }
+    
+    .empty-state .btn-cta {
+        background: #2563eb;
+        color: white;
+        padding: 12px 24px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 14px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+    }
+    
+    .empty-state .btn-cta:hover {
+        background: #1e40af;
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .current-plan-card {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .current-plan-right {
+            text-align: left;
+            width: 100%;
+        }
+        
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .filter-row {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        
+        .search-wrap,
+        .filter-bar select,
+        .btn-apply,
+        .btn-reset {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .bar-chart {
+            gap: 6px;
+        }
+        
+        .bar-value {
+            font-size: 9px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+{# ═══════════════════════════════════════════════ #}
+{# CURRENT PLAN CARD                              #}
+{# ═══════════════════════════════════════════════ #}
+<div class="current-plan-card">
+    <div class="current-plan-left">
+        <div class="current-plan-label">
+            {% if subscription_active %}Current Active Plan{% else %}Subscription Status{% endif %}
+        </div>
+        <div class="current-plan-name">
+            {{ current_plan_display }}
+        </div>
+        <div class="current-plan-meta">
+            {% if shop.subscription_plan == 'trial' %}
+                <i class="bi bi-gift"></i>
+                <span>Trial — ends on {{ shop.trial_end|date_format if shop.trial_end else 'N/A' }}</span>
+            {% elif subscription_active %}
+                <i class="bi bi-calendar-check"></i>
+                <span>Active until {{ shop.subscription_end|date_format if shop.subscription_end else 'N/A' }}</span>
+            {% else %}
+                <i class="bi bi-x-circle"></i>
+                <span>Expired on {{ shop.subscription_end|date_format if shop.subscription_end else 'N/A' }}</span>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="current-plan-right">
+        {% if shop.subscription_plan == 'trial' %}
+            <div class="current-plan-badge trial">
+                <i class="bi bi-gift-fill"></i> Trial Active
+            </div>
+        {% elif subscription_active %}
+            <div class="current-plan-badge active">
+                <i class="bi bi-check-circle-fill"></i> Active
+            </div>
+        {% else %}
+            <div class="current-plan-badge expired">
+                <i class="bi bi-x-circle-fill"></i> Expired
+            </div>
+        {% endif %}
+        
+        {% if days_left is not none %}
+        <div class="days-left">
+            {% if subscription_active %}
+                <strong>{{ days_left }}</strong> day{{ 's' if days_left != 1 else '' }} left
+            {% else %}
+                Ended <strong>{{ days_left|abs }}</strong> day{{ 's' if days_left != 1 else '' }} ago
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{# ═══════════════════════════════════════════════ #}
+{# STAT CARDS                                     #}
+{# ═══════════════════════════════════════════════ #}
+<div class="stats-grid">
+    <div class="stat-card total">
+        <div class="stat-icon">
+            <i class="bi bi-currency-rupee"></i>
+        </div>
+        <div>
+            <div class="stat-value">₹{{ total_paid|int }}</div>
+            <div class="stat-label">Total Paid</div>
+        </div>
+    </div>
+    
+    <div class="stat-card success">
+        <div class="stat-icon">
+            <i class="bi bi-check-circle"></i>
+        </div>
+        <div>
+            <div class="stat-value">{{ success_count }}</div>
+            <div class="stat-label">Successful</div>
+        </div>
+    </div>
+    
+    <div class="stat-card pending">
+        <div class="stat-icon">
+            <i class="bi bi-clock"></i>
+        </div>
+        <div>
+            <div class="stat-value">{{ pending_count }}</div>
+            <div class="stat-label">Pending</div>
+        </div>
+    </div>
+    
+    <div class="stat-card failed">
+        <div class="stat-icon">
+            <i class="bi bi-x-circle"></i>
+        </div>
+        <div>
+            <div class="stat-value">{{ failed_count }}</div>
+            <div class="stat-label">Failed</div>
+        </div>
+    </div>
+</div>
+
+{# ═══════════════════════════════════════════════ #}
+{# MONTHLY TREND CHART                            #}
+{# ═══════════════════════════════════════════════ #}
+{% if monthly_trend %}
+<div class="chart-section">
+    <div class="chart-header">
+        <h5>
+            <i class="bi bi-graph-up-arrow"></i>
+            Monthly Spending (Last 6 Months)
+        </h5>
+        <div class="total-spent">
+            Total: <strong>₹{{ total_paid|int }}</strong>
+        </div>
+    </div>
+    
+    <div class="bar-chart">
+        {% set max_amount = monthly_trend|map(attribute='amount')|max %}
+        {% set max_val = max_amount if max_amount > 0 else 1 %}
+        
+        {% for item in monthly_trend %}
+            {% set height_pct = (item.amount / max_val * 100) if item.amount > 0 else 2 %}
+            <div class="bar-wrap">
+                <div class="bar {% if item.amount == 0 %}zero{% endif %}" 
+                     style="height: {{ height_pct }}%;">
+                    {% if item.amount > 0 %}
+                        <span class="bar-value">₹{{ item.amount|int }}</span>
+                    {% endif %}
+                </div>
+                <div class="bar-label">{{ item.label }}</div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{# ═══════════════════════════════════════════════ #}
+{# FILTER BAR                                     #}
+{# ═══════════════════════════════════════════════ #}
+<div class="filter-bar">
+    <form method="GET" action="{{ url_for('shopkeeper.payment_history') }}" id="filterForm">
+        <div class="filter-row">
+            <div class="search-wrap">
+                <i class="bi bi-search search-icon"></i>
+                <input type="text" 
+                       class="search-input" 
+                       id="liveSearch"
+                       name="search"
+                       value="{{ search }}"
+                       placeholder="Search by plan, order ID, method, amount..."
+                       autocomplete="off">
+            </div>
+            
+            <select name="status" onchange="document.getElementById('filterForm').submit()">
+                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Status</option>
+                <option value="success" {% if status_filter == 'success' %}selected{% endif %}>✅ Successful</option>
+                <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>⏳ Pending</option>
+                <option value="failed" {% if status_filter == 'failed' %}selected{% endif %}>❌ Failed</option>
+            </select>
+            
+            <select name="period" onchange="document.getElementById('filterForm').submit()">
+                <option value="7" {% if period == '7' %}selected{% endif %}>Last 7 days</option>
+                <option value="30" {% if period == '30' %}selected{% endif %}>Last 30 days</option>
+                <option value="90" {% if period == '90' %}selected{% endif %}>Last 90 days</option>
+                <option value="365" {% if period == '365' %}selected{% endif %}>Last year</option>
+                <option value="3650" {% if period == '3650' %}selected{% endif %}>All time</option>
+            </select>
+            
+            <button type="submit" class="btn-apply">
+                <i class="bi bi-funnel"></i> Apply
+            </button>
+            
+            {% if search or status_filter != 'all' or period != '30' %}
+            <a href="{{ url_for('shopkeeper.payment_history') }}" class="btn-reset">
+                <i class="bi bi-x-circle"></i> Reset
+            </a>
+            {% endif %}
+        </div>
+    </form>
+    
+    <div class="live-status">
+        <span class="live-dot"></span>
+        Live search — results update as you type
+    </div>
+</div>
+
+{# ═══════════════════════════════════════════════ #}
+{# PAYMENTS TABLE                                 #}
+{# ═══════════════════════════════════════════════ #}
+<div class="table-section">
+    <div class="table-header">
+        <h5>
+            <i class="bi bi-receipt"></i>
+            Payment Transactions
+        </h5>
+        <span class="count">
+            {{ subscriptions|length }} transaction{{ 's' if subscriptions|length != 1 else '' }}
+        </span>
+    </div>
+    
+    {% if subscriptions %}
+    <div class="table-scroll">
+        <table class="payment-table">
+            <thead>
+                <tr>
+                    <th>Plan</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Method</th>
+                    <th>Order ID</th>
+                    <th>Date</th>
+                    <th>Valid Till</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in subscriptions %}
+                <tr>
+                    <td>
+                        <div class="plan-name-cell">{{ sub.plan|title }}</div>
+                    </td>
+                    <td>
+                        <div class="amount-cell">₹{{ sub.amount|int }}</div>
+                    </td>
+                    <td>
+                        {% if sub.payment_status == 'success' %}
+                            <span class="status-badge success">
+                                <i class="bi bi-check-circle-fill"></i> Success
+                            </span>
+                        {% elif sub.payment_status == 'pending' %}
+                            <span class="status-badge pending">
+                                <i class="bi bi-clock-fill"></i> Pending
+                            </span>
+                        {% elif sub.payment_status == 'failed' %}
+                            <span class="status-badge failed">
+                                <i class="bi bi-x-circle-fill"></i> Failed
+                            </span>
+                        {% else %}
+                            <span class="status-badge cancelled">
+                                {{ sub.payment_status|title }}
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if sub.payment_method %}
+                            <i class="bi bi-credit-card"></i>
+                            {{ sub.payment_method|title }}
+                        {% else %}
+                            <span style="color: #cbd5e1;">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if sub.cashfree_order_id %}
+                            <span class="order-id-cell" title="{{ sub.cashfree_order_id }}">
+                                {{ sub.cashfree_order_id }}
+                            </span>
+                        {% else %}
+                            <span style="color: #cbd5e1;">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="date-cell">
+                            {% if sub.created_at %}
+                                {{ sub.created_at.strftime('%d %b %Y') }}
+                                <div style="font-size: 11px; color: #94a3b8;">
+                                    {{ sub.created_at.strftime('%H:%M') }}
+                                </div>
+                            {% else %}
+                                —
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="date-cell">
+                            {% if sub.end_date %}
+                                {{ sub.end_date.strftime('%d %b %Y') }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="bi bi-receipt-cutoff"></i>
+        <h5>No payments yet</h5>
+        <p>
+            {% if search or status_filter != 'all' %}
+                No payments match your filters. Try changing them.
+            {% else %}
+                You haven't made any subscription payments yet.
+            {% endif %}
+        </p>
+        {% if not search and status_filter == 'all' %}
+            <a href="{{ url_for('shopkeeper.subscription') }}" class="btn-cta">
+                <i class="bi bi-credit-card"></i> View Plans
+            </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // ══════════════════════════════════════════════════
+    // LIVE SEARCH (debounced submit)
+    // ══════════════════════════════════════════════════
+    (function() {
+        const input = document.getElementById('liveSearch');
+        const form = document.getElementById('filterForm');
+        if (!input || !form) return;
+        
+        let debounceTimer = null;
+        let lastSubmitted = input.value;
+        
+        input.addEventListener('input', function() {
+            const value = this.value.trim();
+            
+            if (value === lastSubmitted) return;
+            
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                lastSubmitted = value;
+                form.submit();
+            }, 500);
+        });
+        
+        // Submit on Enter
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                clearTimeout(debounceTimer);
+                lastSubmitted = this.value.trim();
+                form.submit();
+            }
+        });
+    })();
+</script>
+{% endblock %}

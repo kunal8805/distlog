@@ -1,0 +1,1193 @@
+{% if view_mode == 'user' %}
+    {% extends "user_base.html" %}
+{% else %}
+    {% extends "base.html" %}
+{% endif %}
+
+{% block title %}{{ product.name }} - LocalShop{% endblock %}
+
+{% block extra_css %}
+<style>
+    .product-detail-page {
+        background: #f8fafc;
+        padding: 40px 0;
+        min-height: 100vh;
+    }
+    
+    .breadcrumb {
+        margin-bottom: 30px;
+    }
+    
+    .breadcrumb a {
+        color: #2563eb;
+        text-decoration: none;
+    }
+    
+    .product-detail-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        margin-bottom: 30px;
+    }
+    
+    /* Product Images */
+    .product-images {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .main-image {
+        width: 100%;
+        height: 400px;
+        background: #f1f5f9;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 100px;
+        color: #94a3b8;
+        overflow: hidden;
+    }
+    
+    .main-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .thumbnail-images {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    
+    .thumbnail {
+        width: 80px;
+        height: 80px;
+        border-radius: 10px;
+        background: #f1f5f9;
+        cursor: pointer;
+        overflow: hidden;
+        border: 2px solid transparent;
+        transition: border-color 0.3s;
+    }
+    
+    .thumbnail:hover,
+    .thumbnail.active {
+        border-color: #2563eb;
+    }
+    
+    .thumbnail img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    /* Product Info */
+    .product-title {
+        font-size: 28px;
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 10px;
+    }
+    
+    .product-brand {
+        color: #64748b;
+        font-size: 16px;
+        margin-bottom: 20px;
+    }
+    
+    .product-price-section {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+    
+    .current-price {
+        font-size: 32px;
+        font-weight: 800;
+        color: #2563eb;
+    }
+    
+    .original-price {
+        font-size: 20px;
+        color: #94a3b8;
+        text-decoration: line-through;
+    }
+    
+    .discount-badge {
+        background: #ef4444;
+        color: white;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 14px;
+    }
+    
+    /* Rating Summary */
+    .rating-summary {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+        padding: 15px;
+        background: #f8fafc;
+        border-radius: 12px;
+        flex-wrap: wrap;
+    }
+    
+    .rating-big {
+        text-align: center;
+        min-width: 100px;
+    }
+    
+    .rating-big .number {
+        font-size: 36px;
+        font-weight: 800;
+        color: #1e293b;
+    }
+    
+    .rating-big .stars {
+        color: #f59e0b;
+        font-size: 16px;
+    }
+    
+    .rating-big .count {
+        color: #64748b;
+        font-size: 13px;
+    }
+    
+    .rating-bars {
+        flex: 1;
+        min-width: 200px;
+    }
+    
+    .rating-bar-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 5px;
+        font-size: 13px;
+    }
+    
+    .rating-bar-row .star-label {
+        width: 30px;
+        color: #64748b;
+        font-weight: 600;
+    }
+    
+    .rating-bar {
+        flex: 1;
+        height: 8px;
+        background: #e2e8f0;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    
+    .rating-bar-fill {
+        height: 100%;
+        background: #f59e0b;
+        border-radius: 10px;
+    }
+    
+    .rating-bar-row .bar-count {
+        width: 30px;
+        color: #64748b;
+        text-align: right;
+    }
+    
+    .stock-status {
+        display: inline-block;
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+    
+    .stock-status.in-stock {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .stock-status.out-of-stock {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    
+    .stock-status.low-stock {
+        background: #fef3c7;
+        color: #92400e;
+    }
+    
+    /* ═══════════════════════════════════════════ */
+    /* FRESHNESS BADGE + ADVICE — NEW             */
+    /* ═══════════════════════════════════════════ */
+    .freshness-badge-big {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 18px;
+        border-radius: 30px;
+        font-weight: 700;
+        font-size: 14px;
+        margin-bottom: 12px;
+        margin-top: 5px;
+    }
+    
+    .freshness-badge-big.fresh {
+        background: #d1fae5;
+        color: #065f46;
+        border: 1px solid #10b981;
+    }
+    
+    .freshness-badge-big.recent {
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #f59e0b;
+    }
+    
+    .freshness-badge-big.old {
+        background: #fed7aa;
+        color: #9a3412;
+        border: 1px solid #f97316;
+    }
+    
+    .freshness-badge-big.stale {
+        background: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #ef4444;
+        animation: pulse-stale 2s infinite;
+    }
+    
+    .freshness-badge-big.unknown {
+        background: #e5e7eb;
+        color: #374151;
+    }
+    
+    @keyframes pulse-stale {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+        50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+    }
+    
+    .freshness-advice {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px 16px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+    
+    .freshness-advice.info {
+        background: #eff6ff;
+        color: #1e40af;
+        border-left: 4px solid #2563eb;
+    }
+    
+    .freshness-advice.warn {
+        background: #fef3c7;
+        color: #92400e;
+        border-left: 4px solid #f59e0b;
+    }
+    
+    .freshness-advice.danger {
+        background: #fee2e2;
+        color: #991b1b;
+        border-left: 4px solid #ef4444;
+    }
+    
+    .freshness-advice i {
+        font-size: 18px;
+        flex-shrink: 0;
+        margin-top: 1px;
+    }
+    
+    .freshness-advice strong {
+        font-weight: 700;
+    }
+    
+    /* Specifications */
+    .specifications {
+        margin-top: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .specifications h6 {
+        font-weight: 700;
+        margin-bottom: 15px;
+        color: #1e293b;
+    }
+    
+    .spec-item {
+        display: flex;
+        padding: 10px 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    
+    .spec-label {
+        width: 120px;
+        color: #64748b;
+        font-weight: 600;
+    }
+    
+    .spec-value {
+        color: #1e293b;
+    }
+    
+    .product-description {
+        color: #475569;
+        line-height: 1.8;
+    }
+    
+    /* Shop Card */
+    .shop-card {
+        background: white;
+        border-radius: 20px;
+        padding: 25px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        margin-bottom: 30px;
+    }
+    
+    .shop-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .shop-logo {
+        width: 60px;
+        height: 60px;
+        background: #2563eb;
+        color: white;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        flex-shrink: 0;
+        overflow: hidden;
+    }
+    
+    .shop-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .shop-info h5 {
+        font-weight: 700;
+        margin: 0;
+        color: #1e293b;
+    }
+    
+    .shop-info p {
+        margin: 5px 0 0;
+        color: #64748b;
+        font-size: 14px;
+    }
+    
+    .shop-rating {
+        color: #f59e0b;
+        font-weight: 600;
+    }
+    
+    .shop-details {
+        margin-bottom: 20px;
+    }
+    
+    .shop-detail-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+        color: #475569;
+    }
+    
+    .shop-detail-item i {
+        color: #2563eb;
+        font-size: 18px;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    
+    .btn-call {
+        background: #10b981;
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: background 0.3s;
+    }
+    
+    .btn-call:hover {
+        background: #059669;
+        color: white;
+    }
+    
+    .btn-whatsapp {
+        background: #25d366;
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: background 0.3s;
+    }
+    
+    .btn-whatsapp:hover {
+        background: #128c7e;
+        color: white;
+    }
+    
+    .btn-directions {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: background 0.3s;
+    }
+    
+    .btn-directions:hover {
+        background: #1e40af;
+        color: white;
+    }
+    
+    .btn-add-cart {
+        background: #f59e0b;
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: background 0.3s;
+        flex: 1;
+        justify-content: center;
+        min-width: 150px;
+    }
+    
+    .btn-add-cart:hover {
+        background: #d97706;
+    }
+    
+    .btn-favorite {
+        background: white;
+        color: #ef4444;
+        border: 2px solid #ef4444;
+        padding: 12px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s;
+    }
+    
+    .btn-favorite:hover,
+    .btn-favorite.active {
+        background: #ef4444;
+        color: white;
+    }
+    
+    /* Reviews Section */
+    .reviews-section {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        margin-bottom: 30px;
+    }
+    
+    .reviews-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .reviews-header h4 {
+        font-weight: 800;
+        margin: 0;
+    }
+    
+    .btn-write-review {
+        background: #2563eb;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: background 0.3s;
+    }
+    
+    .btn-write-review:hover {
+        background: #1e40af;
+        color: white;
+    }
+    
+    .review-card {
+        background: #f8fafc;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 15px;
+    }
+    
+    .review-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .review-author {
+        font-weight: 700;
+        color: #1e293b;
+    }
+    
+    .review-rating {
+        color: #f59e0b;
+    }
+    
+    .review-comment {
+        color: #475569;
+        margin-bottom: 10px;
+        line-height: 1.6;
+    }
+    
+    .review-date {
+        color: #94a3b8;
+        font-size: 12px;
+    }
+    
+    .review-reply {
+        background: #e0e7ff;
+        border-radius: 10px;
+        padding: 12px;
+        margin-top: 10px;
+    }
+    
+    .review-reply strong {
+        color: #2563eb;
+    }
+    
+    .user-review-badge {
+        background: #2563eb;
+        color: white;
+        padding: 3px 8px;
+        border-radius: 10px;
+        font-size: 11px;
+        font-weight: 600;
+        margin-left: 8px;
+    }
+    
+    .no-reviews {
+        text-align: center;
+        padding: 30px;
+        color: #64748b;
+    }
+    
+    .no-reviews i {
+        font-size: 50px;
+        color: #cbd5e1;
+        margin-bottom: 10px;
+        display: block;
+    }
+    
+    /* Similar Products */
+    .similar-products {
+        margin-top: 40px;
+    }
+    
+    .similar-products h4 {
+        font-weight: 800;
+        margin-bottom: 20px;
+    }
+    
+    .similar-product-card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+        text-decoration: none;
+        color: #1e293b;
+        display: block;
+    }
+    
+    .similar-product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        color: #1e293b;
+    }
+    
+    .similar-product-image {
+        height: 150px;
+        background: #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+        color: #94a3b8;
+        overflow: hidden;
+    }
+    
+    .similar-product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .similar-product-info {
+        padding: 15px;
+    }
+    
+    .similar-product-name {
+        font-weight: 700;
+        margin-bottom: 5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .similar-product-price {
+        color: #2563eb;
+        font-weight: 700;
+    }
+    
+    @media (max-width: 768px) {
+        .main-image {
+            height: 300px;
+        }
+        
+        .product-title {
+            font-size: 22px;
+        }
+        
+        .current-price {
+            font-size: 24px;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .btn-add-cart,
+        .btn-favorite,
+        .btn-call,
+        .btn-whatsapp,
+        .btn-directions {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% set product_url = 'customer.product_view' if view_mode == 'user' else 'public.product_detail' %}
+{% set shop_url = 'customer.shop_view' if view_mode == 'user' else 'public.shop_detail' %}
+{% set category_url = 'customer.category_view' if view_mode == 'user' else 'public.category_page' %}
+{% set search_url = 'customer.search_view' if view_mode == 'user' else 'public.search' %}
+
+<div class="product-detail-page">
+    <div class="container">
+        {% if view_mode == 'user' %}
+        <div style="margin-bottom: 20px;">
+            <a href="{{ url_for('customer.dashboard') }}" 
+               style="display: inline-flex; align-items: center; gap: 6px; color: #64748b; text-decoration: none; font-weight: 600; font-size: 14px;">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+        {% endif %}
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a href="{{ url_for('public.index') }}">Home</a>
+            <i class="bi bi-chevron-right"></i>
+            <a href="{{ url_for(category_url, slug=product.category.slug) }}">{{ product.category.name }}</a>
+            <i class="bi bi-chevron-right"></i>
+            <span>{{ product.name }}</span>
+        </div>
+        
+        <div class="row">
+            <!-- Product Images -->
+            <div class="col-md-6 mb-4">
+                <div class="product-images">
+                    <div class="main-image" id="mainImage">
+                        {% if product.main_image %}
+                            <img src="{{ url_for('static', filename='uploads/products/' + product.main_image) }}" alt="{{ product.name }}">
+                        {% else %}
+                            <i class="bi bi-box-seam"></i>
+                        {% endif %}
+                    </div>
+                    
+                    {% if product.image_2 or product.image_3 or product.image_4 %}
+                    <div class="thumbnail-images">
+                        {% if product.main_image %}
+                        <div class="thumbnail active" onclick="changeImage('{{ product.main_image }}', this)">
+                            <img src="{{ url_for('static', filename='uploads/products/' + product.main_image) }}" alt="Main">
+                        </div>
+                        {% endif %}
+                        {% if product.image_2 %}
+                        <div class="thumbnail" onclick="changeImage('{{ product.image_2 }}', this)">
+                            <img src="{{ url_for('static', filename='uploads/products/' + product.image_2) }}" alt="Image 2">
+                        </div>
+                        {% endif %}
+                        {% if product.image_3 %}
+                        <div class="thumbnail" onclick="changeImage('{{ product.image_3 }}', this)">
+                            <img src="{{ url_for('static', filename='uploads/products/' + product.image_3) }}" alt="Image 3">
+                        </div>
+                        {% endif %}
+                        {% if product.image_4 %}
+                        <div class="thumbnail" onclick="changeImage('{{ product.image_4 }}', this)">
+                            <img src="{{ url_for('static', filename='uploads/products/' + product.image_4) }}" alt="Image 4">
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Product Info -->
+            <div class="col-md-6 mb-4">
+                <div class="product-detail-card">
+                    <h1 class="product-title">{{ product.name }}</h1>
+                    <div class="product-brand">
+                        Brand: {{ product.brand or 'Generic' }}
+                    </div>
+                    
+                    <div class="product-price-section">
+                        <span class="current-price">₹{{ product.current_price|int }}</span>
+                        {% if product.discount_percentage > 0 %}
+                            <span class="original-price">₹{{ product.price|int }}</span>
+                            <span class="discount-badge">-{{ product.discount_percentage }}% OFF</span>
+                        {% endif %}
+                    </div>
+                    
+                    {% if product.stock_status == 'in_stock' %}
+                        <span class="stock-status in-stock">
+                            <i class="bi bi-check-circle"></i> In Stock
+                            {% if product.stock_quantity %}
+                                ({{ product.stock_quantity }} available)
+                            {% endif %}
+                        </span>
+                    {% elif product.stock_status == 'out_of_stock' %}
+                        <span class="stock-status out-of-stock">
+                            <i class="bi bi-x-circle"></i> Out of Stock
+                        </span>
+                    {% else %}
+                        <span class="stock-status low-stock">
+                            <i class="bi bi-exclamation-circle"></i> Low Stock
+                        </span>
+                    {% endif %}
+                    
+                    {# ═══════════════════════════════════════ #}
+                    {# FRESHNESS BADGE + ADVICE — NEW         #}
+                    {# ═══════════════════════════════════════ #}
+                    <div>
+                        <span class="freshness-badge-big {{ product.freshness.color }}">
+                            {{ product.freshness.emoji }} 
+                            {{ product.freshness.label }}
+                        </span>
+                    </div>
+                    
+                    {% if product.freshness.status == 'fresh' or product.freshness.status == 'recent' %}
+                        <div class="freshness-advice info">
+                            <i class="bi bi-info-circle-fill"></i>
+                            <div>
+                                <strong>Recently verified.</strong> 
+                                Availability confirmed {{ product.freshness.label|lower }}.
+                            </div>
+                        </div>
+                    {% elif product.freshness.status == 'old' %}
+                        <div class="freshness-advice warn">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            <div>
+                                <strong>Recommended:</strong> 
+                                Confirm availability before visiting. Availability was last confirmed {{ product.freshness.label|lower }}.
+                            </div>
+                        </div>
+                    {% elif product.freshness.status == 'stale' %}
+                        <div class="freshness-advice danger">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            <div>
+                                <strong>⚠️ Availability not confirmed.</strong> 
+                                We recommend asking the shopkeeper on WhatsApp before visiting.
+                            </div>
+                        </div>
+                    {% elif product.freshness.status == 'unknown' %}
+                        <div class="freshness-advice warn">
+                            <i class="bi bi-question-circle-fill"></i>
+                            <div>
+                                <strong>Never verified.</strong> 
+                                Please confirm availability before visiting.
+                            </div>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Specifications -->
+                    {% if product.color or product.size or product.material or product.model %}
+                    <div class="specifications">
+                        <h6>Specifications</h6>
+                        {% if product.brand %}
+                        <div class="spec-item">
+                            <span class="spec-label">Brand</span>
+                            <span class="spec-value">{{ product.brand }}</span>
+                        </div>
+                        {% endif %}
+                        {% if product.model %}
+                        <div class="spec-item">
+                            <span class="spec-label">Model</span>
+                            <span class="spec-value">{{ product.model }}</span>
+                        </div>
+                        {% endif %}
+                        {% if product.color %}
+                        <div class="spec-item">
+                            <span class="spec-label">Color</span>
+                            <span class="spec-value">{{ product.color }}</span>
+                        </div>
+                        {% endif %}
+                        {% if product.size %}
+                        <div class="spec-item">
+                            <span class="spec-label">Size</span>
+                            <span class="spec-value">{{ product.size }}</span>
+                        </div>
+                        {% endif %}
+                        {% if product.material %}
+                        <div class="spec-item">
+                            <span class="spec-label">Material</span>
+                            <span class="spec-value">{{ product.material }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    
+                    {% if product.description %}
+                    <h6 style="font-weight: 700;">Description</h6>
+                    <p class="product-description">{{ product.description }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Shop Card -->
+        <div class="shop-card">
+            <div class="shop-header">
+                <div class="shop-logo">
+                    {% if shop.logo %}
+                        <img src="{{ url_for('static', filename='uploads/shops/' + shop.logo) }}" alt="{{ shop.shop_name }}">
+                    {% else %}
+                        <i class="bi bi-shop"></i>
+                    {% endif %}
+                </div>
+                <div class="shop-info">
+                    <h5>
+                        <a href="{{ url_for(shop_url, slug=shop.slug) }}" style="color: #1e293b; text-decoration: none;">
+                            {{ shop.shop_name }}
+                        </a>
+                    </h5>
+                    <p>
+                        <i class="bi bi-geo-alt"></i> {{ shop.address }}, {{ shop.city }}
+                    </p>
+                    {% if shop.average_rating > 0 %}
+                    <div class="shop-rating">
+                        <i class="bi bi-star-fill"></i>
+                        {{ shop.average_rating }} ({{ shop.review_count }} reviews)
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="shop-details">
+                <div class="shop-detail-item">
+                    <i class="bi bi-clock"></i>
+                    <span>{{ shop.opening_time }} - {{ shop.closing_time }} ({{ shop.working_days }})</span>
+                </div>
+                <div class="shop-detail-item">
+                    <i class="bi bi-telephone"></i>
+                    <span>{{ shop.phone }}</span>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <a href="tel:{{ shop.phone }}" class="btn-call">
+                    <i class="bi bi-telephone"></i> Call Shop
+                </a>
+                
+                <a href="https://wa.me/{{ shop.whatsapp_number or shop.phone }}?text=I'm interested in {{ product.name }} (₹{{ product.current_price|int }})" 
+                   class="btn-whatsapp" target="_blank">
+                    <i class="bi bi-whatsapp"></i> WhatsApp
+                </a>
+                
+                <a href="https://www.google.com/maps/search/?api=1&query={{ shop.address }}, {{ shop.city }}" 
+                   class="btn-directions" target="_blank">
+                    <i class="bi bi-geo-alt"></i> Directions
+                </a>
+                
+                {% if product.is_available %}
+                    {% if current_user.is_authenticated and current_user.__class__.__name__ == 'Customer' %}
+                        <form action="{{ url_for('customer.add_to_cart', product_id=product.id) }}" method="POST" style="flex: 1; display: flex;">
+                            <button type="submit" class="btn-add-cart">
+                                <i class="bi bi-cart-plus"></i> Add to Cart
+                            </button>
+                        </form>
+                    {% else %}
+                        <a href="{{ url_for('auth.login') }}?next={{ request.path }}" class="btn-add-cart">
+                            <i class="bi bi-cart-plus"></i> Login to Order
+                        </a>
+                    {% endif %}
+                    
+                    {% if current_user.is_authenticated and current_user.__class__.__name__ == 'Customer' %}
+                    <form action="{{ url_for('customer.add_to_favorites', product_id=product.id) }}" method="POST" style="display: inline;">
+                        <button type="submit" class="btn-favorite {% if is_favorite %}active{% endif %}">
+                            <i class="bi bi-heart{% if is_favorite %}-fill{% endif %}"></i>
+                            {% if is_favorite %}Saved{% else %}Save{% endif %}
+                        </button>
+                    </form>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Product Reviews -->
+        <div class="reviews-section">
+            <div class="reviews-header">
+                <h4>
+                    <i class="bi bi-star"></i> Customer Reviews
+                    {% if product.review_count > 0 %}
+                    <span style="color: #64748b; font-size: 16px; font-weight: 500;">
+                        ({{ product.review_count }} reviews)
+                    </span>
+                    {% endif %}
+                </h4>
+                
+                {% if current_user.is_authenticated and current_user.__class__.__name__ == 'Customer' %}
+                    {% if user_review %}
+                        <a href="{{ url_for('customer.write_product_review', product_id=product.id) }}" class="btn-write-review">
+                            <i class="bi bi-pencil"></i> Edit Your Review
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('customer.write_product_review', product_id=product.id) }}" class="btn-write-review">
+                            <i class="bi bi-pencil"></i> Write a Review
+                        </a>
+                    {% endif %}
+                {% elif not current_user.is_authenticated %}
+                    <a href="{{ url_for('auth.login') }}?next={{ request.path }}" class="btn-write-review">
+                        <i class="bi bi-pencil"></i> Login to Review
+                    </a>
+                {% endif %}
+            </div>
+            
+            {% if product_reviews %}
+                <!-- Rating Summary -->
+                <div class="rating-summary">
+                    <div class="rating-big">
+                        <div class="number">{{ product.average_rating }}</div>
+                        <div class="stars">
+                            {% for i in range(5) %}
+                                {% if i < product.average_rating|round(0, 'floor')|int %}
+                                    <i class="bi bi-star-fill"></i>
+                                {% else %}
+                                    <i class="bi bi-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <div class="count">{{ product.review_count }} reviews</div>
+                    </div>
+                    
+                    <div class="rating-bars">
+                        {% for star in [5, 4, 3, 2, 1] %}
+                        <div class="rating-bar-row">
+                            <span class="star-label">{{ star }} ★</span>
+                            <div class="rating-bar">
+                                <div class="rating-bar-fill" style="width: {% if product.review_count > 0 %}{{ (product_rating_distribution[star] / product.review_count * 100)|int }}{% else %}0{% endif %}%;"></div>
+                            </div>
+                            <span class="bar-count">{{ product_rating_distribution[star] }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Review Cards -->
+                {% for review in product_reviews %}
+                <div class="review-card">
+                    <div class="review-header">
+                        <span class="review-author">
+                            {{ review.customer.name }}
+                            {% if current_user.is_authenticated and current_user.id == review.customer_id %}
+                                <span class="user-review-badge">You</span>
+                            {% endif %}
+                        </span>
+                        <span class="review-rating">
+                            {% for i in range(5) %}
+                                {% if i < review.rating %}
+                                    <i class="bi bi-star-fill"></i>
+                                {% else %}
+                                    <i class="bi bi-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </span>
+                    </div>
+                    
+                    {% if review.comment %}
+                    <p class="review-comment">{{ review.comment }}</p>
+                    {% endif %}
+                    
+                    <span class="review-date">{{ review.created_at|date_format }}</span>
+                    
+                    {% if review.reply %}
+                    <div class="review-reply">
+                        <strong>Shop Reply:</strong>
+                        <p style="margin: 5px 0 0;">{{ review.reply }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-reviews">
+                    <i class="bi bi-star"></i>
+                    <p>No reviews yet. Be the first to review this product!</p>
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- Shop Other Reviews -->
+        {% if shop_reviews %}
+        <div class="reviews-section">
+            <div class="reviews-header">
+                <h4>
+                    <i class="bi bi-shop"></i> Reviews for {{ shop.shop_name }}
+                </h4>
+                <a href="{{ url_for(shop_url, slug=shop.slug) }}" class="btn-write-review">
+                    View Shop
+                </a>
+            </div>
+            
+            {% for review in shop_reviews %}
+            <div class="review-card">
+                <div class="review-header">
+                    <span class="review-author">{{ review.customer.name }}</span>
+                    <span class="review-rating">
+                        {% for i in range(5) %}
+                            {% if i < review.rating %}
+                                <i class="bi bi-star-fill"></i>
+                            {% else %}
+                                <i class="bi bi-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </span>
+                </div>
+                {% if review.comment %}
+                <p class="review-comment">{{ review.comment }}</p>
+                {% endif %}
+                <span class="review-date">{{ review.created_at|date_format }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        <!-- Similar Products -->
+        {% if similar_products %}
+        <div class="similar-products">
+            <h4>Similar Products</h4>
+            <div class="row">
+                {% for similar in similar_products %}
+                <div class="col-6 col-md-3 mb-3">
+                    <a href="{{ url_for(product_url, slug=similar.slug) }}" class="similar-product-card">
+                        <div class="similar-product-image">
+                            {% if similar.main_image %}
+                                <img src="{{ url_for('static', filename='uploads/products/' + similar.main_image) }}" alt="{{ similar.name }}">
+                            {% else %}
+                                <i class="bi bi-box-seam"></i>
+                            {% endif %}
+                        </div>
+                            <div class="similar-product-info">
+                            <div class="similar-product-name">{{ similar.name }}</div>
+                            <div class="similar-product-price">₹{{ similar.current_price|int }}</div>
+                        </div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Shop Other Products -->
+        {% if shop_products %}
+        <div class="similar-products">
+            <h4>More from {{ shop.shop_name }}</h4>
+            <div class="row">
+                {% for other_product in shop_products %}
+                <div class="col-6 col-md-3 mb-3">
+                    <a href="{{ url_for(product_url, slug=other_product.slug) }}" class="similar-product-card">
+                        <div class="similar-product-image">
+                            {% if other_product.main_image %}
+                                <img src="{{ url_for('static', filename='uploads/products/' + other_product.main_image) }}" alt="{{ other_product.name }}">
+                            {% else %}
+                                <i class="bi bi-box-seam"></i>
+                            {% endif %}
+                        </div>
+                        <div class="similar-product-info">
+                            <div class="similar-product-name">{{ other_product.name }}</div>
+                            <div class="similar-product-price">₹{{ other_product.current_price|int }}</div>
+                        </div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function changeImage(imageUrl, element) {
+        const mainImage = document.getElementById('mainImage');
+        mainImage.innerHTML = `<img src="/static/uploads/products/${imageUrl}" alt="Product Image">`;
+        
+        document.querySelectorAll('.thumbnail').forEach(thumb => {
+            thumb.classList.remove('active');
+        });
+        element.classList.add('active');
+    }
+</script>
+{% endblock %}

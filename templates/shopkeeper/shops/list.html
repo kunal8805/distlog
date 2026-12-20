@@ -1,0 +1,499 @@
+{% extends "shopkeeper_base.html" %}
+
+{% block title %}My Shops - LocalShop{% endblock %}
+
+{% block page_title %}My Shops{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Header */
+    .shops-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    
+    .shops-header h3 {
+        font-weight: 800;
+        margin: 0;
+        color: #1e293b;
+    }
+    
+    .shops-header p {
+        color: #64748b;
+        margin: 5px 0 0;
+        font-size: 14px;
+    }
+    
+    .btn-add-shop {
+        background: #2563eb;
+        color: white;
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s;
+        border: none;
+        cursor: pointer;
+        font-size: 15px;
+    }
+    
+    .btn-add-shop:hover {
+        background: #1e40af;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+    }
+    
+    /* Shop Limit Banner */
+    .limit-banner {
+        background: #fef3c7;
+        border: 1px solid #fcd34d;
+        color: #92400e;
+        padding: 15px 20px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 14px;
+    }
+    
+    .limit-banner i {
+        font-size: 20px;
+    }
+    
+    .limit-banner a {
+        color: #92400e;
+        font-weight: 700;
+        text-decoration: underline;
+        margin-left: auto;
+    }
+    
+    /* Shops Grid */
+    .shops-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 20px;
+    }
+    
+    /* Shop Card */
+    .shop-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .shop-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    }
+    
+    /* Cover Photo */
+    .shop-cover {
+        height: 120px;
+        background: linear-gradient(135deg, #2563eb 0%, #10b981 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .shop-cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    /* Status Badge on Cover */
+    .status-badge {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: white;
+    }
+    
+    .status-approved {
+        background: #10b981;
+    }
+    
+    .status-pending {
+        background: #f59e0b;
+    }
+    
+    .status-rejected {
+        background: #ef4444;
+    }
+    
+    .status-suspended {
+        background: #6b7280;
+    }
+    
+    /* Logo */
+    .shop-logo-wrapper {
+        padding: 0 20px;
+        margin-top: -35px;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .shop-logo {
+        width: 70px;
+        height: 70px;
+        background: white;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        color: #2563eb;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        overflow: hidden;
+        border: 3px solid white;
+    }
+    
+    .shop-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    /* Shop Body */
+    .shop-body {
+        padding: 15px 20px 20px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .shop-name {
+        font-size: 18px;
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .shop-city {
+        color: #64748b;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-bottom: 15px;
+    }
+    
+    /* Stats Row */
+    .shop-stats {
+        display: flex;
+        gap: 15px;
+        padding: 15px 0;
+        border-top: 1px solid #f1f5f9;
+        border-bottom: 1px solid #f1f5f9;
+        margin-bottom: 15px;
+    }
+    
+    .shop-stat {
+        flex: 1;
+        text-align: center;
+    }
+    
+    .shop-stat .value {
+        font-size: 20px;
+        font-weight: 800;
+        color: #1e293b;
+        line-height: 1;
+    }
+    
+    .shop-stat .label {
+        font-size: 11px;
+        color: #64748b;
+        margin-top: 5px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .shop-stat .rating-stars {
+        color: #f59e0b;
+        font-size: 13px;
+    }
+    
+    /* Action Buttons */
+    .shop-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: auto;
+    }
+    
+    .btn-action {
+        flex: 1;
+        padding: 10px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 13px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: all 0.3s;
+        border: none;
+        cursor: pointer;
+        font-family: inherit;
+    }
+    
+    .btn-edit {
+        background: #f1f5f9;
+        color: #475569;
+    }
+    
+    .btn-edit:hover {
+        background: #2563eb;
+        color: white;
+    }
+    
+    .btn-view {
+        background: #2563eb;
+        color: white;
+    }
+    
+    .btn-view:hover {
+        background: #1e40af;
+        color: white;
+    }
+    
+    .btn-delete {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    
+    .btn-delete:hover {
+        background: #ef4444;
+        color: white;
+    }
+    
+    /* Rejected Reason */
+    .rejection-reason {
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+    }
+    
+    .rejection-reason i {
+        margin-top: 2px;
+        flex-shrink: 0;
+    }
+    
+    /* Empty State */
+    .empty-state {
+        background: white;
+        border-radius: 20px;
+        padding: 60px 30px;
+        text-align: center;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    
+    .empty-state-icon {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, #2563eb 0%, #10b981 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 25px;
+        font-size: 50px;
+        color: white;
+    }
+    
+    .empty-state h3 {
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 10px;
+    }
+    
+    .empty-state p {
+        color: #64748b;
+        margin-bottom: 25px;
+        max-width: 400px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .shops-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .shops-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        
+        .btn-add-shop {
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="shops-header">
+    <div>
+        <h3>My Shops</h3>
+        <p>Manage all your shop locations from one account</p>
+    </div>
+    <a href="{{ url_for('shopkeeper.add_shop') }}" class="btn-add-shop">
+        <i class="bi bi-plus-circle"></i> Add New Shop
+    </a>
+</div>
+
+<!-- Shop Limit Banner -->
+{% if shops|length >= (current_user.shop_limit or 1) %}
+<div class="limit-banner">
+    <i class="bi bi-info-circle-fill"></i>
+    <span>
+        You've reached your shop limit ({{ current_user.shop_limit or 1 }}).
+        Upgrade to add more shops.
+    </span>
+    <a href="{{ url_for('shopkeeper.subscription') }}">Upgrade Plan →</a>
+</div>
+{% endif %}
+
+<!-- Shops Grid -->
+{% if shops %}
+<div class="shops-grid">
+    {% for shop in shops %}
+    <div class="shop-card">
+        <!-- Cover -->
+        <div class="shop-cover">
+            {% if shop.cover_photo %}
+                <img src="{{ url_for('static', filename='uploads/shops/' + shop.cover_photo) }}" alt="{{ shop.shop_name }}">
+            {% endif %}
+            
+            <span class="status-badge 
+                {% if shop.is_suspended %}status-suspended
+                {% elif shop.is_approved %}status-approved
+                {% elif shop.rejection_reason %}status-rejected
+                {% else %}status-pending{% endif %}">
+                {% if shop.is_suspended %}Suspended
+                {% elif shop.is_approved %}Active
+                {% elif shop.rejection_reason %}Rejected
+                {% else %}Pending{% endif %}
+            </span>
+        </div>
+        
+        <!-- Logo -->
+        <div class="shop-logo-wrapper">
+            <div class="shop-logo">
+                {% if shop.logo %}
+                    <img src="{{ url_for('static', filename='uploads/shops/' + shop.logo) }}" alt="{{ shop.shop_name }}">
+                {% else %}
+                    <i class="bi bi-shop"></i>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Body -->
+        <div class="shop-body">
+            <div class="shop-name">{{ shop.shop_name }}</div>
+            <div class="shop-city">
+                <i class="bi bi-geo-alt"></i> {{ shop.city }}{% if shop.state %}, {{ shop.state }}{% endif %}
+            </div>
+            
+            <!-- Rejection Reason -->
+            {% if shop.rejection_reason and not shop.is_approved %}
+            <div class="rejection-reason">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <span>{{ shop.rejection_reason }}</span>
+            </div>
+            {% endif %}
+            
+            <!-- Stats -->
+            <div class="shop-stats">
+                <div class="shop-stat">
+                    <div class="value">{{ shop.products|length }}</div>
+                    <div class="label">Products</div>
+                </div>
+                <div class="shop-stat">
+                    <div class="value">{{ shop.total_views }}</div>
+                    <div class="label">Views</div>
+                </div>
+                <div class="shop-stat">
+                    {% if shop.review_count > 0 %}
+                        <div class="value">
+                            {{ shop.average_rating }}
+                            <span class="rating-stars">★</span>
+                        </div>
+                        <div class="label">{{ shop.review_count }} Reviews</div>
+                    {% else %}
+                        <div class="value" style="color: #cbd5e1;">—</div>
+                        <div class="label">No Reviews</div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Actions -->
+            <div class="shop-actions">
+                <a href="{{ url_for('shopkeeper.edit_shop', shop_id=shop.id) }}" class="btn-action btn-edit">
+                    <i class="bi bi-pencil"></i> Edit
+                </a>
+                
+                {% if shop.is_approved %}
+                <a href="{{ url_for('public.shop_detail', slug=shop.slug) }}" target="_blank" class="btn-action btn-view">
+                    <i class="bi bi-eye"></i> View
+                </a>
+                {% endif %}
+                
+                <a href="{{ url_for('shopkeeper.delete_shop', shop_id=shop.id) }}" 
+                   class="btn-action btn-delete"
+                   onclick="return confirm('Delete shop "{{ shop.shop_name }}"? This will also delete all its products, orders, and reviews.')">
+                    <i class="bi bi-trash"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+<!-- Empty State -->
+<div class="empty-state">
+    <div class="empty-state-icon">
+        <i class="bi bi-shop"></i>
+    </div>
+    <h3>No Shops Yet</h3>
+    <p>
+        List your first shop to start selling on LocalShop.
+        It only takes 2 minutes!
+    </p>
+    <a href="{{ url_for('shopkeeper.add_shop') }}" class="btn-add-shop">
+        <i class="bi bi-plus-circle"></i> List Your First Shop
+    </a>
+</div>
+{% endif %}
+{% endblock %}

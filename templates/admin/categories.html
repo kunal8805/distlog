@@ -1,0 +1,356 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Manage Categories - LocalShop{% endblock %}
+
+{% block page_title %}Manage Categories{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Add Category Card */
+    .add-category-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+    }
+    
+    .add-category-card h5 {
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+    
+    .form-group {
+        margin-bottom: 15px;
+    }
+    
+    .form-group label {
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 8px;
+        display: block;
+    }
+    
+    .form-control {
+        padding: 10px;
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        width: 100%;
+    }
+    
+    .form-control:focus {
+        border-color: #2563eb;
+        box-shadow: none;
+    }
+    
+    .btn-add {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    
+    .btn-add:hover {
+        background: #1e40af;
+    }
+    
+    /* Categories Grid */
+    .categories-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+    }
+    
+    .category-card {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        transition: transform 0.3s;
+    }
+    
+    .category-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .category-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 15px;
+    }
+    
+    .category-icon {
+        width: 45px;
+        height: 45px;
+        background: #2563eb;
+        color: white;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+    }
+    
+    .category-name {
+        font-weight: 700;
+        color: #1e293b;
+        font-size: 16px;
+    }
+    
+    .category-slug {
+        color: #64748b;
+        font-size: 12px;
+    }
+    
+    .category-stats {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+    
+    .category-stat {
+        text-align: center;
+    }
+    
+    .category-stat .value {
+        font-weight: 700;
+        color: #1e293b;
+    }
+    
+    .category-stat .label {
+        font-size: 11px;
+        color: #64748b;
+    }
+    
+    /* Badges */
+    .badge-active {
+        background: #10b981;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    
+    .badge-inactive {
+        background: #ef4444;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    
+    /* Action Buttons */
+    .category-actions {
+        display: flex;
+        gap: 8px;
+    }
+    
+    .btn-action {
+        padding: 5px 12px;
+        border-radius: 5px;
+        font-size: 12px;
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+    }
+    
+    .btn-toggle {
+        background: #f59e0b;
+        color: white;
+    }
+    
+    .btn-toggle:hover {
+        background: #d97706;
+        color: white;
+    }
+    
+    .btn-edit {
+        background: #2563eb;
+        color: white;
+    }
+    
+    .btn-edit:hover {
+        background: #1e40af;
+        color: white;
+    }
+    
+    .btn-delete {
+        background: #ef4444;
+        color: white;
+    }
+    
+    .btn-delete:hover {
+        background: #dc2626;
+        color: white;
+    }
+    
+    /* Edit Form Modal */
+    .edit-form {
+        display: none;
+        margin-top: 15px;
+        padding: 15px;
+        background: #f8fafc;
+        border-radius: 10px;
+    }
+    
+    .edit-form.active {
+        display: block;
+    }
+    
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    
+    .empty-state i {
+        font-size: 80px;
+        color: #94a3b8;
+        margin-bottom: 20px;
+    }
+    
+    .empty-state h4 {
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    
+    .empty-state p {
+        color: #64748b;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Add Category -->
+<div class="add-category-card">
+    <h5><i class="bi bi-plus-circle"></i> Add New Category</h5>
+    
+    <form action="{{ url_for('admin.add_category') }}" method="POST" style="display: flex; gap: 15px; flex-wrap: wrap;">
+        <div class="form-group" style="flex: 1; min-width: 200px; margin-bottom: 0;">
+            <label for="name">Category Name</label>
+            <input type="text" class="form-control" id="name" name="name" placeholder="e.g., Electronics" required>
+        </div>
+        
+        <div class="form-group" style="flex: 1; min-width: 200px; margin-bottom: 0;">
+            <label for="icon">Icon (Bootstrap Icon Name)</label>
+            <input type="text" class="form-control" id="icon" name="icon" placeholder="e.g., bi-tv, bi-phone">
+        </div>
+        
+        <div style="display: flex; align-items: flex-end;">
+            <button type="submit" class="btn-add">
+                <i class="bi bi-plus"></i> Add Category
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Categories Grid -->
+{% if categories_with_counts %}
+<div class="categories-grid">
+    {% for cat_data in categories_with_counts %}
+    <div class="category-card">
+        <div class="category-header">
+            <div class="category-icon">
+                {% if cat_data.category.icon %}
+                    <i class="bi {{ cat_data.category.icon }}"></i>
+                {% else %}
+                    <i class="bi bi-grid"></i>
+                {% endif %}
+            </div>
+            <div>
+                <div class="category-name">{{ cat_data.category.name }}</div>
+                <div class="category-slug">{{ cat_data.category.slug }}</div>
+            </div>
+        </div>
+        
+        <div class="category-stats">
+            <div class="category-stat">
+                <div class="value">{{ cat_data.product_count }}</div>
+                <div class="label">Products</div>
+            </div>
+        </div>
+        
+        <div style="margin-bottom: 15px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+            {% if cat_data.category.is_active %}
+                <span class="badge-active">Active</span>
+            {% else %}
+                <span class="badge-inactive">Inactive</span>
+            {% endif %}
+
+            {% if cat_data.category.search_keywords %}
+                <span class="badge bg-info-subtle text-info border border-info-subtle" style="font-size: 11px; padding: 4px 8px; border-radius: 12px;" title="{{ cat_data.category.search_keywords }}">🔑 Keywords Set</span>
+            {% else %}
+                <span class="badge bg-light text-muted border" style="font-size: 11px; padding: 4px 8px; border-radius: 12px;">🔑 No Keywords</span>
+            {% endif %}
+        </div>
+        
+        <div class="category-actions" style="flex-wrap: wrap;">
+            <a href="{{ url_for('admin.category_keywords', category_id=cat_data.category.id) }}" class="btn-action" style="background: #e0e7ff; color: #2563eb;">
+                <i class="bi bi-key"></i> Keywords
+            </a>
+
+            <button class="btn-action btn-edit" onclick="toggleEditForm({{ cat_data.category.id }})">
+                <i class="bi bi-pencil"></i> Edit
+            </button>
+            
+            <a href="{{ url_for('admin.toggle_category', category_id=cat_data.category.id) }}" class="btn-action btn-toggle"
+               onclick="return confirm('Toggle category status?')">
+                <i class="bi bi-eye"></i> Toggle
+            </a>
+            
+            <a href="{{ url_for('admin.delete_category', category_id=cat_data.category.id) }}" class="btn-action btn-delete"
+               onclick="return confirm('Delete this category?')">
+                <i class="bi bi-trash"></i> Delete
+            </a>
+        </div>
+        
+        <!-- Edit Form -->
+        <div class="edit-form" id="edit-form-{{ cat_data.category.id }}">
+            <form action="{{ url_for('admin.edit_category', category_id=cat_data.category.id) }}" method="POST">
+                <div class="form-group">
+                    <label>Category Name</label>
+                    <input type="text" class="form-control" name="name" value="{{ cat_data.category.name }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Icon</label>
+                    <input type="text" class="form-control" name="icon" value="{{ cat_data.category.icon or '' }}">
+                </div>
+                
+                <button type="submit" class="btn-action btn-edit" style="border: none;">
+                    <i class="bi bi-check"></i> Save
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+<div class="empty-state">
+    <i class="bi bi-tags"></i>
+    <h4>No Categories Found</h4>
+    <p>Add your first category above.</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleEditForm(categoryId) {
+        const form = document.getElementById('edit-form-' + categoryId);
+        if (form) {
+            form.classList.toggle('active');
+        }
+    }
+</script>
+{% endblock %}

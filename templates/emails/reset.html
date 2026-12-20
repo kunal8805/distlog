@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Reset your password — LocalShop</title>
+    <style>
+        body, table, td, p, a, li, blockquote {
+            -webkit-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
+        }
+        table, td {
+            mso-table-lspace: 0pt;
+            mso-table-rspace: 0pt;
+        }
+        img {
+            -ms-interpolation-mode: bicubic;
+            border: 0;
+            height: auto;
+            line-height: 100%;
+            outline: none;
+            text-decoration: none;
+        }
+        body {
+            height: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            background-color: #f1f5f9;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        @media screen and (max-width: 600px) {
+            .container {
+                width: 100% !important;
+                padding: 20px !important;
+            }
+            .btn {
+                display: block !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
+            }
+            .h1 {
+                font-size: 22px !important;
+            }
+        }
+    </style>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f1f5f9;">
+
+    <!-- Outer wrapper -->
+    <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color: #f1f5f9;">
+        <tr>
+            <td align="center" style="padding: 30px 15px;">
+
+                <!-- Main container -->
+                <table role="presentation" class="container" cellspacing="0" cellpadding="0" border="0" width="560" style="max-width: 560px; width: 100%;">
+
+                    <!-- Logo -->
+                    <tr>
+                        <td align="center" style="padding: 0 0 25px;">
+                            <div style="font-size: 28px; font-weight: 800; color: #2563eb; letter-spacing: -0.02em;">
+                                Local<span style="color: #10b981;">Shop</span>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Card -->
+                    <tr>
+                        <td style="background-color: #ffffff; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.06); padding: 45px 40px;">
+
+                            <!-- Icon -->
+                            <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+                                <tr>
+                                    <td align="center" style="padding-bottom: 25px;">
+                                        <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); border-radius: 50%; display: inline-block; text-align: center; line-height: 80px;">
+                                            <span style="font-size: 40px; color: #ffffff;">🔐</span>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Heading -->
+                                <tr>
+                                    <td align="center" style="padding-bottom: 12px;">
+                                        <h1 class="h1" style="margin: 0; font-size: 26px; font-weight: 800; color: #1e293b; line-height: 1.3; letter-spacing: -0.02em;">
+                                            Reset your password
+                                        </h1>
+                                    </td>
+                                </tr>
+
+                                <!-- Subheading -->
+                                <tr>
+                                    <td align="center" style="padding-bottom: 30px;">
+                                        <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #64748b;">
+                                            Hi{% if user_name %} <strong style="color: #1e293b;">{{ user_name }}</strong>{% endif %}, we received a request to reset your LocalShop password.
+                                        </p>
+                                    </td>
+                                </tr>
+
+                                <!-- CTA Button -->
+                                <tr>
+                                    <td align="center" style="padding-bottom: 25px;">
+                                        <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                                            <tr>
+                                                <td align="center" bgcolor="#10b981" style="border-radius: 12px;">
+                                                    <a href="{{ reset_url }}" 
+                                                       class="btn"
+                                                       target="_blank" 
+                                                       style="display: inline-block; padding: 16px 42px; font-size: 16px; font-weight: 700; color: #ffffff; text-decoration: none; border-radius: 12px; letter-spacing: 0.01em; background-color: #10b981;">
+                                                        🔑 Reset Password
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+
+                                <!-- Fallback link text -->
+                                <tr>
+                                    <td align="center" style="padding-bottom: 15px;">
+                                        <p style="margin: 0; font-size: 13px; color: #94a3b8; line-height: 1.5;">
+                                            Or copy and paste this link in your browser:
+                                        </p>
+                                    </td>
+                                </tr>
+
+                                <!-- Fallback URL -->
+                                <tr>
+                                    <td align="center" style="padding-bottom: 25px;">
+                                        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 16px; word-break: break-all;">
+                                            <a href="{{ reset_url }}" 
+                                               target="_blank"
+                                               style="font-size: 12px; color: #10b981; text-decoration: none; word-break: break-all; line-height: 1.5;">
+                                                {{ reset_url }}
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Expiry warning -->
+                                <tr>
+                                    <td style="padding: 15px 18px; background: #fef3c7; border-left: 4px solid #f59e0b; border-radius: 8px; margin-bottom: 20px;">
+                                        <p style="margin: 0; font-size: 13px; color: #78350f; line-height: 1.6;">
+                                            ⏰ <strong>This link expires in {{ expiry_minutes }} minutes.</strong> If you didn't request a password reset, please ignore this email — your password will remain unchanged.
+                                        </p>
+                                    </td>
+                                </tr>
+
+                                <!-- Security note -->
+                                <tr>
+                                    <td style="padding-top: 25px; border-top: 1px solid #f1f5f9;">
+                                        <p style="margin: 0; font-size: 12px; color: #94a3b8; line-height: 1.6; text-align: center;">
+                                            🔒 For your security, we never ask for your password over email or phone.
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+
+                        </td>
+                    </tr>
+
+                    <!-- Footer -->
+                    <tr>
+                        <td align="center" style="padding: 30px 20px 15px;">
+                            <p style="margin: 0 0 8px; font-size: 12px; color: #94a3b8; line-height: 1.6;">
+                                Didn't request this? Contact <a href="mailto:support@localshop.com" style="color: #2563eb; text-decoration: none;">support@localshop.com</a>
+                            </p>
+                            <p style="margin: 0; font-size: 11px; color: #cbd5e1;">
+                                © LocalShop. All rights reserved.
+                            </p>
+                        </td>
+                    </tr>
+
+                </table>
+                <!-- End container -->
+
+            </td>
+        </tr>
+    </table>
+
+</body>
+</html>

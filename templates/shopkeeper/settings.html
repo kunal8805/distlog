@@ -1,0 +1,245 @@
+{% extends "shopkeeper_base.html" %}
+
+{% block title %}Account Settings - LocalShop{% endblock %}
+
+{% block page_title %}Account Settings{% endblock %}
+
+{% block extra_css %}
+<style>
+    .settings-container {
+        max-width: 700px;
+        margin: 0 auto;
+    }
+    
+    .settings-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+    }
+    
+    .settings-card h5 {
+        font-weight: 700;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #f1f5f9;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .settings-card h5 i {
+        color: #2563eb;
+    }
+    
+    .info-banner {
+        background: #dbeafe;
+        border: 1px solid #93c5fd;
+        color: #1e40af;
+        padding: 15px 20px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+    
+    .info-banner i {
+        font-size: 20px;
+        flex-shrink: 0;
+        margin-top: 1px;
+    }
+    
+    .info-banner a {
+        color: #1e40af;
+        font-weight: 700;
+        text-decoration: underline;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 8px;
+        display: block;
+        font-size: 14px;
+    }
+    
+    .form-group .label-hint {
+        color: #94a3b8;
+        font-weight: 400;
+        font-size: 12px;
+    }
+    
+    .form-control {
+        padding: 14px;
+        border-radius: 12px;
+        border: 2px solid #e2e8f0;
+        transition: border-color 0.3s;
+        width: 100%;
+        font-size: 15px;
+    }
+    
+    .form-control:focus {
+        border-color: #2563eb;
+        box-shadow: none;
+        outline: none;
+    }
+    
+    .form-control:disabled,
+    .form-control[readonly] {
+        background: #f8fafc;
+        color: #64748b;
+        cursor: not-allowed;
+    }
+    
+    .helper-text {
+        font-size: 12px;
+        color: #94a3b8;
+        margin-top: 5px;
+    }
+    
+    .btn-save {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 14px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+        width: 100%;
+        transition: background 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    
+    .btn-save:hover {
+        background: #1e40af;
+    }
+    
+    .btn-secondary {
+        background: #f1f5f9;
+        color: #475569;
+        border: none;
+        padding: 14px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 15px;
+        cursor: pointer;
+        width: 100%;
+        transition: background 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    
+    .btn-secondary:hover {
+        background: #e2e8f0;
+    }
+    
+    .divider {
+        margin: 30px 0;
+        border: none;
+        border-top: 2px solid #f1f5f9;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="settings-container">
+    
+    <!-- Info Banner -->
+    <div class="info-banner">
+        <i class="bi bi-info-circle-fill"></i>
+        <div>
+            <strong>Account Settings Only</strong><br>
+            To edit shop details (name, address, images, etc.), go to <a href="{{ url_for('shopkeeper.my_shops') }}">My Shops</a> and click Edit on the shop.
+        </div>
+    </div>
+    
+    <!-- Account Info -->
+    <div class="settings-card">
+        <h5><i class="bi bi-person-circle"></i> Account Information</h5>
+        
+        <div class="form-group">
+            <label>Username</label>
+            <input type="text" class="form-control" value="{{ current_user.username }}" readonly>
+            <div class="helper-text">Username cannot be changed</div>
+        </div>
+        
+        <div class="form-group">
+            <label>Phone Number <span class="label-hint">(Login ID)</span></label>
+            <input type="text" class="form-control" value="{{ current_user.phone }}" readonly>
+            <div class="helper-text">Phone cannot be changed. Contact support if needed.</div>
+        </div>
+    </div>
+    
+    <!-- Edit Profile -->
+    <div class="settings-card">
+        <h5><i class="bi bi-pencil-square"></i> Edit Profile</h5>
+        
+        <form method="POST" action="{{ url_for('auth.shop_settings') }}">
+            <div class="form-group">
+                <label for="email">Email <span class="label-hint">(Optional)</span></label>
+                <input type="email" class="form-control" id="email" name="email" 
+                       value="{{ current_user.email or '' }}"
+                       placeholder="Enter your email">
+            </div>
+            
+            <div class="form-group">
+                <label for="city">City <span class="label-hint">(Optional)</span></label>
+                <input type="text" class="form-control" id="city" name="city" 
+                       value="{{ current_user.city or '' }}"
+                       placeholder="Enter your city">
+            </div>
+            
+            <button type="submit" class="btn-save">
+                <i class="bi bi-check-circle"></i> Save Changes
+            </button>
+        </form>
+    </div>
+    
+    <!-- Change Password -->
+    <div class="settings-card">
+        <h5><i class="bi bi-lock"></i> Change Password</h5>
+        
+        <form method="POST" action="{{ url_for('auth.shop_change_password') }}">
+            <div class="form-group">
+                <label for="current_password">Current Password</label>
+                <input type="password" class="form-control" id="current_password" 
+                       name="current_password" required
+                       placeholder="Enter current password">
+            </div>
+            
+            <div class="form-group">
+                <label for="new_password">New Password</label>
+                <input type="password" class="form-control" id="new_password" 
+                       name="new_password" required
+                       placeholder="Minimum 6 characters">
+            </div>
+            
+            <div class="form-group">
+                <label for="confirm_password">Confirm New Password</label>
+                <input type="password" class="form-control" id="confirm_password" 
+                       name="confirm_password" required
+                       placeholder="Re-enter new password">
+            </div>
+            
+            <button type="submit" class="btn-secondary">
+                <i class="bi bi-key"></i> Change Password
+            </button>
+        </form>
+    </div>
+    
+</div>
+{% endblock %}

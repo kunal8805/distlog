@@ -1,0 +1,350 @@
+{% extends "user_base.html" %}
+
+{% block title %}Checkout - LocalShop{% endblock %}
+
+{% block extra_css %}
+<style>
+    .checkout-page {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+    
+    .checkout-header {
+        margin-bottom: 30px;
+    }
+    
+    .checkout-header h2 {
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 5px;
+    }
+    
+    .checkout-header p {
+        color: #64748b;
+        margin: 0;
+    }
+    
+    /* Checkout Layout */
+    .checkout-card {
+        background: white;
+        border-radius: 20px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+    }
+    
+    .checkout-card h5 {
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #f1f5f9;
+    }
+    
+    /* Form Styles */
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 8px;
+        display: block;
+    }
+    
+    .form-control {
+        padding: 12px;
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        transition: border-color 0.3s;
+    }
+    
+    .form-control:focus {
+        border-color: #2563eb;
+        box-shadow: none;
+    }
+    
+    /* Pickup Type */
+    .pickup-options {
+        display: flex;
+        gap: 15px;
+    }
+    
+    .pickup-option {
+        flex: 1;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 15px;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-align: center;
+    }
+    
+    .pickup-option:hover {
+        border-color: #2563eb;
+    }
+    
+    .pickup-option.selected {
+        border-color: #2563eb;
+        background: #eff6ff;
+    }
+    
+    .pickup-option input {
+        display: none;
+    }
+    
+    .pickup-option i {
+        font-size: 25px;
+        margin-bottom: 8px;
+        display: block;
+        color: #2563eb;
+    }
+    
+    .pickup-option span {
+        font-weight: 600;
+        color: #1e293b;
+    }
+    
+    /* Order Items Summary */
+    .order-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    
+    .order-item:last-child {
+        border-bottom: none;
+    }
+    
+    .order-item-image {
+        width: 50px;
+        height: 50px;
+        background: #f1f5f9;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+        color: #94a3b8;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+    
+    .order-item-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .order-item-details {
+        flex: 1;
+    }
+    
+    .order-item-name {
+        font-weight: 600;
+        color: #1e293b;
+        font-size: 14px;
+    }
+    
+    .order-item-meta {
+        color: #64748b;
+        font-size: 12px;
+    }
+    
+    .order-item-price {
+        font-weight: 700;
+        color: #2563eb;
+        font-size: 14px;
+    }
+    
+    /* Summary */
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        color: #475569;
+    }
+    
+    .summary-row.total {
+        font-size: 20px;
+        font-weight: 800;
+        color: #1e293b;
+        border-top: 2px solid #f1f5f9;
+        padding-top: 15px;
+        margin-top: 15px;
+    }
+    
+    .summary-row.total .amount {
+        color: #2563eb;
+    }
+    
+    .btn-place-order {
+        width: 100%;
+        padding: 15px;
+        background: #2563eb;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+    
+    .btn-place-order:hover {
+        background: #1e40af;
+    }
+    
+    /* Note */
+    .note-text {
+        background: #fef3c7;
+        color: #92400e;
+        padding: 12px;
+        border-radius: 10px;
+        font-size: 13px;
+        margin-top: 15px;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .pickup-options {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="checkout-page">
+    <div class="checkout-header">
+        <h2>Checkout</h2>
+        <p>Confirm your details and place order</p>
+    </div>
+    
+    <form method="POST"> action="{{ url_for('customer.checkout') }}">
+        <div class="row">
+            <div class="col-md-7">
+                <!-- Customer Details -->
+                <div class="checkout-card">
+                    <h5><i class="bi bi-person"></i> Your Details</h5>
+                    
+                    <div class="form-group">
+                        <label for="customer_name">Full Name</label>
+                        <input type="text" class="form-control" id="customer_name" name="customer_name" 
+                               value="{{ customer.name }}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="customer_phone">Phone Number</label>
+                        <input type="tel" class="form-control" id="customer_phone" name="customer_phone" 
+                               value="{{ customer.phone or '' }}" placeholder="Enter your phone number" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="customer_email">Email (Optional)</label>
+                        <input type="email" class="form-control" id="customer_email" name="customer_email" 
+                               value="{{ customer.email }}" placeholder="Enter your email">
+                    </div>
+                </div>
+                
+                <!-- Pickup Type -->
+                <div class="checkout-card">
+                    <h5><i class="bi bi-truck"></i> Fulfillment Method</h5>
+                    
+                    <div class="pickup-options">
+                        <label class="pickup-option selected" onclick="selectPickup('pickup')">
+                            <input type="radio" name="pickup_type" value="pickup" checked>
+                            <i class="bi bi-shop"></i>
+                            <span>Pickup from Shop</span>
+                        </label>
+                        
+                        <label class="pickup-option" onclick="selectPickup('delivery')">
+                            <input type="radio" name="pickup_type" value="delivery">
+                            <i class="bi bi-truck"></i>
+                            <span>Delivery</span>
+                        </label>
+                    </div>
+                    
+                    <div class="note-text">
+                        <i class="bi bi-info-circle"></i>
+                        Currently only pickup is available. The shop will contact you to confirm your order.
+                    </div>
+                </div>
+                
+                <!-- Notes -->
+                <div class="checkout-card">
+                    <h5><i class="bi bi-chat"></i> Order Notes (Optional)</h5>
+                    
+                    <div class="form-group">
+                        <label for="notes">Any special instructions?</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="3" 
+                                  placeholder="e.g., I'll pick up tomorrow evening"></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Order Summary -->
+            <div class="col-md-5">
+                <div class="checkout-card">
+                    <h5><i class="bi bi-bag"></i> Order Summary</h5>
+                    
+                    <div class="order-item">
+                        <div class="order-item-image">
+                            <i class="bi bi-bag"></i>
+                        </div>
+                        <div class="order-item-details">
+                            <div class="order-item-name">{{ cart_count }} Items</div>
+                            <div class="order-item-meta">From local shops</div>
+                        </div>
+                    </div>
+                    
+                    <div class="summary-row" style="margin-top: 20px;">
+                        <span>Items Total</span>
+                        <span>₹{{ total_amount|int }}</span>
+                    </div>
+                    
+                    <div class="summary-row">
+                        <span>Delivery Charges</span>
+                        <span style="color: #10b981; font-weight: 600;">FREE</span>
+                    </div>
+                    
+                    <div class="summary-row total">
+                        <span>Total Amount</span>
+                        <span class="amount">₹{{ total_amount|int }}</span>
+                    </div>
+                    
+                    <button type="submit" class="btn-place-order">
+                        <i class="bi bi-check-circle"></i> Place Order
+                    </button>
+                    
+                    <p style="text-align: center; color: #64748b; font-size: 13px; margin-top: 10px;">
+                        By placing this order, you agree to the shop's terms
+                    </p>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function selectPickup(type) {
+        // Remove selected class from all options
+        document.querySelectorAll('.pickup-option').forEach(option => {
+            option.classList.remove('selected');
+        });
+        
+        // Add selected class to clicked option
+        event.target.closest('.pickup-option').classList.add('selected');
+        
+        // Check the radio button
+        event.target.closest('.pickup-option').querySelector('input').checked = true;
+    }
+</script>
+{% endblock %}
+
+

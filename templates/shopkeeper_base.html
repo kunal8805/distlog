@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Shop Dashboard - LocalShop{% endblock %}</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --dark-color: #1e293b;
+            --sidebar-width: 250px;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f1f5f9;
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--dark-color);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: transform 0.3s;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #334155;
+        }
+        
+        .sidebar-brand {
+            font-size: 24px;
+            font-weight: 800;
+            color: white !important;
+            text-decoration: none;
+        }
+        
+        .sidebar-brand span {
+            color: var(--secondary-color);
+        }
+        
+        .sidebar-user {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .sidebar-user strong {
+            color: white;
+            font-weight: 600;
+        }
+        
+        /* Current Shop Selector */
+        .current-shop {
+            padding: 15px 20px;
+            background: #1e293b;
+            border-bottom: 1px solid #334155;
+        }
+        
+        .current-shop-label {
+            font-size: 11px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .current-shop-select {
+            width: 100%;
+            padding: 8px 12px;
+            background: #0f172a;
+            color: white;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .current-shop-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        .no-shop-msg {
+            color: #94a3b8;
+            font-size: 13px;
+            text-align: center;
+            padding: 10px;
+        }
+        
+        .no-shop-msg a {
+            color: var(--secondary-color);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+        
+        .sidebar-section {
+            padding: 10px 20px 5px;
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: #94a3b8;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .sidebar-nav a:hover {
+            background: #334155;
+            color: white;
+        }
+        
+        .sidebar-nav a.active {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .sidebar-nav a i {
+            margin-right: 10px;
+            font-size: 18px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .sidebar-nav a .badge {
+            margin-left: auto;
+            font-size: 10px;
+        }
+        
+        /* Freshness badge for sidebar */
+        .sidebar-nav a .freshness-pill {
+            margin-left: auto;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 20px;
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .sidebar-nav a .freshness-pill.critical {
+            background: #ef4444;
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            width: calc(100% - var(--sidebar-width));
+        }
+        
+        /* ══════════════════════════════════════════════
+           VERIFY EMAIL BANNER
+           ══════════════════════════════════════════════ */
+        .verify-banner-sk {
+            background: linear-gradient(90deg, #fef3c7 0%, #fde68a 100%);
+            border-bottom: 1px solid #f59e0b;
+            padding: 12px 30px;
+            animation: slideDown 0.4s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .verify-banner-sk-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .verify-banner-sk-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .verify-banner-sk-icon {
+            width: 34px;
+            height: 34px;
+            background: #f59e0b;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        
+        .verify-banner-sk-text {
+            font-size: 14px;
+            color: #78350f;
+            line-height: 1.4;
+        }
+        
+        .verify-banner-sk-text strong {
+            color: #92400e;
+            font-weight: 700;
+        }
+        
+        .verify-banner-sk-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-verify-sk-now {
+            background: #f59e0b;
+            color: white;
+            padding: 7px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 13px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            white-space: nowrap;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-verify-sk-now:hover {
+            background: #d97706;
+            color: white;
+            transform: translateY(-1px);
+        }
+        
+        .btn-banner-sk-dismiss {
+            background: transparent;
+            border: none;
+            color: #92400e;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-banner-sk-dismiss:hover {
+            background: rgba(146, 64, 14, 0.1);
+        }
+        
+        @media (max-width: 768px) {
+            .verify-banner-sk {
+                padding: 12px 16px;
+            }
+            
+            .verify-banner-sk-inner {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .verify-banner-sk-actions {
+                justify-content: flex-end;
+            }
+        }
+        
+        /* Topbar */
+        .topbar {
+            background: white;
+            padding: 15px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+        
+        .topbar h4 {
+            margin: 0;
+            font-weight: 700;
+            color: var(--dark-color);
+        }
+        
+        .content-area {
+            padding: 30px;
+        }
+        
+        /* Flash Messages */
+        .flash-messages {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 9999;
+            max-width: 400px;
+        }
+        
+        .alert {
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+        
+        {% block extra_css %}{% endblock %}
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="{{ url_for('public.index') }}" class="sidebar-brand">
+                Local<span>Shop</span>
+            </a>
+            <div class="sidebar-user">
+                <i class="bi bi-person-circle"></i>
+                <strong>{{ current_user.username }}</strong>
+            </div>
+        </div>
+        
+        <!-- Current Shop Selector -->
+        <div class="current-shop">
+            <div class="current-shop-label">
+                <i class="bi bi-shop"></i> Current Shop
+            </div>
+            {% if current_user.shops %}
+                <select class="current-shop-select" onchange="switchShop(this.value)">
+                    {% for shop in current_user.shops %}
+                        <option value="{{ shop.id }}" 
+                                {% if session.get('current_shop_id') == shop.id %}selected{% endif %}>
+                            {{ shop.shop_name }}
+                            {% if not shop.is_approved %} (Pending){% endif %}
+                        </option>
+                    {% endfor %}
+                </select>
+            {% else %}
+                <div class="no-shop-msg">
+                    No shop yet.<br>
+                    <a href="{{ url_for('shopkeeper.add_shop') }}">
+                        + List your first shop
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="sidebar-nav">
+            <!-- Dashboard -->
+            <a href="{{ url_for('shopkeeper.dashboard') }}" class="{% if request.endpoint == 'shopkeeper.dashboard' %}active{% endif %}">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+            
+            <!-- My Business Section -->
+            <div class="sidebar-section">My Business</div>
+            
+            <a href="{{ url_for('shopkeeper.my_shops') }}" class="{% if 'shopkeeper.my_shops' in request.endpoint or 'shopkeeper.add_shop' in request.endpoint or 'shopkeeper.edit_shop' in request.endpoint %}active{% endif %}">
+                <i class="bi bi-shop"></i> My Shops
+                {% if current_user.shops %}
+                    <span class="badge bg-secondary">{{ current_user.shops|length }}</span>
+                {% endif %}
+            </a>
+            
+            <a href="{{ url_for('shopkeeper.products') }}" class="{% if 'shopkeeper.products' in request.endpoint and request.endpoint != 'shopkeeper.add_product' %}active{% endif %}">
+                <i class="bi bi-box-seam"></i> Products
+            </a>
+            
+            <a href="{{ url_for('shopkeeper.add_product') }}" class="{% if request.endpoint == 'shopkeeper.add_product' %}active{% endif %}">
+                <i class="bi bi-plus-circle"></i> Add Product
+            </a>
+            
+            <a href="{{ url_for('shopkeeper.orders') }}" class="{% if 'shopkeeper.orders' in request.endpoint %}active{% endif %}">
+                <i class="bi bi-bag"></i> Orders
+            </a>
+            
+            <a href="{{ url_for('shopkeeper.reviews') }}" class="{% if request.endpoint == 'shopkeeper.reviews' %}active{% endif %}">
+                <i class="bi bi-star"></i> Reviews
+            </a>
+            
+            <a href="{{ url_for('shopkeeper.offers') }}" class="{% if request.endpoint == 'shopkeeper.offers' %}active{% endif %}">
+                <i class="bi bi-tag"></i> Offers
+            </a>
+            
+            {# ═══════════════════════════════════════════ #}
+            {# FRESHNESS LINK                              #}
+            {# ═══════════════════════════════════════════ #}
+            {% set ns = namespace(current_shop_obj=None) %}
+            {% if session.get('current_shop_id') %}
+                {% for s in current_user.shops %}
+                    {% if s.id == session.get('current_shop_id') %}
+                        {% set ns.current_shop_obj = s %}
+                    {% endif %}
+                {% endfor %}
+            {% elif current_user.shops %}
+                {% set ns.current_shop_obj = current_user.shops[0] %}
+            {% endif %}
+            
+            <a href="{{ url_for('shopkeeper.freshness') }}" class="{% if request.endpoint == 'shopkeeper.freshness' %}active{% endif %}">
+                <i class="bi bi-check2-circle"></i> Freshness
+                {% if ns.current_shop_obj and ns.current_shop_obj.needs_verification_count and ns.current_shop_obj.needs_verification_count > 0 %}
+                    <span class="freshness-pill {% if ns.current_shop_obj.needs_verification_count >= 10 %}critical{% endif %}">
+                        {{ ns.current_shop_obj.needs_verification_count }}
+                    </span>
+                {% endif %}
+            </a>
+            
+            <!-- Account Section -->
+            <div class="sidebar-section">Account</div>
+            
+            <a href="{{ url_for('shopkeeper.subscription') }}" class="{% if request.endpoint == 'shopkeeper.subscription' %}active{% endif %}">
+                <i class="bi bi-credit-card"></i> Subscription
+            </a>
+            
+            {# ═══════════════════════════════════════════ #}
+            {# PAYMENT HISTORY LINK — NEW                  #}
+            {# ═══════════════════════════════════════════ #}
+            <a href="{{ url_for('shopkeeper.payment_history') }}" class="{% if request.endpoint == 'shopkeeper.payment_history' %}active{% endif %}">
+                <i class="bi bi-receipt"></i> Payment History
+            </a>
+            
+            <a href="{{ url_for('auth.shop_settings') }}" class="{% if request.endpoint == 'auth.shop_settings' %}active{% endif %}">
+                <i class="bi bi-gear"></i> Account Settings
+            </a>
+            
+            <hr style="border-color: #334155; margin: 10px 20px;">
+            
+            <a href="{{ url_for('auth.logout') }}" class="text-danger">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        {# ══════════════════════════════════════════════ #}
+        {# VERIFY EMAIL BANNER — Shows only if unverified #}
+        {# ══════════════════════════════════════════════ #}
+        {% if current_user.is_authenticated 
+              and current_user.__class__.__name__ == 'User' 
+              and not current_user.is_verified %}
+        <div class="verify-banner-sk" id="verifyBannerSk">
+            <div class="verify-banner-sk-inner">
+                <div class="verify-banner-sk-left">
+                    <div class="verify-banner-sk-icon">
+                        <i class="bi bi-envelope-exclamation"></i>
+                    </div>
+                    <div class="verify-banner-sk-text">
+                        <strong>Verify your email to add products and shops</strong> — We sent a link to 
+                        <strong>{{ current_user.email }}</strong>
+                    </div>
+                </div>
+                <div class="verify-banner-sk-actions">
+                    <a href="{{ url_for('auth.verify_pending') }}" class="btn-verify-sk-now">
+                        <i class="bi bi-envelope-check"></i> Verify Now
+                    </a>
+                    <button type="button" class="btn-banner-sk-dismiss" 
+                            onclick="dismissVerifyBannerSk()" 
+                            title="Dismiss for 1 day">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Topbar -->
+        <div class="topbar">
+            <button class="btn d-md-none" onclick="toggleSidebar()">
+                <i class="bi bi-list" style="font-size: 24px;"></i>
+            </button>
+            <h4>{% block page_title %}Dashboard{% endblock %}</h4>
+            <div>
+                {% if session.get('current_shop_id') %}
+                    {% set current_shop = current_user.shops|selectattr('id', 'equalto', session.get('current_shop_id'))|first %}
+                    {% if current_shop %}
+                        {% if current_shop.is_approved %}
+                            <span class="badge bg-success">Active</span>
+                        {% elif current_shop.is_suspended %}
+                            <span class="badge bg-danger">Suspended</span>
+                        {% else %}
+                            <span class="badge bg-warning">Pending Approval</span>
+                        {% endif %}
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Flash Messages -->
+        <div class="flash-messages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+        
+        <!-- Content Area -->
+        <div class="content-area">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+        
+        // Switch current shop
+        function switchShop(shopId) {
+            fetch('/shopkeeper/switch-shop/' + shopId, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            }).then(function() {
+                window.location.reload();
+            });
+        }
+        
+        // Auto-dismiss flash messages
+        setTimeout(function() {
+            document.querySelectorAll('.alert').forEach(function(alert) {
+                alert.style.transition = 'opacity 0.5s';
+                alert.style.opacity = '0';
+                setTimeout(function() {
+                    alert.remove();
+                }, 500);
+            });
+        }, 5000);
+        
+        // ══════════════════════════════════════════
+        // Verify email banner — dismiss for 1 day
+        // ══════════════════════════════════════════
+        (function() {
+            const banner = document.getElementById('verifyBannerSk');
+            if (!banner) return;
+            
+            const dismissedUntil = localStorage.getItem('verifyBannerSkDismissedUntil');
+            
+            if (dismissedUntil) {
+                const until = parseInt(dismissedUntil, 10);
+                if (Date.now() < until) {
+                    banner.style.display = 'none';
+                } else {
+                    localStorage.removeItem('verifyBannerSkDismissedUntil');
+                }
+            }
+        })();
+        
+        function dismissVerifyBannerSk() {
+            const banner = document.getElementById('verifyBannerSk');
+            if (banner) {
+                banner.style.display = 'none';
+                // Dismiss for 24 hours
+                const oneDay = 24 * 60 * 60 * 1000;
+                localStorage.setItem('verifyBannerSkDismissedUntil', String(Date.now() + oneDay));
+            }
+        }
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

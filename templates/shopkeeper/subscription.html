@@ -1,0 +1,380 @@
+{% extends "shopkeeper_base.html" %}
+
+{% block title %}Subscription - LocalShop{% endblock %}
+
+{% block page_title %}Subscription Plans{% endblock %}
+
+{% block extra_css %}
+<style>
+    .current-plan {
+        background: linear-gradient(135deg, #2563eb 0%, #10b981 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    
+    .current-plan h5 {
+        font-weight: 700;
+        margin: 0 0 5px;
+    }
+    
+    .current-plan p {
+        margin: 0;
+        opacity: 0.9;
+    }
+    
+    .plan-badge {
+        background: white;
+        color: #2563eb;
+        padding: 8px 20px;
+        border-radius: 50px;
+        font-weight: 700;
+    }
+    
+    /* Plans Grid */
+    .plans-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .plan-card {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+        position: relative;
+    }
+    
+    .plan-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+    
+    .plan-card.popular {
+        border: 2px solid #2563eb;
+    }
+    
+    .popular-badge {
+        position: absolute;
+        top: -12px;
+        right: 20px;
+        background: #2563eb;
+        color: white;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+    
+    .plan-name {
+        font-size: 20px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 10px;
+    }
+    
+    .plan-price {
+        font-size: 36px;
+        font-weight: 800;
+        color: #2563eb;
+        margin-bottom: 5px;
+    }
+    
+    .plan-price span {
+        font-size: 16px;
+        color: #64748b;
+        font-weight: 400;
+    }
+    
+    .plan-features {
+        list-style: none;
+        padding: 0;
+        margin: 20px 0;
+    }
+    
+    .plan-features li {
+        padding: 8px 0;
+        color: #475569;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .plan-features li i {
+        color: #10b981;
+    }
+    
+    .btn-select-plan {
+        width: 100%;
+        padding: 12px;
+        background: #2563eb;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    
+    .btn-select-plan:hover {
+        background: #1e40af;
+        transform: translateY(-2px);
+    }
+    
+    .btn-select-plan:disabled {
+        background: #e2e8f0;
+        color: #94a3b8;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    .btn-select-plan .spinner {
+        display: none;
+        width: 14px;
+        height: 14px;
+        border: 2px solid rgba(255,255,255,0.4);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+    }
+    
+    .btn-select-plan.loading .spinner {
+        display: inline-block;
+    }
+    
+    .btn-select-plan.loading .btn-label {
+        display: none;
+    }
+    
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    
+    /* Payment History */
+    .history-table {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    
+    .history-table h5 {
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+    
+    .badge-success {
+        background: #10b981;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    
+    .badge-pending {
+        background: #f59e0b;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    
+    .badge-failed {
+        background: #ef4444;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    /* View All History link */
+    .history-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .history-header a {
+        color: #2563eb;
+        font-weight: 600;
+        text-decoration: none;
+        font-size: 14px;
+    }
+
+    .history-header a:hover {
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Current Plan -->
+<div class="current-plan">
+    <div>
+        <h5>
+            {% if subscription_active %}
+                Current Plan: {{ shop.subscription_plan|title }}
+            {% else %}
+                Subscription Expired
+            {% endif %}
+        </h5>
+        <p>
+            {% if shop.subscription_plan == 'trial' %}
+                Trial ends on {{ shop.trial_end|date_format if shop.trial_end else 'N/A' }}
+            {% else %}
+                Valid till {{ shop.subscription_end|date_format if shop.subscription_end else 'N/A' }}
+            {% endif %}
+        </p>
+    </div>
+    <span class="plan-badge">{{ shop.subscription_plan|title }}</span>
+</div>
+
+<!-- Plans Grid -->
+<div class="plans-grid">
+    {% for plan_key, plan in plans.items() %}
+    <div class="plan-card {% if plan_key == 'business' %}popular{% endif %}">
+        {% if plan_key == 'business' %}
+        <span class="popular-badge">Most Popular</span>
+        {% endif %}
+        
+        <div class="plan-name">{{ plan.name }}</div>
+        <div class="plan-price">₹{{ plan.price }} <span>/month</span></div>
+        
+        <ul class="plan-features">
+            {% for feature in plan.features %}
+            <li>
+                <i class="bi bi-check-circle-fill"></i> {{ feature }}
+            </li>
+            {% endfor %}
+        </ul>
+        
+        {% if shop.subscription_plan == plan_key %}
+            <button class="btn-select-plan" disabled>Current Plan</button>
+        {% else %}
+            <button type="button" 
+                    class="btn-select-plan" 
+                    data-plan="{{ plan_key }}"
+                    data-plan-name="{{ plan.name }}"
+                    onclick="startPayment('{{ plan_key }}', this)">
+                <span class="spinner"></span>
+                <span class="btn-label">
+                    <i class="bi bi-credit-card"></i> Subscribe to {{ plan.name }}
+                </span>
+            </button>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Payment History -->
+{% if payment_history %}
+<div class="history-table">
+    <div class="history-header">
+        <h5 style="margin: 0;">Recent Payments</h5>
+        <a href="{{ url_for('shopkeeper.payment_history') }}">
+            View All History <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+    
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Plan</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Valid Till</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for payment in payment_history[:5] %}
+            <tr>
+                <td>{{ payment.plan|title }}</td>
+                <td>₹{{ payment.amount|int }}</td>
+                <td>
+                    {% if payment.payment_status == 'success' %}
+                        <span class="badge-success">Success</span>
+                    {% elif payment.payment_status == 'failed' %}
+                        <span class="badge-failed">Failed</span>
+                    {% else %}
+                        <span class="badge-pending">{{ payment.payment_status|title }}</span>
+                    {% endif %}
+                </td>
+                <td>{{ payment.created_at|date_format }}</td>
+                <td>{{ payment.end_date|date_format }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<!-- Cashfree JS SDK -->
+<script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+
+<script>
+    /**
+     * Start payment flow using Cashfree Checkout.
+     * Called when shopkeeper clicks a "Subscribe" button.
+     */
+    async function startPayment(planKey, btnEl) {
+        const originalHtml = btnEl.innerHTML;
+        btnEl.classList.add('loading');
+        btnEl.disabled = true;
+
+        try {
+            // 1. Ask backend to create Cashfree order
+            const formData = new FormData();
+            formData.append('plan', planKey);
+
+            const res = await fetch("{{ url_for('shopkeeper.create_subscription_order') }}", {
+                method: 'POST',
+                body: formData,
+                credentials: 'same-origin'
+            });
+
+            const data = await res.json();
+
+            if (!res.ok || !data.success) {
+                throw new Error(data.error || 'Could not create payment order.');
+            }
+
+            // 2. Open Cashfree Checkout with the returned session ID
+            const cashfree = Cashfree({
+                mode: "{{ 'sandbox' if config.CASHFREE_ENV == 'sandbox' else 'production' }}"
+            });
+
+            const checkoutOptions = {
+                paymentSessionId: data.payment_session_id,
+                redirectTarget: "_self"  // full-page redirect (safer than modal for mobile)
+            };
+
+            cashfree.checkout(checkoutOptions);
+
+        } catch (err) {
+            console.error('Payment error:', err);
+            alert('Failed to start payment: ' + err.message);
+            btnEl.classList.remove('loading');
+            btnEl.disabled = false;
+            btnEl.innerHTML = originalHtml;
+        }
+    }
+</script>
+{% endblock %}

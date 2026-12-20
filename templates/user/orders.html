@@ -1,0 +1,393 @@
+{% extends "user_base.html" %}
+
+{% block title %}My Orders - LocalShop{% endblock %}
+
+{% block extra_css %}
+<style>
+    .orders-page {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+    
+    .orders-header {
+        margin-bottom: 30px;
+    }
+    
+    .orders-header h2 {
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 5px;
+    }
+    
+    .orders-header p {
+        color: #64748b;
+        margin: 0;
+    }
+    
+    /* Order Card */
+    .order-card {
+        background: white;
+        border-radius: 20px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 20px;
+        transition: transform 0.3s;
+    }
+    
+    .order-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 20px rgba(0,0,0,0.12);
+    }
+    
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #f1f5f9;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .order-number {
+        font-weight: 700;
+        color: #1e293b;
+        font-size: 16px;
+    }
+    
+    .order-date {
+        color: #64748b;
+        font-size: 13px;
+        margin-top: 3px;
+    }
+    
+    .order-status {
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+    
+    .status-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+    
+    .status-accepted {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+    
+    .status-ready {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .status-completed {
+        background: #e0e7ff;
+        color: #3730a3;
+    }
+    
+    .status-cancelled {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    
+    .status-rejected {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    
+    /* Shop Info */
+    .shop-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 15px;
+    }
+    
+    .shop-icon {
+        width: 40px;
+        height: 40px;
+        background: #2563eb;
+        color: white;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+    
+    .shop-name {
+        font-weight: 600;
+        color: #1e293b;
+    }
+    
+    .shop-name a {
+        color: #1e293b;
+        text-decoration: none;
+    }
+    
+    .shop-name a:hover {
+        color: #2563eb;
+    }
+    
+    .shop-city {
+        color: #64748b;
+        font-size: 12px;
+    }
+    
+    /* Order Items */
+    .order-items {
+        margin-bottom: 15px;
+    }
+    
+    .order-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    
+    .order-item:last-child {
+        border-bottom: none;
+    }
+    
+    .item-image {
+        width: 50px;
+        height: 50px;
+        background: #f1f5f9;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+        color: #94a3b8;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+    
+    .item-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .item-details {
+        flex: 1;
+    }
+    
+    .item-name {
+        font-weight: 600;
+        color: #1e293b;
+        font-size: 14px;
+    }
+    
+    .item-quantity {
+        color: #64748b;
+        font-size: 12px;
+    }
+    
+    .item-price {
+        font-weight: 700;
+        color: #2563eb;
+        font-size: 14px;
+    }
+    
+    /* Order Footer */
+    .order-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 15px;
+        border-top: 2px solid #f1f5f9;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .order-total {
+        font-weight: 700;
+        color: #1e293b;
+    }
+    
+    .order-total .amount {
+        color: #2563eb;
+        font-size: 18px;
+    }
+    
+    .btn-view-details {
+        background: #f1f5f9;
+        color: #2563eb;
+        padding: 8px 15px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 13px;
+        transition: all 0.3s;
+    }
+    
+    .btn-view-details:hover {
+        background: #2563eb;
+        color: white;
+    }
+    
+    .btn-cancel-order {
+        background: transparent;
+        color: #ef4444;
+        padding: 8px 15px;
+        border-radius: 8px;
+        border: 1px solid #ef4444;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 13px;
+        transition: all 0.3s;
+    }
+    
+    .btn-cancel-order:hover {
+        background: #ef4444;
+        color: white;
+    }
+    
+    /* Empty State */
+    .empty-orders {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    
+    .empty-orders i {
+        font-size: 80px;
+        color: #94a3b8;
+        margin-bottom: 20px;
+    }
+    
+    .empty-orders h4 {
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    
+    .empty-orders p {
+        color: #64748b;
+        margin-bottom: 20px;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .order-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .order-footer {
+            flex-direction: column;
+            align-items: stretch;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="orders-page">
+    <div class="orders-header">
+        <h2>My Orders</h2>
+        <p>Track and manage your orders</p>
+    </div>
+    
+    {% if orders_with_items %}
+        {% for order_data in orders_with_items %}
+        <div class="order-card">
+            <!-- Order Header -->
+            <div class="order-header">
+                <div>
+                    <div class="order-number">{{ order_data.order.order_number }}</div>
+                    <div class="order-date">
+                        <i class="bi bi-calendar"></i> {{ order_data.order.created_at|date_format }}
+                    </div>
+                </div>
+                
+                <span class="order-status status-{{ order_data.order.status }}">
+                    {{ order_data.order.status|title }}
+                </span>
+            </div>
+            
+            <!-- Shop Info -->
+            <div class="shop-info">
+                <div class="shop-icon">
+                    <i class="bi bi-shop"></i>
+                </div>
+                <div>
+                    <div class="shop-name">
+                        <a href="{{ url_for('public.shop_detail', slug=order_data.shop.slug) }}">
+                            {{ order_data.shop.shop_name }}
+                        </a>
+                    </div>
+                    <div class="shop-city">
+                        <i class="bi bi-geo-alt"></i> {{ order_data.shop.city }}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Order Items -->
+            <div class="order-items">
+                {% for item in order_data['items'] %}
+                <div class="order-item">
+                    <div class="item-image">
+                        {% if item.product_image %}
+                            <img src="{{ url_for('static', filename='uploads/products/' + item.product_image) }}" alt="{{ item.product_name }}">
+                        {% else %}
+                            <i class="bi bi-box-seam"></i>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="item-details">
+                        <div class="item-name">{{ item.product_name }}</div>
+                        <div class="item-quantity">Qty: {{ item.quantity }}</div>
+                    </div>
+                    
+                    <div class="item-price">₹{{ item.subtotal|int }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Order Footer -->
+            <div class="order-footer">
+                <div class="order-total">
+                    Total: <span class="amount">₹{{ order_data.order.total_amount|int }}</span>
+                </div>
+                
+                <div style="display: flex; gap: 10px;">
+                    <a href="{{ url_for('customer.order_detail', order_id=order_data.order.id) }}" class="btn-view-details">
+                        View Details
+                    </a>
+                    
+                    {% if order_data.order.status == 'pending' %}
+                    <a href="{{ url_for('customer.cancel_order', order_id=order_data.order.id) }}" 
+                       class="btn-cancel-order"
+                       onclick="return confirm('Are you sure you want to cancel this order?')">
+                        Cancel Order
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    
+    {% else %}
+        <div class="empty-orders">
+            <i class="bi bi-bag"></i>
+            <h4>No Orders Yet</h4>
+            <p>You haven't placed any orders. Start shopping now!</p>
+            <a href="{{ url_for('public.search') }}" class="btn btn-primary">
+                <i class="bi bi-search"></i> Find Products
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+

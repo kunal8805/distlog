@@ -1,0 +1,612 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Review Analytics - LocalShop{% endblock %}
+
+{% block page_title %}Review Analytics{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Top Stats */
+    .top-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .top-stat-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.3s;
+    }
+    
+    .top-stat-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .top-stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+    }
+    
+    .top-stat-card.blue::before { background: #2563eb; }
+    .top-stat-card.green::before { background: #10b981; }
+    .top-stat-card.orange::before { background: #f59e0b; }
+    .top-stat-card.purple::before { background: #8b5cf6; }
+    .top-stat-card.red::before { background: #ef4444; }
+    
+    .top-stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: white;
+        margin-bottom: 15px;
+    }
+    
+    .top-stat-value {
+        font-size: 32px;
+        font-weight: 800;
+        color: #1e293b;
+        line-height: 1;
+        margin-bottom: 5px;
+    }
+    
+    .top-stat-label {
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 500;
+    }
+    
+    .top-stat-sub {
+        color: #94a3b8;
+        font-size: 11px;
+        margin-top: 5px;
+    }
+    
+    /* Section Card */
+    .section-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+    }
+    
+    .section-card h5 {
+        font-weight: 700;
+        margin-bottom: 20px;
+        color: #1e293b;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .section-card h5 i {
+        color: #2563eb;
+    }
+    
+    /* Analytics Table */
+    .analytics-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .analytics-table th {
+        text-align: left;
+        padding: 12px;
+        border-bottom: 2px solid #f1f5f9;
+        color: #64748b;
+        font-weight: 700;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .analytics-table td {
+        padding: 12px;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 14px;
+        color: #1e293b;
+    }
+    
+    .analytics-table tr:last-child td {
+        border-bottom: none;
+    }
+    
+    .analytics-table tr:hover {
+        background: #f8fafc;
+    }
+    
+    .rank-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        font-weight: 700;
+        font-size: 13px;
+        background: #f1f5f9;
+        color: #64748b;
+    }
+    
+    .rank-badge.top-1 {
+        background: #fbbf24;
+        color: white;
+    }
+    
+    .rank-badge.top-2 {
+        background: #94a3b8;
+        color: white;
+    }
+    
+    .rank-badge.top-3 {
+        background: #cd7f32;
+        color: white;
+    }
+    
+    .rating-display {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .rating-display .stars {
+        color: #f59e0b;
+    }
+    
+    .rating-display .value {
+        font-weight: 700;
+        color: #1e293b;
+    }
+    
+    .review-count {
+        color: #64748b;
+        font-size: 12px;
+    }
+    
+    /* Suspicious User Row */
+    .suspicious-row {
+        background: #fef2f2 !important;
+    }
+    
+    .suspicious-badge {
+        background: #ef4444;
+        color: white;
+        padding: 3px 8px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    
+    /* Recent Reviews */
+    .recent-review {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    
+    .recent-review:last-child {
+        border-bottom: none;
+    }
+    
+    .recent-avatar {
+        width: 40px;
+        height: 40px;
+        background: #2563eb;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+    
+    .recent-details {
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .recent-name {
+        font-weight: 600;
+        color: #1e293b;
+        font-size: 14px;
+    }
+    
+    .recent-target {
+        color: #64748b;
+        font-size: 12px;
+        margin-top: 2px;
+    }
+    
+    .recent-rating {
+        color: #f59e0b;
+        font-size: 14px;
+    }
+    
+    .recent-time {
+        color: #94a3b8;
+        font-size: 11px;
+        margin-top: 2px;
+        text-align: right;
+    }
+    
+    /* No Data */
+    .no-data {
+        text-align: center;
+        padding: 40px 20px;
+        color: #64748b;
+    }
+    
+    .no-data i {
+        font-size: 50px;
+        color: #cbd5e1;
+        margin-bottom: 10px;
+        display: block;
+    }
+    
+    @media (max-width: 768px) {
+        .top-stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .analytics-table {
+            font-size: 12px;
+        }
+        
+        .analytics-table th,
+        .analytics-table td {
+            padding: 8px 5px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Top Stats -->
+<div class="top-stats">
+    <div class="top-stat-card blue">
+        <div class="top-stat-icon" style="background: #2563eb;">
+            <i class="bi bi-star"></i>
+        </div>
+        <div class="top-stat-value">{{ total_reviews }}</div>
+        <div class="top-stat-label">Total Reviews</div>
+        <div class="top-stat-sub">All types combined</div>
+    </div>
+    
+    <div class="top-stat-card green">
+        <div class="top-stat-icon" style="background: #10b981;">
+            <i class="bi bi-people"></i>
+        </div>
+        <div class="top-stat-value">{{ unique_reviewers }}</div>
+        <div class="top-stat-label">Unique Reviewers</div>
+        <div class="top-stat-sub">Distinct customers</div>
+    </div>
+    
+    <div class="top-stat-card orange">
+        <div class="top-stat-icon" style="background: #f59e0b;">
+            <i class="bi bi-star-half"></i>
+        </div>
+        <div class="top-stat-value">{{ avg_rating }}</div>
+        <div class="top-stat-label">Average Rating</div>
+        <div class="top-stat-sub">Out of 5.0</div>
+    </div>
+    
+    <div class="top-stat-card purple">
+        <div class="top-stat-icon" style="background: #8b5cf6;">
+            <i class="bi bi-calendar-check"></i>
+        </div>
+        <div class="top-stat-value">{{ reviews_today }}</div>
+        <div class="top-stat-label">Reviews Today</div>
+        <div class="top-stat-sub">Since midnight</div>
+    </div>
+    
+    <div class="top-stat-card red">
+        <div class="top-stat-icon" style="background: #ef4444;">
+            <i class="bi bi-flag"></i>
+        </div>
+        <div class="top-stat-value">{{ flagged_count }}</div>
+        <div class="top-stat-label">Flagged Reviews</div>
+        <div class="top-stat-sub">Need attention</div>
+    </div>
+</div>
+
+<!-- Type Breakdown -->
+<div class="section-card">
+    <h5><i class="bi bi-pie-chart"></i> Review Breakdown</h5>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px;">
+        <div style="text-align: center; padding: 20px; background: #dbeafe; border-radius: 12px;">
+            <i class="bi bi-shop" style="font-size: 30px; color: #1e40af;"></i>
+            <div style="font-size: 28px; font-weight: 800; color: #1e40af; margin-top: 10px;">{{ shop_reviews_count }}</div>
+            <div style="color: #1e40af; font-size: 13px; font-weight: 600;">Shop Reviews</div>
+        </div>
+        <div style="text-align: center; padding: 20px; background: #fef3c7; border-radius: 12px;">
+            <i class="bi bi-box-seam" style="font-size: 30px; color: #92400e;"></i>
+            <div style="font-size: 28px; font-weight: 800; color: #92400e; margin-top: 10px;">{{ product_reviews_count }}</div>
+            <div style="color: #92400e; font-size: 13px; font-weight: 600;">Product Reviews</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Top Rated Shops -->
+    <div class="col-md-6 mb-4">
+        <div class="section-card">
+            <h5><i class="bi bi-trophy"></i> Top Rated Shops</h5>
+            
+            {% if top_shops %}
+            <table class="analytics-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Shop</th>
+                        <th>Rating</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for shop in top_shops %}
+                    <tr>
+                        <td>
+                            <span class="rank-badge {% if loop.index == 1 %}top-1{% elif loop.index == 2 %}top-2{% elif loop.index == 3 %}top-3{% endif %}">
+                                {{ loop.index }}
+                            </span>
+                        </td>
+                        <td>
+                            <div style="font-weight: 600;">{{ shop.shop_name }}</div>
+                            <div style="color: #64748b; font-size: 12px;">{{ shop.city }}</div>
+                        </td>
+                        <td>
+                            <div class="rating-display">
+                                <span class="stars">
+                                    {% for i in range(5) %}
+                                        {% if i < shop.avg_rating|round(0, 'floor')|int %}
+                                            <i class="bi bi-star-fill"></i>
+                                        {% else %}
+                                            <i class="bi bi-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </span>
+                                <span class="value">{{ shop.avg_rating|round(1) }}</span>
+                            </div>
+                            <div class="review-count">{{ shop.review_count }} reviews</div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="no-data">
+                <i class="bi bi-trophy"></i>
+                <p>No reviews yet</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Lowest Rated Shops -->
+    <div class="col-md-6 mb-4">
+        <div class="section-card">
+            <h5><i class="bi bi-exclamation-triangle"></i> Lowest Rated Shops</h5>
+            
+            {% if worst_shops %}
+            <table class="analytics-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Shop</th>
+                        <th>Rating</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for shop in worst_shops %}
+                    <tr>
+                        <td>
+                            <span class="rank-badge">{{ loop.index }}</span>
+                        </td>
+                        <td>
+                            <div style="font-weight: 600;">{{ shop.shop_name }}</div>
+                            <div style="color: #64748b; font-size: 12px;">{{ shop.city }}</div>
+                        </td>
+                        <td>
+                            <div class="rating-display">
+                                <span class="stars">
+                                    {% for i in range(5) %}
+                                        {% if i < shop.avg_rating|round(0, 'floor')|int %}
+                                            <i class="bi bi-star-fill"></i>
+                                        {% else %}
+                                            <i class="bi bi-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </span>
+                                <span class="value">{{ shop.avg_rating|round(1) }}</span>
+                            </div>
+                            <div class="review-count">{{ shop.review_count }} reviews</div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="no-data">
+                <i class="bi bi-exclamation-triangle"></i>
+                <p>No reviews yet</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Most Reviewed Products -->
+<div class="section-card">
+    <h5><i class="bi bi-box-seam"></i> Most Reviewed Products</h5>
+    
+    {% if top_products %}
+    <table class="analytics-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Product</th>
+                <th>Brand</th>
+                <th>Rating</th>
+                <th>Reviews</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in top_products %}
+            <tr>
+                <td>
+                    <span class="rank-badge {% if loop.index == 1 %}top-1{% elif loop.index == 2 %}top-2{% elif loop.index == 3 %}top-3{% endif %}">
+                        {{ loop.index }}
+                    </span>
+                </td>
+                <td>
+                    <div style="font-weight: 600;">{{ product.name }}</div>
+                </td>
+                <td>{{ product.brand or 'Generic' }}</td>
+                <td>
+                    <div class="rating-display">
+                        <span class="stars">
+                            {% for i in range(5) %}
+                                {% if i < product.avg_rating|round(0, 'floor')|int %}
+                                    <i class="bi bi-star-fill"></i>
+                                {% else %}
+                                    <i class="bi bi-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </span>
+                        <span class="value">{{ product.avg_rating|round(1) }}</span>
+                    </div>
+                </td>
+                <td>
+                    <span style="font-weight: 700; color: #2563eb;">{{ product.review_count }}</span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="no-data">
+        <i class="bi bi-box-seam"></i>
+        <p>No product reviews yet</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Suspicious Users -->
+<div class="section-card">
+    <h5><i class="bi bi-shield-exclamation"></i> Suspicious Users</h5>
+    <p style="color: #64748b; font-size: 13px; margin-bottom: 15px;">
+        Users with 5+ reviews (potential spam or fake accounts)
+    </p>
+    
+    {% if suspicious_users %}
+    <table class="analytics-table">
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Email</th>
+                <th>Total Reviews</th>
+                <th>Avg Rating</th>
+                <th>Alert</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in suspicious_users %}
+            <tr class="suspicious-row">
+                <td>
+                    <div style="font-weight: 600;">{{ user.name }}</div>
+                </td>
+                <td style="font-size: 12px;">{{ user.email }}</td>
+                <td>
+                    <strong>{{ user.review_count }}</strong>
+                </td>
+                <td>
+                    <div class="rating-display">
+                        <span class="stars">★</span>
+                        <span class="value">{{ user.avg_rating|round(1) }}</span>
+                    </div>
+                </td>
+                <td>
+                    {% if user.avg_rating <= 2 %}
+                        <span class="suspicious-badge">Negative Spam</span>
+                    {% elif user.avg_rating >= 4.8 %}
+                        <span class="suspicious-badge">Positive Spam</span>
+                    {% else %}
+                        <span class="suspicious-badge">High Activity</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="no-data">
+        <i class="bi bi-shield-check"></i>
+        <p>No suspicious users detected</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Recent Reviews -->
+<div class="section-card">
+    <h5><i class="bi bi-clock-history"></i> Recent Reviews</h5>
+    
+    {% if recent_reviews %}
+        {% for review in recent_reviews %}
+        <div class="recent-review">
+            <div class="recent-avatar">
+                {{ review.customer.name[0]|upper if review.customer else '?' }}
+            </div>
+            <div class="recent-details">
+                <div class="recent-name">{{ review.customer.name if review.customer else 'Anonymous' }}</div>
+                <div class="recent-target">
+                    {% if review.review_type == 'product' %}
+                        {% set product = review.product %}
+                        <i class="bi bi-box-seam"></i> 
+                        {{ product.name if product else 'Product' }} 
+                        in {{ review.shop.shop_name if review.shop else 'N/A' }}
+                    {% else %}
+                        <i class="bi bi-shop"></i> {{ review.shop.shop_name if review.shop else 'N/A' }}
+                    {% endif %}
+                </div>
+            </div>
+            <div style="text-align: right;">
+                <div class="recent-rating">
+                    {% for i in range(5) %}
+                        {% if i < review.rating %}
+                            <i class="bi bi-star-fill"></i>
+                        {% else %}
+                            <i class="bi bi-star"></i>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <div class="recent-time">
+                    {{ review.created_at|time_ago }}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+    <div class="no-data">
+        <i class="bi bi-clock-history"></i>
+        <p>No recent reviews</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

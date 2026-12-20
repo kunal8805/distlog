@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Panel - LocalShop{% endblock %}</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --dark-color: #0f172a;
+            --sidebar-width: 260px;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f1f5f9;
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--dark-color);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: transform 0.3s;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #1e293b;
+        }
+        
+        .sidebar-brand {
+            font-size: 22px;
+            font-weight: 800;
+            color: white !important;
+            text-decoration: none;
+        }
+        
+        .sidebar-brand span {
+            color: var(--secondary-color);
+        }
+        
+        .admin-badge {
+            background: var(--danger-color);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+        
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: #94a3b8;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .sidebar-nav a:hover {
+            background: #1e293b;
+            color: white;
+        }
+        
+        .sidebar-nav a.active {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .sidebar-nav a i {
+            margin-right: 10px;
+            font-size: 18px;
+        }
+        
+        .sidebar-section {
+            padding: 10px 20px;
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* Sidebar alert dot */
+        .sidebar-nav a .alert-dot {
+            margin-left: auto;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--danger-color);
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+            animation: pulse-dot 2s infinite;
+        }
+        
+        /* Sidebar badge (e.g. unverified count) */
+        .sidebar-nav a .sidebar-badge {
+            margin-left: auto;
+            background: var(--warning-color);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+        
+        @keyframes pulse-dot {
+            0%, 100% {
+                box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.1);
+            }
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            width: calc(100% - var(--sidebar-width));
+        }
+        
+        .topbar {
+            background: white;
+            padding: 15px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+        
+        .topbar h4 {
+            margin: 0;
+            font-weight: 700;
+        }
+        
+        .content-area {
+            padding: 30px;
+        }
+        
+        /* Cards */
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: 800;
+        }
+        
+        .stat-label {
+            color: #64748b;
+            font-size: 14px;
+        }
+        
+        /* Tables */
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        
+        .table {
+            margin-bottom: 0;
+        }
+        
+        .table thead th {
+            border-bottom: 2px solid #e2e8f0;
+            color: #64748b;
+            font-weight: 700;
+        }
+        
+        /* Flash Messages */
+        .flash-messages {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 9999;
+            max-width: 400px;
+        }
+        
+        .alert {
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+        
+        /* Badges */
+        .badge-pending {
+            background: var(--warning-color);
+            color: white;
+        }
+        
+        .badge-approved {
+            background: var(--secondary-color);
+            color: white;
+        }
+        
+        .badge-rejected {
+            background: var(--danger-color);
+            color: white;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+        
+        {% block extra_css %}{% endblock %}
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="{{ url_for('public.index') }}" class="sidebar-brand">
+                Local<span>Shop</span>
+                <span class="admin-badge">ADMIN</span>
+            </a>
+        </div>
+        
+        <div class="sidebar-nav">
+            <div class="sidebar-section">Overview</div>
+            <a href="{{ url_for('admin.dashboard') }}" class="{% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+            <a href="{{ url_for('admin.reports') }}" class="{% if request.endpoint == 'admin.reports' %}active{% endif %}">
+                <i class="bi bi-graph-up"></i> Reports
+            </a>
+            
+            <div class="sidebar-section">Management</div>
+            <a href="{{ url_for('admin.shops') }}" class="{% if 'admin.shops' in request.endpoint %}active{% endif %}">
+                <i class="bi bi-shop"></i> Shops
+            </a>
+            <a href="{{ url_for('admin.products') }}" class="{% if 'admin.products' in request.endpoint %}active{% endif %}">
+                <i class="bi bi-box-seam"></i> Products
+            </a>
+            <a href="{{ url_for('admin.customers') }}" class="{% if 'admin.customers' in request.endpoint %}active{% endif %}">
+                <i class="bi bi-people"></i> Customers
+            </a>
+            <a href="{{ url_for('admin.categories') }}" class="{% if request.endpoint == 'admin.categories' %}active{% endif %}">
+                <i class="bi bi-tags"></i> Categories
+            </a>
+            <a href="{{ url_for('admin.subscriptions') }}" class="{% if request.endpoint == 'admin.subscriptions' %}active{% endif %}">
+                <i class="bi bi-credit-card"></i> Subscriptions
+            </a>
+            
+            {# ═══════════════════════════════════════════ #}
+            {# PAYMENT MANAGEMENT SECTION — NEW           #}
+            {# ═══════════════════════════════════════════ #}
+            <div class="sidebar-section">Payments</div>
+            <a href="{{ url_for('admin.payment_management') }}" 
+               class="{% if 'admin.payment' in request.endpoint %}active{% endif %}">
+                <i class="bi bi-cash-coin"></i> Payment Management
+            </a>
+            
+            {# ═══════════════════════════════════════════ #}
+            {# EMAIL MANAGEMENT SECTION                   #}
+            {# ═══════════════════════════════════════════ #}
+            <div class="sidebar-section">Email Management</div>
+            <a href="{{ url_for('admin.email_management') }}" 
+               class="{% if 'admin.email_' in request.endpoint %}active{% endif %}">
+                <i class="bi bi-envelope-paper"></i> User Emails
+            </a>
+            
+            {# ═══════════════════════════════════════════ #}
+            {# FRESHNESS MONITOR SECTION                  #}
+            {# ═══════════════════════════════════════════ #}
+            <div class="sidebar-section">Freshness Monitor</div>
+            <a href="{{ url_for('admin.freshness_dashboard') }}" 
+               class="{% if 'admin.freshness' in request.endpoint %}active{% endif %}">
+                <i class="bi bi-check2-circle"></i> Product Freshness
+            </a>
+            
+            <div class="sidebar-section">Search Management</div>
+            <a href="{{ url_for('admin.search_analytics') }}" class="{% if request.endpoint == 'admin.search_analytics' %}active{% endif %}">
+                <i class="bi bi-search"></i> Search Analytics
+            </a>
+            <a href="{{ url_for('admin.synonyms') }}" class="{% if request.endpoint == 'admin.synonyms' %}active{% endif %}">
+                <i class="bi bi-arrow-left-right"></i> Synonyms
+            </a>
+            
+            <div class="sidebar-section">Reviews</div>
+            <a href="{{ url_for('admin.reviews') }}" class="{% if request.endpoint == 'admin.reviews' %}active{% endif %}">
+                <i class="bi bi-star"></i> All Reviews
+            </a>
+            <a href="{{ url_for('admin.review_analytics') }}" class="{% if request.endpoint == 'admin.review_analytics' %}active{% endif %}">
+                <i class="bi bi-bar-chart"></i> Review Analytics
+            </a>
+            
+            <div class="sidebar-section">Account</div>
+            <a href="{{ url_for('auth.logout') }}" class="text-danger">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Topbar -->
+        <div class="topbar">
+            <button class="btn d-md-none" onclick="toggleSidebar()">
+                <i class="bi bi-list" style="font-size: 24px;"></i>
+            </button>
+            <h4>{% block page_title %}Admin Panel{% endblock %}</h4>
+            <div>
+                <span class="badge bg-danger">Admin</span>
+            </div>
+        </div>
+        
+        <!-- Flash Messages -->
+        <div class="flash-messages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+        
+        <!-- Content Area -->
+        <div class="content-area">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+        
+        // Auto-dismiss flash messages
+        setTimeout(function() {
+            document.querySelectorAll('.alert').forEach(function(alert) {
+                alert.style.transition = 'opacity 0.5s';
+                alert.style.opacity = '0';
+                setTimeout(function() {
+                    alert.remove();
+                }, 500);
+            });
+        }, 5000);
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

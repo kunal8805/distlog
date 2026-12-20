@@ -1,0 +1,901 @@
+{% if view_mode == 'user' %}
+    {% extends "user_base.html" %}
+{% else %}
+    {% extends "base.html" %}
+{% endif %}
+
+{% block title %}Search Results - LocalShop{% endblock %}
+
+{% block extra_css %}
+<style>
+    .search-page {
+        background: #f8fafc;
+        min-height: 100vh;
+    }
+    
+    .search-header {
+        background: white;
+        padding: 20px 0;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+    
+    .search-box {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+    
+    .search-box input {
+        flex: 1;
+        padding: 12px 20px;
+        border: 2px solid #e2e8f0;
+        border-radius: 50px;
+        font-size: 16px;
+        outline: none;
+    }
+    
+    .search-box input:focus {
+        border-color: #2563eb;
+    }
+    
+    .search-box button {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 50px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    
+    .search-layout {
+        display: flex;
+        gap: 30px;
+        padding: 30px 0;
+    }
+    
+    /* Filters Sidebar */
+    .filters-sidebar {
+        width: 280px;
+        flex-shrink: 0;
+    }
+    
+    .filter-card {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    
+    .filter-card h6 {
+        font-weight: 700;
+        margin-bottom: 15px;
+        color: #1e293b;
+    }
+    
+    .filter-group {
+        margin-bottom: 15px;
+    }
+    
+    .filter-group label {
+        font-weight: 600;
+        color: #475569;
+        font-size: 14px;
+        margin-bottom: 8px;
+        display: block;
+    }
+    
+    .filter-group input[type="text"],
+    .filter-group input[type="number"],
+    .filter-group select {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+    
+    .filter-checkbox {
+        display: flex;
+        align-items: center;
+        margin-bottom: 8px;
+        cursor: pointer;
+    }
+    
+    .filter-checkbox input {
+        margin-right: 8px;
+        cursor: pointer;
+    }
+    
+    .filter-checkbox label {
+        font-size: 14px;
+        color: #475569;
+        cursor: pointer;
+        margin: 0;
+    }
+    
+    .btn-apply-filters {
+        background: #2563eb;
+        color: white;
+        border: none;
+        width: 100%;
+        padding: 10px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+    
+    .btn-clear-filters {
+        background: transparent;
+        color: #64748b;
+        border: 1px solid #e2e8f0;
+        width: 100%;
+        padding: 10px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+    
+    /* Results Area */
+    .results-area {
+        flex: 1;
+    }
+    
+    .results-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .results-count {
+        color: #64748b;
+        font-size: 16px;
+    }
+    
+    .results-count strong {
+        color: #1e293b;
+    }
+    
+    .sort-options {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+    
+    .sort-options select {
+        padding: 8px 15px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 14px;
+        cursor: pointer;
+    }
+    
+    /* Active Filters */
+    .active-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 20px;
+    }
+    
+    .filter-chip {
+        background: #e0e7ff;
+        color: #2563eb;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .filter-chip a {
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: 700;
+    }
+    
+    /* Product Grid */
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 20px;
+    }
+    
+    .product-card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+        position: relative;
+    }
+    
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+    
+    .product-image {
+        height: 180px;
+        background: #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 50px;
+        color: #94a3b8;
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .favorite-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: white;
+        border: none;
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        transition: all 0.3s;
+        z-index: 10;
+    }
+    
+    .favorite-btn:hover {
+        transform: scale(1.1);
+    }
+    
+    .favorite-btn.active {
+        color: #ef4444;
+    }
+    
+    .discount-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: #ef4444;
+        color: white;
+        padding: 3px 8px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+    
+    .stock-badge {
+        position: absolute;
+        bottom: 10px;
+        left: 10px;
+        padding: 3px 8px;
+        border-radius: 5px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    
+    .stock-badge.in-stock {
+        background: #10b981;
+        color: white;
+    }
+    
+    .stock-badge.out-of-stock {
+        background: #ef4444;
+        color: white;
+    }
+    
+    .product-info {
+        padding: 15px;
+    }
+    
+    .product-name {
+        font-weight: 700;
+        margin-bottom: 5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #1e293b;
+    }
+    
+    .product-brand {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 10px;
+    }
+    
+    .product-price {
+        font-weight: 800;
+        color: #2563eb;
+        font-size: 18px;
+        margin-bottom: 10px;
+    }
+    
+    .product-price .original {
+        color: #94a3b8;
+        text-decoration: line-through;
+        font-size: 13px;
+        font-weight: 400;
+        margin-left: 5px;
+    }
+    
+    .product-shop {
+        color: #64748b;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-bottom: 5px;
+    }
+    
+    .product-shop a {
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: 500;
+    }
+    
+    .product-distance {
+        color: #64748b;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .product-rating {
+        color: #f59e0b;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-top: 5px;
+    }
+    
+    /* ═══════════════════════════════════════════ */
+    /* FRESHNESS BADGE ON CARD — NEW              */
+    /* ═══════════════════════════════════════════ */
+    .freshness-badge-card {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        margin-top: 6px;
+        white-space: nowrap;
+    }
+    
+    .freshness-badge-card.fresh {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .freshness-badge-card.recent {
+        background: #fef3c7;
+        color: #92400e;
+    }
+    
+    .freshness-badge-card.old {
+        background: #fed7aa;
+        color: #9a3412;
+    }
+    
+    .freshness-badge-card.stale {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    
+    .freshness-badge-card.unknown {
+        background: #e5e7eb;
+        color: #374151;
+    }
+    
+    .stale-warning-card {
+        color: #991b1b;
+        font-size: 11px;
+        font-weight: 600;
+        margin-top: 4px;
+        display: flex;
+        align-items: flex-start;
+        gap: 4px;
+        line-height: 1.3;
+    }
+    
+    .stale-warning-card i {
+        flex-shrink: 0;
+        margin-top: 1px;
+        font-size: 12px;
+    }
+    
+    .btn-view-product {
+        display: block;
+        text-align: center;
+        background: #f1f5f9;
+        color: #2563eb;
+        padding: 8px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 13px;
+        margin-top: 10px;
+        transition: all 0.3s;
+    }
+    
+    .btn-view-product:hover {
+        background: #2563eb;
+        color: white;
+    }
+    
+    /* Pagination */
+    .pagination-container {
+        display: flex;
+        justify-content: center;
+        margin-top: 30px;
+    }
+    
+    .pagination {
+        display: flex;
+        gap: 5px;
+    }
+    
+    .pagination a,
+    .pagination span {
+        padding: 8px 15px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        text-decoration: none;
+        color: #475569;
+        transition: all 0.3s;
+    }
+    
+    .pagination a:hover {
+        background: #2563eb;
+        color: white;
+        border-color: #2563eb;
+    }
+    
+    .pagination .current {
+        background: #2563eb;
+        color: white;
+        border-color: #2563eb;
+    }
+    
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+    
+    .empty-state .icon {
+        font-size: 80px;
+        color: #94a3b8;
+        margin-bottom: 20px;
+    }
+    
+    .empty-state h4 {
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 10px;
+    }
+    
+    .empty-state p {
+        color: #64748b;
+        margin-bottom: 20px;
+    }
+    
+    /* Mobile Filters */
+    .filter-toggle {
+        display: none;
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 50px;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+        margin-bottom: 20px;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .search-layout {
+            flex-direction: column;
+        }
+        
+        .filters-sidebar {
+            width: 100%;
+            display: none;
+        }
+        
+        .filters-sidebar.active {
+            display: block;
+        }
+        
+        .filter-toggle {
+            display: block;
+        }
+        
+        .products-grid {
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .product-image {
+            height: 140px;
+        }
+        
+        .search-box {
+            flex-direction: column;
+        }
+        
+        .search-box button {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% set product_url = 'customer.product_view' if view_mode == 'user' else 'public.product_detail' %}
+{% set shop_url = 'customer.shop_view' if view_mode == 'user' else 'public.shop_detail' %}
+{% set category_url = 'customer.category_view' if view_mode == 'user' else 'public.category_page' %}
+{% set search_url = 'customer.search_view' if view_mode == 'user' else 'public.search' %}
+
+<div class="search-page">
+    {% if view_mode == 'user' %}
+    <div class="container" style="padding-top: 15px; margin-bottom: 10px;">
+        <a href="{{ url_for('customer.dashboard') }}" 
+           style="display: inline-flex; align-items: center; gap: 6px; color: #64748b; text-decoration: none; font-weight: 600; font-size: 14px;">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+    {% endif %}
+    <!-- Search Header -->
+    <div class="search-header">
+        <div class="container">
+            <form action="{{ url_for(search_url) }}" method="GET" class="search-box">
+                <input type="text" name="q" value="{{ query }}" placeholder="Search for products..." required>
+                <button type="submit">
+                    <i class="bi bi-search"></i> Search
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="search-layout">
+            <!-- Filters Sidebar -->
+            <div class="filters-sidebar" id="filtersSidebar">
+                <form action="{{ url_for(search_url) }}" method="GET" id="filterForm">
+                    <input type="hidden" name="q" value="{{ query }}">
+                    
+                    <!-- Price Filter -->
+                    <div class="filter-card">
+                        <h6><i class="bi bi-currency-rupee"></i> Price Range</h6>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="filter-group">
+                                    <label>Min</label>
+                                    <input type="number" name="min_price" value="{{ filters.min_price }}" placeholder="₹ Min">
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="filter-group">
+                                    <label>Max</label>
+                                    <input type="number" name="max_price" value="{{ filters.max_price }}" placeholder="₹ Max">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Category Filter -->
+                    <div class="filter-card">
+                        <h6><i class="bi bi-grid"></i> Category</h6>
+                        <div class="filter-group">
+                            <select name="category">
+                                <option value="">All Categories</option>
+                                {% for category in categories %}
+                                    <option value="{{ category.slug }}" {% if filters.category == category.slug %}selected{% endif %}>
+                                        {{ category.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- City Filter -->
+                    <div class="filter-card">
+                        <h6><i class="bi bi-geo-alt"></i> City</h6>
+                        <div class="filter-group">
+                            <select name="city">
+                                <option value="">All Cities</option>
+                                {% for city in cities %}
+                                    <option value="{{ city[0] }}" {% if filters.city == city[0] %}selected{% endif %}>
+                                        {{ city[0] }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Availability Filter -->
+                    <div class="filter-card">
+                        <h6><i class="bi bi-check-circle"></i> Availability</h6>
+                        <div class="filter-checkbox">
+                            <input type="checkbox" id="in_stock" name="availability" value="in_stock" 
+                                   {% if filters.availability == 'in_stock' %}checked{% endif %}>
+                            <label for="in_stock">In Stock Only</label>
+                        </div>
+                    </div>
+                    
+                    <!-- Sort -->
+                    <div class="filter-card">
+                        <h6><i class="bi bi-sort-down"></i> Sort By</h6>
+                        <div class="filter-group">
+                            <select name="sort">
+                                <option value="relevance" {% if sort == 'relevance' %}selected{% endif %}>Relevance</option>
+                                <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                                <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                                <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Rating</option>
+                                <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn-apply-filters">
+                        Apply Filters
+                    </button>
+                    <a href="{{ url_for(search_url, q=query) }}" class="btn btn-clear-filters">
+                        Clear All Filters
+                    </a>
+                </form>
+            </div>
+            
+            <!-- Results Area -->
+            <div class="results-area">
+                <!-- Mobile Filter Toggle -->
+                <button class="filter-toggle" onclick="toggleFilters()">
+                    <i class="bi bi-funnel"></i> Filters
+                </button>
+                
+                <!-- Results Header -->
+                <div class="results-header">
+                    <div class="results-count">
+                        Found <strong>{{ total_results }}</strong> product{% if total_results != 1 %}s{% endif %}
+                        {% if query %} for "<strong>{{ query }}</strong>"{% endif %}
+                    </div>
+                </div>
+                
+                <!-- Active Filters -->
+                {% if filters.category or filters.city or filters.min_price or filters.max_price or filters.availability %}
+                <div class="active-filters">
+                    {% if filters.category %}
+                        <span class="filter-chip">
+                            Category: {{ filters.category }}
+                            <a href="{{ url_for(search_url, q=query, city=filters.city, min_price=filters.min_price, max_price=filters.max_price, availability=filters.availability, sort=sort) }}">✕</a>
+                        </span>
+                    {% endif %}
+                    {% if filters.city %}
+                        <span class="filter-chip">
+                            City: {{ filters.city }}
+                            <a href="{{ url_for(search_url, q=query, category=filters.category, min_price=filters.min_price, max_price=filters.max_price, availability=filters.availability, sort=sort) }}">✕</a>
+                        </span>
+                    {% endif %}
+                    {% if filters.min_price or filters.max_price %}
+                        <span class="filter-chip">
+                            Price: ₹{{ filters.min_price or '0' }} - ₹{{ filters.max_price or 'Any' }}
+                            <a href="{{ url_for(search_url, q=query, category=filters.category, city=filters.city, availability=filters.availability, sort=sort) }}">✕</a>
+                        </span>
+                    {% endif %}
+                    {% if filters.availability %}
+                        <span class="filter-chip">
+                            In Stock Only
+                            <a href="{{ url_for(search_url, q=query, category=filters.category, city=filters.city, min_price=filters.min_price, max_price=filters.max_price, sort=sort) }}">✕</a>
+                        </span>
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+                <!-- Products Grid -->
+                {% if products.items %}
+                <div class="products-grid">
+                    {% for product in products.items %}
+                    <div class="product-card">
+                        <a href="{{ url_for(product_url, slug=product.slug) }}">
+                            <div class="product-image">
+                                {% if product.main_image %}
+                                    <img src="{{ url_for('static', filename='uploads/products/' + product.main_image) }}" alt="{{ product.name }}">
+                                {% else %}
+                                    <i class="bi bi-box-seam"></i>
+                                {% endif %}
+                                
+                                {% if product.discount_percentage > 0 %}
+                                    <span class="discount-badge">-{{ product.discount_percentage }}%</span>
+                                {% endif %}
+                                
+                                {% if product.stock_status == 'in_stock' %}
+                                    <span class="stock-badge in-stock">In Stock</span>
+                                {% elif product.stock_status == 'out_of_stock' %}
+                                    <span class="stock-badge out-of-stock">Out of Stock</span>
+                                {% endif %}
+                            </div>
+                        </a>
+                        
+                        <button class="favorite-btn" onclick="toggleFavorite({{ product.id }})" 
+                                {% if not current_user.is_authenticated %}data-login-required="true"{% endif %}>
+                            <i class="bi bi-heart"></i>
+                        </button>
+                        
+                        <div class="product-info">
+                            <a href="{{ url_for(product_url, slug=product.slug) }}" class="text-decoration-none">
+                                <div class="product-name">{{ product.name }}</div>
+                            </a>
+                            <div class="product-brand">{{ product.brand or 'Generic' }}</div>
+                            
+                            <div class="product-price">
+                                ₹{{ product.current_price|int }}
+                                {% if product.discount_percentage > 0 %}
+                                    <span class="original">₹{{ product.price|int }}</span>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="product-shop">
+                                <i class="bi bi-shop"></i>
+                                <a href="{{ url_for(shop_url, slug=product.shop.slug) }}">
+                                    {{ product.shop.shop_name }}
+                                </a>
+                            </div>
+                            
+                            <div class="product-distance">
+                                <i class="bi bi-geo-alt"></i> {{ product.shop.city }}
+                            </div>
+                            
+                            {# ═══════════════════════════════════════ #}
+                            {# FRESHNESS BADGE — NEW                  #}
+                            {# ═══════════════════════════════════════ #}
+                            <div class="freshness-badge-card {{ product.freshness.color }}">
+                                {{ product.freshness.emoji }} {{ product.freshness.label }}
+                            </div>
+                            
+                            {% if product.freshness.status == 'stale' or product.freshness.status == 'unknown' %}
+                            <div class="stale-warning-card">
+                                <i class="bi bi-exclamation-triangle-fill"></i>
+                                <span>Confirm availability on WhatsApp before visiting</span>
+                            </div>
+                            {% endif %}
+                            
+                            {% if product.shop.average_rating > 0 %}
+                            <div class="product-rating">
+                                <i class="bi bi-star-fill"></i>
+                                {{ product.shop.average_rating }} ({{ product.shop.review_count }} reviews)
+                            </div>
+                            {% endif %}
+                            
+                            <a href="{{ url_for(product_url, slug=product.slug) }}" class="btn-view-product">
+                                View Product
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Pagination -->
+                {% if products.pages > 1 %}
+                <div class="pagination-container">
+                    <div class="pagination">
+                        {% if products.has_prev %}
+                            <a href="{{ url_for(search_url, q=query, page=products.prev_num, category=filters.category, city=filters.city, min_price=filters.min_price, max_price=filters.max_price, availability=filters.availability, sort=sort) }}">
+                                Previous
+                            </a>
+                        {% endif %}
+                        
+                        {% for page_num in products.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                            {% if page_num %}
+                                {% if page_num == products.page %}
+                                    <span class="current">{{ page_num }}</span>
+                                {% else %}
+                                    <a href="{{ url_for(search_url, q=query, page=page_num, category=filters.category, city=filters.city, min_price=filters.min_price, max_price=filters.max_price, availability=filters.availability, sort=sort) }}">
+                                        {{ page_num }}
+                                    </a>
+                                {% endif %}
+                            {% else %}
+                                <span>...</span>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if products.has_next %}
+                            <a href="{{ url_for(search_url, q=query, page=products.next_num, category=filters.category, city=filters.city, min_price=filters.min_price, max_price=filters.max_price, availability=filters.availability, sort=sort) }}">
+                                Next
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% else %}
+                <!-- Empty State -->
+                <div class="empty-state">
+                    <div class="icon">
+                        <i class="bi bi-search"></i>
+                    </div>
+                    <h4>No Products Found</h4>
+                    <p>We couldn't find anything matching your search.</p>
+                    <ul style="text-align: left; max-width: 400px; margin: 0 auto 20px; color: #64748b;">
+                        <li>Check spelling of your search</li>
+                        <li>Try different keywords</li>
+                        <li>Remove some filters</li>
+                        <li>Try a broader search term</li>
+                    </ul>
+                    <a href="{{ url_for('public.search', q='') }}" class="btn btn-primary">
+                        Clear All Filters
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleFilters() {
+        document.getElementById('filtersSidebar').classList.toggle('active');
+    }
+    
+    function toggleFavorite(productId) {
+        // Check if user is logged in
+        const loginRequired = event.target.closest('.favorite-btn').dataset.loginRequired;
+        
+        if (loginRequired) {
+            window.location.href = "{{ url_for('auth.login') }}";
+            return;
+        }
+        
+        fetch('/user/favorites/add/' + productId, {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const btn = event.target.closest('.favorite-btn');
+                if (data.is_favorite) {
+                    btn.classList.add('active');
+                    btn.querySelector('i').classList.remove('bi-heart');
+                    btn.querySelector('i').classList.add('bi-heart-fill');
+                } else {
+                    btn.classList.remove('active');
+                    btn.querySelector('i').classList.remove('bi-heart-fill');
+                    btn.querySelector('i').classList.add('bi-heart');
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+        });
+    }
+</script>
+{% endblock %}

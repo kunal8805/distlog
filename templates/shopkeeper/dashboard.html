@@ -1,0 +1,789 @@
+{% extends "shopkeeper_base.html" %}
+
+{% block title %}Dashboard - LocalShop{% endblock %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* No Shop State */
+    .no-shop-state {
+        background: white;
+        border-radius: 20px;
+        padding: 60px 30px;
+        text-align: center;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    .no-shop-icon {
+        width: 120px;
+        height: 120px;
+        background: linear-gradient(135deg, #2563eb 0%, #10b981 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 25px;
+        font-size: 60px;
+        color: white;
+    }
+    
+    .no-shop-state h2 {
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 15px;
+        font-size: 28px;
+    }
+    
+    .no-shop-state p {
+        color: #64748b;
+        margin-bottom: 25px;
+        font-size: 16px;
+        line-height: 1.6;
+        max-width: 450px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    
+    .btn-primary-big {
+        background: #2563eb;
+        color: white;
+        padding: 16px 35px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 16px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.3s;
+    }
+    
+    .btn-primary-big:hover {
+        background: #1e40af;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+    }
+    
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        transition: transform 0.3s;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: white;
+        flex-shrink: 0;
+    }
+    
+    .stat-value {
+        font-size: 24px;
+        font-weight: 800;
+        color: #1e293b;
+    }
+    
+    .stat-label {
+        color: #64748b;
+        font-size: 13px;
+    }
+    
+    /* Section Card */
+    .section-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+    }
+    
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    
+    .section-header h5 {
+        font-weight: 700;
+        margin: 0;
+        color: #1e293b;
+    }
+    
+    .section-header a {
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+    }
+    
+    /* Recent Orders */
+    .order-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 15px;
+        border-bottom: 1px solid #f1f5f9;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .order-item:last-child {
+        border-bottom: none;
+    }
+    
+    .order-info {
+        flex: 1;
+        min-width: 150px;
+    }
+    
+    .order-number {
+        font-weight: 700;
+        color: #1e293b;
+        font-size: 14px;
+    }
+    
+    .order-meta {
+        color: #64748b;
+        font-size: 12px;
+    }
+    
+    .order-status {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    
+    .status-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+    
+    .status-accepted {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+    
+    .status-completed {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .order-amount {
+        font-weight: 700;
+        color: #2563eb;
+    }
+    
+    /* Top Products */
+    .top-product {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    
+    .top-product:last-child {
+        border-bottom: none;
+    }
+    
+    .product-image {
+        width: 50px;
+        height: 50px;
+        background: #f1f5f9;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+        color: #94a3b8;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+    
+    .product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .product-info {
+        flex: 1;
+    }
+    
+    .product-name {
+        font-weight: 600;
+        color: #1e293b;
+        font-size: 14px;
+    }
+    
+    .product-views {
+        color: #64748b;
+        font-size: 12px;
+    }
+    
+    .product-price {
+        font-weight: 700;
+        color: #2563eb;
+    }
+    
+    /* Subscription Banner */
+    .subscription-banner {
+        background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    
+    .subscription-banner.warning {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    }
+    
+    .subscription-banner h6 {
+        font-weight: 700;
+        margin: 0 0 5px;
+    }
+    
+    .subscription-banner p {
+        margin: 0;
+        opacity: 0.9;
+        font-size: 14px;
+    }
+    
+    .btn-upgrade {
+        background: white;
+        color: #1e293b;
+        padding: 10px 20px;
+        border-radius: 50px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: transform 0.3s;
+    }
+    
+    .btn-upgrade:hover {
+        transform: translateY(-3px);
+        color: #1e293b;
+    }
+    
+    /* Pending Approval Banner */
+    .approval-banner {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    
+    .approval-banner h6 {
+        font-weight: 700;
+        margin: 0 0 5px;
+    }
+    
+    .approval-banner p {
+        margin: 0;
+        opacity: 0.9;
+        font-size: 14px;
+    }
+    
+    /* ═══════════════════════════════════════════ */
+    /* FRESHNESS ALERT WIDGET — NEW               */
+    /* ═══════════════════════════════════════════ */
+    .freshness-alert {
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        border: 1px solid #f59e0b;
+        border-radius: 15px;
+        padding: 18px 22px;
+        margin-bottom: 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    
+    .freshness-alert.critical {
+        background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+        border-color: #ef4444;
+    }
+    
+    .freshness-alert-left {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .freshness-alert-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: #f59e0b;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        flex-shrink: 0;
+    }
+    
+    .freshness-alert.critical .freshness-alert-icon {
+        background: #ef4444;
+    }
+    
+    .freshness-alert-title {
+        font-weight: 700;
+        color: #92400e;
+        font-size: 15px;
+        margin-bottom: 2px;
+    }
+    
+    .freshness-alert.critical .freshness-alert-title {
+        color: #991b1b;
+    }
+    
+    .freshness-alert-sub {
+        color: #78350f;
+        font-size: 13px;
+    }
+    
+    .freshness-alert.critical .freshness-alert-sub {
+        color: #7f1d1d;
+    }
+    
+    .freshness-alert-btn {
+        background: #2563eb;
+        color: white;
+        padding: 10px 22px;
+        border-radius: 10px;
+        font-weight: 700;
+        text-decoration: none;
+        font-size: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.3s;
+        white-space: nowrap;
+    }
+    
+    .freshness-alert-btn:hover {
+        background: #1e40af;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(37, 99, 235, 0.3);
+    }
+    
+    /* Review Item */
+    .review-item {
+        padding: 12px 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    
+    .review-item:last-child {
+        border-bottom: none;
+    }
+    
+    .review-rating {
+        color: #f59e0b;
+        margin-bottom: 5px;
+    }
+    
+    .review-comment {
+        color: #475569;
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+    
+    .review-author {
+        color: #64748b;
+        font-size: 12px;
+    }
+    
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+    }
+    
+    .empty-state i {
+        font-size: 50px;
+        color: #94a3b8;
+        margin-bottom: 15px;
+    }
+    
+    .empty-state p {
+        color: #64748b;
+        margin-bottom: 20px;
+    }
+    
+    /* Quick Actions */
+    .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 12px;
+        margin-bottom: 25px;
+    }
+    
+    .quick-action {
+        background: white;
+        border-radius: 12px;
+        padding: 15px;
+        text-align: center;
+        text-decoration: none;
+        color: #1e293b;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .quick-action:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        color: #2563eb;
+    }
+    
+    .quick-action i {
+        font-size: 24px;
+        color: #2563eb;
+    }
+    
+    .quick-action span {
+        font-weight: 600;
+        font-size: 13px;
+    }
+    
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .quick-actions {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        
+        .freshness-alert {
+            flex-direction: column;
+            align-items: stretch;
+            text-align: center;
+        }
+        
+        .freshness-alert-left {
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+{# ═══════════════════════════════════════════════ #}
+{# NO SHOP STATE — User hasn't listed a shop yet #}
+{# ═══════════════════════════════════════════════ #}
+{% if not shop %}
+<div class="no-shop-state">
+    <div class="no-shop-icon">
+        <i class="bi bi-shop"></i>
+    </div>
+    <h2>Welcome, {{ current_user.username }}! 👋</h2>
+    <p>
+        You haven't listed a shop yet. List your shop to start adding products and selling on LocalShop.
+    </p>
+    <a href="{{ url_for('shopkeeper.add_shop') }}" class="btn-primary-big">
+        <i class="bi bi-plus-circle"></i> List Your First Shop
+    </a>
+</div>
+
+{# ═══════════════════════════════════════════════ #}
+{# MAIN DASHBOARD — User has a shop #}
+{# ═══════════════════════════════════════════════ #}
+{% else %}
+
+<!-- Pending Approval Banner -->
+{% if not shop.is_approved %}
+<div class="approval-banner">
+    <div>
+        <h6>⏳ Shop Pending Approval</h6>
+        <p>Your shop "{{ shop.shop_name }}" is under review. You can still add products while waiting.</p>
+    </div>
+    <a href="{{ url_for('shopkeeper.my_shops') }}" class="btn-upgrade">View Status</a>
+</div>
+{% endif %}
+
+<!-- Subscription Banner -->
+{% if not subscription_active %}
+<div class="subscription-banner warning">
+    <div>
+        <h6>⚠️ Subscription Expired</h6>
+        <p>Your trial period has ended. Renew your subscription to continue.</p>
+    </div>
+    <a href="{{ url_for('shopkeeper.subscription') }}" class="btn-upgrade">Renew Now</a>
+</div>
+{% elif shop.subscription_plan == 'trial' %}
+<div class="subscription-banner">
+    <div>
+        <h6>🎉 Trial Active</h6>
+        <p>Your free trial ends on {{ shop.trial_end|date_format if shop.trial_end else 'N/A' }}</p>
+    </div>
+    <a href="{{ url_for('shopkeeper.subscription') }}" class="btn-upgrade">Upgrade Plan</a>
+</div>
+{% endif %}
+
+{# ═══════════════════════════════════════════════ #}
+{# FRESHNESS ALERT WIDGET — NEW                  #}
+{# Shows only if products need verification      #}
+{# ═══════════════════════════════════════════════ #}
+{% if shop.needs_verification_count and shop.needs_verification_count > 0 %}
+<div class="freshness-alert {% if shop.needs_verification_count >= 10 %}critical{% endif %}">
+    <div class="freshness-alert-left">
+        <div class="freshness-alert-icon">
+            <i class="bi bi-clock-history"></i>
+        </div>
+        <div>
+            <div class="freshness-alert-title">
+                {{ shop.needs_verification_count }} product{{ 's' if shop.needs_verification_count != 1 else '' }} need{{ '' if shop.needs_verification_count != 1 else 's' }} verification
+            </div>
+            <div class="freshness-alert-sub">
+                Keep your listings fresh — verify products so customers trust your shop.
+            </div>
+        </div>
+    </div>
+    <a href="{{ url_for('shopkeeper.freshness') }}" class="freshness-alert-btn">
+        <i class="bi bi-check2-circle"></i> Verify Now
+    </a>
+</div>
+{% endif %}
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon" style="background: #2563eb;">
+            <i class="bi bi-box-seam"></i>
+        </div>
+        <div>
+            <div class="stat-value">{{ total_products }}</div>
+            <div class="stat-label">Total Products</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background: #10b981;">
+            <i class="bi bi-check-circle"></i>
+        </div>
+        <div>
+            <div class="stat-value">{{ active_products }}</div>
+            <div class="stat-label">Active Products</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background: #f59e0b;">
+            <i class="bi bi-bag"></i>
+        </div>
+        <div>
+            <div class="stat-value">{{ total_orders }}</div>
+            <div class="stat-label">Total Orders</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background: #ef4444;">
+            <i class="bi bi-clock"></i>
+        </div>
+        <div>
+            <div class="stat-value">{{ pending_orders }}</div>
+            <div class="stat-label">Pending Orders</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background: #8b5cf6;">
+            <i class="bi bi-eye"></i>
+        </div>
+        <div>
+            <div class="stat-value">{{ total_product_views }}</div>
+            <div class="stat-label">Total Views</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background: #06b6d4;">
+            <i class="bi bi-currency-rupee"></i>
+        </div>
+        <div>
+            <div class="stat-value">₹{{ today_revenue|int }}</div>
+            <div class="stat-label">Today's Revenue</div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="quick-actions">
+    <a href="{{ url_for('shopkeeper.add_product') }}" class="quick-action">
+        <i class="bi bi-plus-circle"></i>
+        <span>Add Product</span>
+    </a>
+    <a href="{{ url_for('shopkeeper.products') }}" class="quick-action">
+        <i class="bi bi-box-seam"></i>
+        <span>Products</span>
+    </a>
+    <a href="{{ url_for('shopkeeper.orders') }}" class="quick-action">
+        <i class="bi bi-bag"></i>
+        <span>Orders</span>
+    </a>
+    <a href="{{ url_for('shopkeeper.my_shops') }}" class="quick-action">
+        <i class="bi bi-shop"></i>
+        <span>My Shops</span>
+    </a>
+    <a href="{{ url_for('shopkeeper.reviews') }}" class="quick-action">
+        <i class="bi bi-star"></i>
+        <span>Reviews</span>
+    </a>
+    <a href="{{ url_for('auth.shop_settings') }}" class="quick-action">
+        <i class="bi bi-gear"></i>
+        <span>Settings</span>
+    </a>
+</div>
+
+<div class="row">
+    <!-- Recent Orders -->
+    <div class="col-md-7 mb-4">
+        <div class="section-card">
+            <div class="section-header">
+                <h5>Recent Orders</h5>
+                <a href="{{ url_for('shopkeeper.orders') }}">View All</a>
+            </div>
+            
+            {% if recent_orders_with_items %}
+                {% for order_data in recent_orders_with_items %}
+                <a href="{{ url_for('shopkeeper.order_detail', order_id=order_data.order.id) }}" class="text-decoration-none">
+                    <div class="order-item">
+                        <div class="order-info">
+                            <div class="order-number">{{ order_data.order.order_number }}</div>
+                            <div class="order-meta">
+                                {{ order_data.order.customer_name }} • {{ order_data.item_count }} items • 
+                                {{ order_data.order.created_at|time_ago }}
+                            </div>
+                        </div>
+                        
+                        <span class="order-status status-{{ order_data.order.status }}">
+                            {{ order_data.order.status|title }}
+                        </span>
+                        
+                        <div class="order-amount">₹{{ order_data.order.total_amount|int }}</div>
+                    </div>
+                </a>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-bag"></i>
+                    <p>No orders yet</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Top Products -->
+    <div class="col-md-5 mb-4">
+        <div class="section-card">
+            <div class="section-header">
+                <h5>Top Products</h5>
+                <a href="{{ url_for('shopkeeper.products') }}">View All</a>
+            </div>
+            
+            {% if top_products %}
+                {% for product in top_products %}
+                <div class="top-product">
+                    <div class="product-image">
+                        {% if product.main_image %}
+                            <img src="{{ url_for('static', filename='uploads/products/' + product.main_image) }}" alt="{{ product.name }}">
+                        {% else %}
+                            <i class="bi bi-box-seam"></i>
+                        {% endif %}
+                    </div>
+                    <div class="product-info">
+                        <div class="product-name">{{ product.name }}</div>
+                        <div class="product-views">{{ product.views }} views</div>
+                    </div>
+                    <div class="product-price">₹{{ product.current_price|int }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-box-seam"></i>
+                    <p>No products yet</p>
+                    <a href="{{ url_for('shopkeeper.add_product') }}" class="btn btn-primary btn-sm">Add Product</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Recent Reviews -->
+{% if recent_reviews %}
+<div class="section-card">
+    <div class="section-header">
+        <h5>Recent Reviews</h5>
+        <a href="{{ url_for('shopkeeper.reviews') }}">View All</a>
+    </div>
+    
+    {% for review in recent_reviews %}
+    <div class="review-item">
+        <div class="review-rating">
+            {% for i in range(5) %}
+                {% if i < review.rating %}
+                    <i class="bi bi-star-fill"></i>
+                {% else %}
+                    <i class="bi bi-star"></i>
+                {% endif %}
+            {% endfor %}
+        </div>
+        {% if review.comment %}
+        <div class="review-comment">{{ review.comment }}</div>
+        {% endif %}
+        <div class="review-author">By {{ review.customer.name }} • {{ review.created_at|time_ago }}</div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% endif %} {# End shop exists check #}
+{% endblock %}

@@ -1,0 +1,424 @@
+{% extends "shopkeeper_base.html" %}
+
+{% block title %}My Products - LocalShop{% endblock %}
+
+{% block page_title %}Products{% endblock %}
+
+{% block extra_css %}
+<style>
+    .products-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    
+    .btn-add-product {
+        background: #2563eb;
+        color: white;
+        padding: 12px 25px;
+        border-radius: 50px;
+        font-weight: 700;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: background 0.3s;
+    }
+    
+    .btn-add-product:hover {
+        background: #1e40af;
+        color: white;
+    }
+    
+    .filter-bar {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .filter-bar input,
+    .filter-bar select {
+        padding: 10px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        flex: 1;
+        min-width: 150px;
+    }
+    
+    .btn-filter {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    
+    .table-container {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        overflow-x: auto;
+    }
+    
+    .product-thumbnail {
+        width: 50px;
+        height: 50px;
+        background: #f1f5f9;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+        color: #94a3b8;
+        overflow: hidden;
+    }
+    
+    .product-thumbnail img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .badge-approved {
+        background: #10b981;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    
+    .badge-pending {
+        background: #f59e0b;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    
+    .badge-rejected {
+        background: #ef4444;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    
+    .badge-stock {
+        background: #10b981;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    
+    .badge-out {
+        background: #ef4444;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    
+    /* ═══════════════════════════════════════════ */
+    /* FRESHNESS BADGES — NEW                     */
+    /* ═══════════════════════════════════════════ */
+    .freshness-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    
+    .freshness-badge.fresh {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .freshness-badge.recent {
+        background: #fef3c7;
+        color: #92400e;
+    }
+    
+    .freshness-badge.old {
+        background: #fed7aa;
+        color: #9a3412;
+    }
+    
+    .freshness-badge.stale {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    
+    .freshness-badge.unknown {
+        background: #e5e7eb;
+        color: #374151;
+    }
+    
+    /* Verify Button — NEW */
+    .btn-verify {
+        background: #10b981;
+        color: white;
+        padding: 5px 12px;
+        border-radius: 5px;
+        font-size: 12px;
+        text-decoration: none;
+        margin-right: 5px;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        border: none;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    
+    .btn-verify:hover {
+        background: #059669;
+        color: white;
+    }
+    
+    .btn-action {
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-size: 12px;
+        text-decoration: none;
+        margin-right: 5px;
+        white-space: nowrap;
+        display: inline-block;
+    }
+    
+    .btn-edit {
+        background: #2563eb;
+        color: white;
+    }
+    
+    .btn-delete {
+        background: #ef4444;
+        color: white;
+    }
+    
+    .btn-toggle {
+        background: #f59e0b;
+        color: white;
+    }
+    
+    .btn-resubmit {
+        background: #10b981;
+        color: white;
+    }
+    
+    .rejection-reason {
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        margin-top: 8px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .empty-products {
+        text-align: center;
+        padding: 60px 20px;
+    }
+    
+    .empty-products i {
+        font-size: 80px;
+        color: #94a3b8;
+        margin-bottom: 20px;
+    }
+    
+    .empty-products h4 {
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    
+    .empty-products p {
+        color: #64748b;
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="products-header">
+    <h5 style="margin: 0; font-weight: 700;">My Products ({{ products|length }})</h5>
+    <a href="{{ url_for('shopkeeper.add_product') }}" class="btn-add-product">
+        <i class="bi bi-plus-circle"></i> Add Product
+    </a>
+</div>
+
+<!-- Filter Bar -->
+<div class="filter-bar">
+    <form action="{{ url_for('shopkeeper.products') }}" method="GET" style="display: flex; gap: 15px; flex-wrap: wrap; width: 100%;">
+        <input type="text" name="search" value="{{ search }}" placeholder="Search products...">
+        
+        <select name="category">
+            <option value="">All Categories</option>
+            {% for category in categories %}
+                <option value="{{ category.slug }}" {% if current_category == category.slug %}selected{% endif %}>
+                    {{ category.name }}
+                </option>
+            {% endfor %}
+        </select>
+        
+        <select name="status">
+            <option value="">All Status</option>
+            <option value="active" {% if current_status == 'active' %}selected{% endif %}>Active</option>
+            <option value="inactive" {% if current_status == 'inactive' %}selected{% endif %}>Inactive</option>
+            <option value="out_of_stock" {% if current_status == 'out_of_stock' %}selected{% endif %}>Out of Stock</option>
+        </select>
+        
+        <button type="submit" class="btn-filter">
+            <i class="bi bi-funnel"></i> Filter
+        </button>
+    </form>
+</div>
+
+<!-- Products Table -->
+{% if products %}
+<div class="table-container">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Image</th>
+                <th>Name</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Freshness</th>
+                <th>Views</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+            <tr>
+                <td>
+                    <div class="product-thumbnail">
+                        {% if product.main_image %}
+                            <img src="{{ url_for('static', filename='uploads/products/' + product.main_image) }}" alt="{{ product.name }}">
+                        {% else %}
+                            <i class="bi bi-box-seam"></i>
+                        {% endif %}
+                    </div>
+                </td>
+                <td>
+                    <div style="font-weight: 600;">{{ product.name }}</div>
+                    <div style="font-size: 12px; color: #64748b;">{{ product.brand or 'Generic' }}</div>
+                    
+                    {% if product.rejection_reason %}
+                    <div class="rejection-reason">
+                        <i class="bi bi-exclamation-circle"></i>
+                        {{ product.rejection_reason }}
+                    </div>
+                    {% endif %}
+                </td>
+                <td>
+                    <div style="font-weight: 700; color: #2563eb;">₹{{ product.current_price|int }}</div>
+                    {% if product.discount_percentage > 0 %}
+                        <div style="font-size: 12px; color: #94a3b8; text-decoration: line-through;">₹{{ product.price|int }}</div>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if product.stock_status == 'in_stock' %}
+                        <span class="badge-stock">In Stock</span>
+                    {% elif product.stock_status == 'low_stock' %}
+                        <span class="badge-pending">Low Stock</span>
+                    {% else %}
+                        <span class="badge-out">Out of Stock</span>
+                    {% endif %}
+                </td>
+                {# ═══════════════════════════════════════ #}
+                {# FRESHNESS BADGE — NEW                  #}
+                {# ═══════════════════════════════════════ #}
+                <td>
+                    <span class="freshness-badge {{ product.freshness.color }}">
+                        {{ product.freshness.emoji }} {{ product.freshness.label }}
+                    </span>
+                </td>
+                <td>{{ product.views }}</td>
+                <td>
+                    {% if product.rejection_reason %}
+                        <span class="badge-rejected">Rejected</span>
+                    {% elif product.is_approved %}
+                        <span class="badge-approved">Approved</span>
+                    {% else %}
+                        <span class="badge-pending">Pending</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {# ═══════════════════════════════════════ #}
+                    {# VERIFY BUTTON — NEW                    #}
+                    {# Only shows if product needs verification #}
+                    {# ═══════════════════════════════════════ #}
+                    {% if product.is_approved and product.stock_status == 'in_stock' %}
+                    <form method="POST" 
+                          action="{{ url_for('shopkeeper.verify_product', product_id=product.id) }}" 
+                          style="display: inline;">
+                        <button type="submit" class="btn-verify" title="Mark as available now">
+                            <i class="bi bi-check2-circle"></i> Verify
+                        </button>
+                    </form>
+                    {% endif %}
+                    
+                    <a href="{{ url_for('shopkeeper.edit_product', product_id=product.id) }}" class="btn-action btn-edit">
+                        <i class="bi bi-pencil"></i> Edit
+                    </a>
+                    
+                    {% if product.rejection_reason %}
+                    <a href="{{ url_for('shopkeeper.edit_product', product_id=product.id) }}" class="btn-action btn-resubmit">
+                        <i class="bi bi-arrow-repeat"></i> Fix
+                    </a>
+                    {% endif %}
+                    
+                    <a href="{{ url_for('shopkeeper.toggle_product', product_id=product.id) }}" class="btn-action btn-toggle" title="Toggle active/inactive">
+                        <i class="bi bi-eye"></i>
+                    </a>
+                    <a href="{{ url_for('shopkeeper.delete_product', product_id=product.id) }}" class="btn-action btn-delete" 
+                       onclick="return confirm('Are you sure you want to delete this product?')" title="Delete">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% else %}
+<div class="table-container">
+    <div class="empty-products">
+        <i class="bi bi-box-seam"></i>
+        <h4>No Products Found</h4>
+        <p>Start adding your products to get discovered by customers.</p>
+        <a href="{{ url_for('shopkeeper.add_product') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Add Your First Product
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

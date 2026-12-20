@@ -1,0 +1,375 @@
+{% extends "shopkeeper_base.html" %}
+
+{% block title %}Edit Product - LocalShop{% endblock %}
+
+{% block page_title %}Edit Product{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .form-card {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+    }
+    
+    .form-card h5 {
+        font-weight: 700;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #f1f5f9;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 8px;
+        display: block;
+    }
+    
+    .form-control {
+        padding: 12px;
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        transition: border-color 0.3s;
+    }
+    
+    .form-control:focus {
+        border-color: #2563eb;
+        box-shadow: none;
+    }
+    
+    /* Current Image Display */
+    .current-images {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+    
+    .current-image {
+        width: 120px;
+        height: 120px;
+        background: #f1f5f9;
+        border-radius: 10px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 50px;
+        color: #94a3b8;
+        position: relative;
+    }
+    
+    .current-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .image-label {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(0,0,0,0.7);
+        color: white;
+        padding: 3px;
+        font-size: 10px;
+        text-align: center;
+    }
+    
+    .image-preview {
+        display: none;
+        margin-top: 10px;
+        max-width: 200px;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    
+    .image-preview img {
+        width: 100%;
+        height: auto;
+    }
+    
+    .btn-submit {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 14px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+        width: 100%;
+        transition: background 0.3s;
+    }
+    
+    .btn-submit:hover {
+        background: #1e40af;
+    }
+    
+    .btn-cancel {
+        background: #f1f5f9;
+        color: #475569;
+        border: none;
+        padding: 14px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+        width: 100%;
+        transition: background 0.3s;
+        text-decoration: none;
+        display: block;
+        text-align: center;
+        margin-top: 10px;
+    }
+    
+    .btn-cancel:hover {
+        background: #e2e8f0;
+        color: #1e293b;
+    }
+    
+    .note-text {
+        background: #fef3c7;
+        color: #92400e;
+        padding: 10px;
+        border-radius: 8px;
+        font-size: 13px;
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="note-text">
+        <i class="bi bi-info-circle"></i>
+        Leave image fields empty to keep the current images.
+    </div>
+    
+    
+        <!-- Basic Info -->
+        <div class="form-card">
+            <h5>Basic Information</h5>
+            
+            <div class="form-group">
+                <label for="name">Product Name *</label>
+                <input type="text" class="form-control" id="name" name="name" value="{{ product.name }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="category_id">Category *</label>
+                <select class="form-control" id="category_id" name="category_id" required>
+                    <option value="">Select Category</option>
+                    {% for category in categories %}
+                        <option value="{{ category.id }}" {% if product.category_id == category.id %}selected{% endif %}>
+                            {{ category.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="brand">Brand</label>
+                <input type="text" class="form-control" id="brand" name="brand" value="{{ product.brand or '' }}" placeholder="e.g., Nike, Sony, Samsung">
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="price">Price (₹) *</label>
+                        <input type="number" class="form-control" id="price" name="price" value="{{ product.price|int }}" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="discount_price">Discount Price (₹)</label>
+                        <input type="number" class="form-control" id="discount_price" name="discount_price" value="{{ product.discount_price|int if product.discount_price else '' }}" placeholder="e.g., 3999">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="stock_status">Stock Status</label>
+                        <select class="form-control" id="stock_status" name="stock_status">
+                            <option value="in_stock" {% if product.stock_status == 'in_stock' %}selected{% endif %}>In Stock</option>
+                            <option value="out_of_stock" {% if product.stock_status == 'out_of_stock' %}selected{% endif %}>Out of Stock</option>
+                            <option value="low_stock" {% if product.stock_status == 'low_stock' %}selected{% endif %}>Low Stock</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="stock_quantity">Stock Quantity</label>
+                        <input type="number" class="form-control" id="stock_quantity" name="stock_quantity" value="{{ product.stock_quantity }}" min="1">
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Specifications -->
+        <div class="form-card">
+            <h5>Specifications (Optional)</h5>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="model">Model</label>
+                        <input type="text" class="form-control" id="model" name="model" value="{{ product.model or '' }}" placeholder="e.g., XR-55A80J">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="color">Color</label>
+                        <input type="text" class="form-control" id="color" name="color" value="{{ product.color or '' }}" placeholder="e.g., Black, White">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="size">Size</label>
+                        <input type="text" class="form-control" id="size" name="size" value="{{ product.size or '' }}" placeholder="e.g., M, L, XL or 9, 10">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="material">Material</label>
+                        <input type="text" class="form-control" id="material" name="material" value="{{ product.material or '' }}" placeholder="e.g., Leather, Cotton">
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Description -->
+        <div class="form-card">
+            <h5>Description</h5>
+            
+            <div class="form-group">
+                <label for="description">Product Description</label>
+                <textarea class="form-control" id="description" name="description" rows="4" 
+                          placeholder="Describe your product...">{{ product.description or '' }}</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="specifications">Additional Specifications</label>
+                <textarea class="form-control" id="specifications" name="specifications" rows="3" 
+                          placeholder="Any other details...">{{ product.specifications or '' }}</textarea>
+            </div>
+        </div>
+        
+        <!-- Current Images -->
+        {% if product.main_image or product.image_2 or product.image_3 or product.image_4 %}
+        <div class="form-card">
+            <h5>Current Images</h5>
+            
+            <div class="current-images">
+                {% if product.main_image %}
+                <div class="current-image">
+                    <img src="{{ url_for('static', filename='uploads/products/' + product.main_image) }}" alt="Main Image">
+                    <span class="image-label">Main Image</span>
+                </div>
+                {% endif %}
+                
+                {% if product.image_2 %}
+                <div class="current-image">
+                    <img src="{{ url_for('static', filename='uploads/products/' + product.image_2) }}" alt="Image 2">
+                    <span class="image-label">Image 2</span>
+                </div>
+                {% endif %}
+                
+                {% if product.image_3 %}
+                <div class="current-image">
+                    <img src="{{ url_for('static', filename='uploads/products/' + product.image_3) }}" alt="Image 3">
+                    <span class="image-label">Image 3</span>
+                </div>
+                {% endif %}
+                
+                {% if product.image_4 %}
+                <div class="current-image">
+                    <img src="{{ url_for('static', filename='uploads/products/' + product.image_4) }}" alt="Image 4">
+                    <span class="image-label">Image 4</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Upload New Images -->
+        <div class="form-card">
+            <h5>Upload New Images (Optional)</h5>
+            
+            <div class="form-group">
+                <label for="main_image">Main Image</label>
+                <input type="file" class="form-control" id="main_image" name="main_image" accept="image/*" onchange="previewImage(this, 'preview-main')">
+                <div class="image-preview" id="preview-main"></div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="image_2">Image 2</label>
+                        <input type="file" class="form-control" id="image_2" name="image_2" accept="image/*">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="image_3">Image 3</label>
+                        <input type="file" class="form-control" id="image_3" name="image_3" accept="image/*">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="image_4">Image 4</label>
+                        <input type="file" class="form-control" id="image_4" name="image_4" accept="image/*">
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <button type="submit" class="btn-submit">
+            <i class="bi bi-check-circle"></i> Update Product
+        </button>
+        
+        <a href="{{ url_for('shopkeeper.products') }}" class="btn-cancel">
+            Cancel
+        </a>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function previewImage(input, previewId) {
+        const preview = document.getElementById(previewId);
+        
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                preview.style.display = 'block';
+                preview.innerHTML = '<img src="' + e.target.result + '" alt="Preview">';
+            }
+            
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
+{% endblock %}
+
+

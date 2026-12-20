@@ -1,0 +1,179 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Edit Category Keywords - LocalShop Admin{% endblock %}
+
+{% block page_title %}Edit Category Keywords{% endblock %}
+
+{% block extra_css %}
+<style>
+    .keywords-card {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .category-summary {
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        border: 1px solid #e2e8f0;
+    }
+    
+    .category-icon-box {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        background: #2563eb;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        flex-shrink: 0;
+    }
+    
+    .category-details h5 {
+        font-weight: 700;
+        margin-bottom: 4px;
+        color: #1e293b;
+    }
+    
+    .category-meta {
+        font-size: 13px;
+        color: #64748b;
+    }
+    
+    .form-group label {
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 8px;
+        display: block;
+    }
+    
+    .form-control-keywords {
+        width: 100%;
+        padding: 15px;
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        font-size: 14px;
+        line-height: 1.6;
+        min-height: 140px;
+        resize: vertical;
+    }
+    
+    .form-control-keywords:focus {
+        border-color: #2563eb;
+        outline: none;
+    }
+    
+    .help-text {
+        font-size: 13px;
+        color: #64748b;
+        margin-top: 8px;
+        line-height: 1.5;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 25px;
+        flex-wrap: wrap;
+    }
+    
+    .btn-save-keywords {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 10px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+    
+    .btn-save-keywords:hover {
+        background: #1e40af;
+    }
+    
+    .btn-autosuggest {
+        background: #10b981;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 10px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+    
+    .btn-autosuggest:hover {
+        background: #059669;
+    }
+    
+    .btn-back {
+        background: #f1f5f9;
+        color: #475569;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 10px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="keywords-card">
+    <h4 class="mb-4" style="font-weight: 800;"><i class="bi bi-grid"></i> Category Keywords Editor</h4>
+    
+    <div class="category-summary">
+        <div class="category-icon-box">
+            {% if category.icon %}
+                <i class="bi {{ category.icon }}"></i>
+            {% else %}
+                <i class="bi bi-grid"></i>
+            {% endif %}
+        </div>
+        <div class="category-details">
+            <h5>{{ category.name }}</h5>
+            <div class="category-meta">
+                Slug: <code>{{ category.slug }}</code> • Products: {{ category.products|length }}
+            </div>
+        </div>
+    </div>
+    
+    <form action="{{ url_for('admin.category_keywords', category_id=category.id) }}" method="POST">
+        <input type="hidden" name="action" id="categoryFormAction" value="save">
+        
+        <div class="form-group mb-3">
+            <label for="search_keywords"><i class="bi bi-tags"></i> Search Keywords (Comma Separated)</label>
+            <textarea class="form-control-keywords" id="search_keywords" name="search_keywords" placeholder="Enter keywords for this category (e.g., mobile phone, smartphone, cellphone, iphone, android, cell)...">{{ category.search_keywords or '' }}</textarea>
+            <div class="help-text">
+                <i class="bi bi-info-circle"></i> Keywords boost category matching when users search for broad product terms.
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <button type="submit" onclick="document.getElementById('categoryFormAction').value='save';" class="btn-save-keywords">
+                <i class="bi bi-check-circle"></i> Save Keywords
+            </button>
+            
+            <button type="submit" onclick="document.getElementById('categoryFormAction').value='autosuggest';" class="btn-autosuggest">
+                <i class="bi bi-lightbulb"></i> Auto-Suggest Keywords
+            </button>
+            
+            <a href="{{ url_for('admin.categories') }}" class="btn-back">
+                <i class="bi bi-arrow-left"></i> Back to Categories
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

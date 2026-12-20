@@ -1,0 +1,262 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Manage Customers - LocalShop{% endblock %}
+
+{% block page_title %}Manage Customers{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Filter Bar */
+    .filter-bar {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    
+    .filter-bar input,
+    .filter-bar select {
+        padding: 10px 15px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 14px;
+        flex: 1;
+        min-width: 150px;
+    }
+    
+    .btn-filter {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    
+    /* Table */
+    .table-container {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        overflow-x: auto;
+    }
+    
+    .table th {
+        border-bottom: 2px solid #e2e8f0;
+        color: #64748b;
+        font-weight: 700;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+    
+    .table td {
+        vertical-align: middle;
+        font-size: 14px;
+    }
+    
+    .customer-avatar {
+        width: 40px;
+        height: 40px;
+        background: #2563eb;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+    
+    .customer-name {
+        font-weight: 600;
+        color: #1e293b;
+    }
+    
+    .customer-email {
+        color: #64748b;
+        font-size: 12px;
+    }
+    
+    /* Badges */
+    .badge-active {
+        background: #10b981;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    
+    .badge-inactive {
+        background: #ef4444;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    
+    /* Action Buttons */
+    .btn-action {
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-size: 12px;
+        text-decoration: none;
+        margin-right: 5px;
+        display: inline-block;
+        white-space: nowrap;
+    }
+    
+    .btn-suspend {
+        background: #f59e0b;
+        color: white;
+    }
+    
+    .btn-suspend:hover {
+        background: #d97706;
+        color: white;
+    }
+    
+    .btn-unsuspend {
+        background: #10b981;
+        color: white;
+    }
+    
+    .btn-unsuspend:hover {
+        background: #059669;
+        color: white;
+    }
+    
+    .btn-delete {
+        background: #ef4444;
+        color: white;
+    }
+    
+    .btn-delete:hover {
+        background: #dc2626;
+        color: white;
+    }
+    
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+    
+    .empty-state i {
+        font-size: 80px;
+        color: #94a3b8;
+        margin-bottom: 20px;
+    }
+    
+    .empty-state h4 {
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    
+    .empty-state p {
+        color: #64748b;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Filter Bar -->
+<div class="filter-bar">
+    <form action="{{ url_for('admin.customers') }}" method="GET" style="display: flex; gap: 15px; flex-wrap: wrap; width: 100%;">
+        <input type="text" name="search" value="{{ search }}" placeholder="Search by name, email, or phone...">
+        
+        <select name="status">
+            <option value="">All Status</option>
+            <option value="active" {% if current_status == 'active' %}selected{% endif %}>Active</option>
+            <option value="inactive" {% if current_status == 'inactive' %}selected{% endif %}>Inactive</option>
+        </select>
+        
+        <button type="submit" class="btn-filter">
+            <i class="bi bi-funnel"></i> Filter
+        </button>
+    </form>
+</div>
+
+<!-- Customers Table -->
+{% if customers_with_stats %}
+<div class="table-container">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Customer</th>
+                <th>Phone</th>
+                <th>City</th>
+                <th>Orders</th>
+                <th>Reviews</th>
+                <th>Joined</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for customer_data in customers_with_stats %}
+            <tr>
+                <td>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div class="customer-avatar">{{ customer_data.customer.name[0]|upper }}</div>
+                        <div>
+                            <div class="customer-name">{{ customer_data.customer.name }}</div>
+                            <div class="customer-email">{{ customer_data.customer.email }}</div>
+                        </div>
+                    </div>
+                </td>
+                <td>{{ customer_data.customer.phone or 'N/A' }}</td>
+                <td>{{ customer_data.customer.city or 'N/A' }}</td>
+                <td>{{ customer_data.order_count }}</td>
+                <td>{{ customer_data.review_count }}</td>
+                <td>{{ customer_data.customer.created_at|date_format }}</td>
+                <td>
+                    {% if customer_data.customer.is_active %}
+                        <span class="badge-active">Active</span>
+                    {% else %}
+                        <span class="badge-inactive">Inactive</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if customer_data.customer.is_active %}
+                    <a href="{{ url_for('admin.suspend_customer', customer_id=customer_data.customer.id) }}" class="btn-action btn-suspend"
+                       onclick="return confirm('Suspend this customer?')">
+                        <i class="bi bi-pause"></i> Suspend
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('admin.unsuspend_customer', customer_id=customer_data.customer.id) }}" class="btn-action btn-unsuspend"
+                       onclick="return confirm('Unsuspend this customer?')">
+                        <i class="bi bi-play"></i> Unsuspend
+                    </a>
+                    {% endif %}
+                    
+                    <a href="{{ url_for('admin.delete_customer', customer_id=customer_data.customer.id) }}" class="btn-action btn-delete"
+                       onclick="return confirm('Delete this customer? This cannot be undone.')">
+                        <i class="bi bi-trash"></i> Delete
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% else %}
+<div class="table-container">
+    <div class="empty-state">
+        <i class="bi bi-people"></i>
+        <h4>No Customers Found</h4>
+        <p>No customers match your filters.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

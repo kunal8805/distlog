@@ -1,0 +1,302 @@
+{% extends "shopkeeper_base.html" %}
+
+{% block title %}Payment Failed - LocalShop{% endblock %}
+
+{% block page_title %}Payment Failed{% endblock %}
+
+{% block extra_css %}
+<style>
+    .result-container {
+        max-width: 620px;
+        margin: 30px auto;
+        padding: 45px 40px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        text-align: center;
+    }
+    
+    .result-icon {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 25px;
+        box-shadow: 0 15px 40px rgba(239, 68, 68, 0.3);
+        animation: shake 0.5s ease-in-out;
+    }
+    
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-8px); }
+        75% { transform: translateX(8px); }
+    }
+    
+    .result-icon i {
+        font-size: 50px;
+        color: white;
+    }
+    
+    .result-container h1 {
+        font-weight: 800;
+        color: #1e293b;
+        font-size: 26px;
+        margin: 0 0 12px;
+        letter-spacing: -0.02em;
+    }
+    
+    .result-container .lead {
+        color: #64748b;
+        font-size: 15px;
+        line-height: 1.6;
+        margin-bottom: 25px;
+        max-width: 450px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    
+    .reason-box {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 12px;
+        padding: 16px 20px;
+        margin-bottom: 25px;
+        text-align: left;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    
+    .reason-box i {
+        color: #dc2626;
+        font-size: 20px;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+    
+    .reason-box-text {
+        font-size: 13px;
+        color: #991b1b;
+        line-height: 1.6;
+    }
+    
+    .reason-box-text strong {
+        color: #7f1d1d;
+        font-weight: 700;
+    }
+    
+    /* Troubleshoot list */
+    .troubleshoot {
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 20px 25px;
+        margin-bottom: 25px;
+        text-align: left;
+    }
+    
+    .troubleshoot h6 {
+        font-weight: 800;
+        color: #1e293b;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin: 0 0 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .troubleshoot h6 i {
+        color: #2563eb;
+    }
+    
+    .troubleshoot ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .troubleshoot li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 7px 0;
+        font-size: 13.5px;
+        color: #475569;
+        line-height: 1.5;
+    }
+    
+    .troubleshoot li i {
+        color: #f59e0b;
+        font-size: 14px;
+        flex-shrink: 0;
+        margin-top: 3px;
+    }
+    
+    /* Order details (small) */
+    .small-info {
+        background: #f8fafc;
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin-bottom: 25px;
+        font-size: 12px;
+        color: #64748b;
+        text-align: left;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    
+    .small-info code {
+        font-family: 'Courier New', monospace;
+        color: #1e293b;
+        font-weight: 600;
+    }
+    
+    /* Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .btn-primary-cta {
+        background: linear-gradient(135deg, #2563eb, #1e40af);
+        color: white;
+        padding: 14px 28px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 15px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+        box-shadow: 0 6px 20px rgba(37, 99, 235, 0.25);
+        border: none;
+        cursor: pointer;
+    }
+    
+    .btn-primary-cta:hover {
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35);
+    }
+    
+    .btn-ghost {
+        background: white;
+        color: #475569;
+        border: 2px solid #e2e8f0;
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+    }
+    
+    .btn-ghost:hover {
+        border-color: #cbd5e1;
+        background: #f8fafc;
+        color: #1e293b;
+    }
+    
+    @media (max-width: 600px) {
+        .result-container {
+            margin: 15px;
+            padding: 35px 24px;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .btn-primary-cta,
+        .btn-ghost {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .small-info {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="result-container">
+    <div class="result-icon">
+        <i class="bi bi-x-lg"></i>
+    </div>
+    
+    <h1>Payment Failed</h1>
+    
+    <p class="lead">
+        Unfortunately, your payment could not be completed. No amount has been charged.
+    </p>
+    
+    <!-- Reason -->
+    {% if reason %}
+    <div class="reason-box">
+        <i class="bi bi-info-circle-fill"></i>
+        <div class="reason-box-text">
+            <strong>Reason:</strong> {{ reason }}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Order info -->
+    <div class="small-info">
+        <div><strong>Plan:</strong> {{ subscription.plan|title }}</div>
+        <div><strong>Amount:</strong> ₹{{ subscription.amount|int }}</div>
+        {% if subscription.cashfree_order_id %}
+        <div><strong>Order ID:</strong> <code>{{ subscription.cashfree_order_id }}</code></div>
+        {% endif %}
+    </div>
+    
+    <!-- Troubleshooting -->
+    <div class="troubleshoot">
+        <h6>
+            <i class="bi bi-lightbulb-fill"></i>
+            What can you do?
+        </h6>
+        <ul>
+            <li>
+                <i class="bi bi-arrow-repeat"></i>
+                <span>Try again — sometimes payments fail due to temporary network issues.</span>
+            </li>
+            <li>
+                <i class="bi bi-credit-card"></i>
+                <span>Try a different payment method — UPI, card, or netbanking.</span>
+            </li>
+            <li>
+                <i class="bi bi-bank"></i>
+                <span>Check your bank balance and transaction limits.</span>
+            </li>
+            <li>
+                <i class="bi bi-shield-check"></i>
+                <span>If money was deducted, it will be auto-refunded within 5-7 days.</span>
+            </li>
+        </ul>
+    </div>
+    
+    <!-- Buttons -->
+    <div class="action-buttons">
+        <a href="{{ url_for('shopkeeper.subscription') }}" class="btn-primary-cta">
+            <i class="bi bi-arrow-repeat"></i> Try Again
+        </a>
+        <a href="{{ url_for('shopkeeper.dashboard') }}" class="btn-ghost">
+            <i class="bi bi-house"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

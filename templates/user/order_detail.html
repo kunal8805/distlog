@@ -1,0 +1,564 @@
+{% extends "user_base.html" %}
+
+{% block title %}Order {{ order.order_number }} - LocalShop{% endblock %}
+
+{% block extra_css %}
+<style>
+    .order-detail-page {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .back-link {
+        color: #64748b;
+        text-decoration: none;
+        font-weight: 600;
+        margin-bottom: 20px;
+        display: inline-block;
+        transition: color 0.3s;
+    }
+    
+    .back-link:hover {
+        color: #2563eb;
+    }
+    
+    /* Status Timeline */
+    .status-timeline {
+        background: white;
+        border-radius: 20px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+    }
+    
+    .status-timeline h5 {
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+    
+    .timeline {
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+        margin-bottom: 20px;
+    }
+    
+    .timeline::before {
+        content: '';
+        position: absolute;
+        top: 20px;
+        left: 10%;
+        right: 10%;
+        height: 3px;
+        background: #e2e8f0;
+        z-index: 0;
+    }
+    
+    .timeline-step {
+        text-align: center;
+        position: relative;
+        z-index: 1;
+        flex: 1;
+    }
+    
+    .timeline-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #e2e8f0;
+        color: #94a3b8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        margin: 0 auto 8px;
+        transition: all 0.3s;
+    }
+    
+    .timeline-step.completed .timeline-icon {
+        background: #10b981;
+        color: white;
+    }
+    
+    .timeline-step.active .timeline-icon {
+        background: #2563eb;
+        color: white;
+    }
+    
+    .timeline-step.cancelled .timeline-icon {
+        background: #ef4444;
+        color: white;
+    }
+    
+    .timeline-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #64748b;
+    }
+    
+    .timeline-step.completed .timeline-label {
+        color: #10b981;
+    }
+    
+    .timeline-step.active .timeline-label {
+        color: #2563eb;
+    }
+    
+    .timeline-step.cancelled .timeline-label {
+        color: #ef4444;
+    }
+    
+    /* Order Info Card */
+    .order-info-card {
+        background: white;
+        border-radius: 20px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+    }
+    
+    .order-info-card h5 {
+        font-weight: 700;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #f1f5f9;
+    }
+    
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+    }
+    
+    .info-label {
+        color: #64748b;
+        font-weight: 500;
+    }
+    
+    .info-value {
+        color: #1e293b;
+        font-weight: 600;
+    }
+    
+    /* Shop Card */
+    .shop-card {
+        background: white;
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .shop-icon {
+        width: 50px;
+        height: 50px;
+        background: #2563eb;
+        color: white;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+        flex-shrink: 0;
+    }
+    
+    .shop-details {
+        flex: 1;
+    }
+    
+    .shop-name {
+        font-weight: 700;
+        color: #1e293b;
+    }
+    
+    .shop-name a {
+        color: #1e293b;
+        text-decoration: none;
+    }
+    
+    .shop-name a:hover {
+        color: #2563eb;
+    }
+    
+    .shop-address {
+        color: #64748b;
+        font-size: 13px;
+    }
+    
+    .shop-phone {
+        color: #2563eb;
+        font-weight: 600;
+        text-decoration: none;
+        font-size: 14px;
+    }
+    
+    /* Items Card */
+    .items-card {
+        background: white;
+        border-radius: 20px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+    }
+    
+    .items-card h5 {
+        font-weight: 700;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #f1f5f9;
+    }
+    
+    .order-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    
+    .order-item:last-child {
+        border-bottom: none;
+    }
+    
+    .item-image {
+        width: 60px;
+        height: 60px;
+        background: #f1f5f9;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        color: #94a3b8;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+    
+    .item-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .item-details {
+        flex: 1;
+    }
+    
+    .item-name {
+        font-weight: 600;
+        color: #1e293b;
+    }
+    
+    .item-brand {
+        color: #64748b;
+        font-size: 12px;
+    }
+    
+    .item-quantity {
+        color: #64748b;
+        font-size: 12px;
+    }
+    
+    .item-price {
+        font-weight: 700;
+        color: #2563eb;
+    }
+    
+    /* Total */
+    .total-section {
+        background: white;
+        border-radius: 20px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    
+    .total-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        color: #475569;
+    }
+    
+    .total-row.grand-total {
+        font-size: 20px;
+        font-weight: 800;
+        color: #1e293b;
+        border-top: 2px solid #f1f5f9;
+        padding-top: 15px;
+    }
+    
+    .total-row.grand-total .amount {
+        color: #2563eb;
+    }
+    
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+    }
+    
+    .btn-call-shop {
+        background: #10b981;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: background 0.3s;
+        flex: 1;
+        justify-content: center;
+    }
+    
+    .btn-call-shop:hover {
+        background: #059669;
+        color: white;
+    }
+    
+    .btn-whatsapp-shop {
+        background: #25d366;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: background 0.3s;
+        flex: 1;
+        justify-content: center;
+    }
+    
+    .btn-whatsapp-shop:hover {
+        background: #128c7e;
+        color: white;
+    }
+    
+    .btn-cancel-order {
+        background: transparent;
+        color: #ef4444;
+        padding: 12px 20px;
+        border-radius: 10px;
+        border: 1px solid #ef4444;
+        text-decoration: none;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s;
+        flex: 1;
+        justify-content: center;
+    }
+    
+    .btn-cancel-order:hover {
+        background: #ef4444;
+        color: white;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .timeline {
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .timeline::before {
+            display: none;
+        }
+        
+        .timeline-step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: left;
+        }
+        
+        .timeline-icon {
+            margin: 0;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="order-detail-page">
+    <a href="{{ url_for('customer.orders') }}" class="back-link">
+        <i class="bi bi-arrow-left"></i> Back to Orders
+    </a>
+    
+    <!-- Status Timeline -->
+    <div class="status-timeline">
+        <h5>Order Status: {{ order.status|title }}</h5>
+        
+        <div class="timeline">
+            <div class="timeline-step {% if order.status in ['pending', 'accepted', 'ready', 'completed'] %}completed{% elif order.status == 'cancelled' %}cancelled{% endif %}">
+                <div class="timeline-icon"><i class="bi bi-check"></i></div>
+                <div class="timeline-label">Placed</div>
+            </div>
+            
+            <div class="timeline-step {% if order.status in ['accepted', 'ready', 'completed'] %}completed{% elif order.status == 'pending' %}active{% endif %}">
+                <div class="timeline-icon"><i class="bi bi-check"></i></div>
+                <div class="timeline-label">Accepted</div>
+            </div>
+            
+            <div class="timeline-step {% if order.status in ['ready', 'completed'] %}completed{% elif order.status == 'accepted' %}active{% endif %}">
+                <div class="timeline-icon"><i class="bi bi-check"></i></div>
+                <div class="timeline-label">Ready</div>
+            </div>
+            
+            <div class="timeline-step {% if order.status == 'completed' %}completed{% elif order.status == 'ready' %}active{% endif %}">
+                <div class="timeline-icon"><i class="bi bi-check"></i></div>
+                <div class="timeline-label">Completed</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Order Info -->
+    <div class="order-info-card">
+        <h5>Order Information</h5>
+        
+        <div class="info-row">
+            <span class="info-label">Order Number</span>
+            <span class="info-value">{{ order.order_number }}</span>
+        </div>
+        
+        <div class="info-row">
+            <span class="info-label">Order Date</span>
+            <span class="info-value">{{ order.created_at|date_format }}</span>
+        </div>
+        
+        <div class="info-row">
+            <span class="info-label">Status</span>
+            <span class="info-value">{{ order.status|title }}</span>
+        </div>
+        
+        <div class="info-row">
+            <span class="info-label">Payment Status</span>
+            <span class="info-value">{{ order.payment_status|title }}</span>
+        </div>
+        
+        <div class="info-row">
+            <span class="info-label">Pickup Type</span>
+            <span class="info-value">{{ order.pickup_type|title }}</span>
+        </div>
+        
+        {% if order.notes %}
+        <div class="info-row">
+            <span class="info-label">Notes</span>
+            <span class="info-value">{{ order.notes }}</span>
+        </div>
+        {% endif %}
+        
+        {% if order.accepted_at %}
+        <div class="info-row">
+            <span class="info-label">Accepted At</span>
+            <span class="info-value">{{ order.accepted_at|date_format }}</span>
+        </div>
+        {% endif %}
+        
+        {% if order.completed_at %}
+        <div class="info-row">
+            <span class="info-label">Completed At</span>
+            <span class="info-value">{{ order.completed_at|date_format }}</span>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Shop Info -->
+    <div class="shop-card">
+        <div class="shop-icon">
+            <i class="bi bi-shop"></i>
+        </div>
+        <div class="shop-details">
+            <div class="shop-name">
+                <a href="{{ url_for('public.shop_detail', slug=shop.slug) }}">
+                    {{ shop.shop_name }}
+                </a>
+            </div>
+            <div class="shop-address">
+                <i class="bi bi-geo-alt"></i> {{ shop.address }}, {{ shop.city }}
+            </div>
+        </div>
+        <a href="tel:{{ shop.phone }}" class="shop-phone">
+            <i class="bi bi-telephone"></i> {{ shop.phone }}
+        </a>
+    </div>
+    
+    <!-- Order Items -->
+    <div class="items-card">
+        <h5>Items</h5>
+        
+        {% for item in items %}
+        <div class="order-item">
+            <div class="item-image">
+                {% if item.product_image %}
+                    <img src="{{ url_for('static', filename='uploads/products/' + item.product_image) }}" alt="{{ item.product_name }}">
+                {% else %}
+                    <i class="bi bi-box-seam"></i>
+                {% endif %}
+            </div>
+            
+            <div class="item-details">
+                <div class="item-name">{{ item.product_name }}</div>
+                <div class="item-brand">{{ item.product_brand or 'Generic' }}</div>
+                <div class="item-quantity">Qty: {{ item.quantity }} × ₹{{ item.price|int }}</div>
+            </div>
+            
+            <div class="item-price">₹{{ item.subtotal|int }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Total -->
+    <div class="total-section">
+        <div class="total-row">
+            <span>Items Total</span>
+            <span>₹{{ order.total_amount|int }}</span>
+        </div>
+        
+        <div class="total-row">
+            <span>Delivery Charges</span>
+            <span style="color: #10b981; font-weight: 600;">FREE</span>
+        </div>
+        
+        <div class="total-row grand-total">
+            <span>Grand Total</span>
+            <span class="amount">₹{{ order.total_amount|int }}</span>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <a href="tel:{{ shop.phone }}" class="btn-call-shop">
+                <i class="bi bi-telephone"></i> Call Shop
+            </a>
+            
+            <a href="https://wa.me/{{ shop.whatsapp_number or shop.phone }}?text=Regarding order {{ order.order_number }}" 
+               class="btn-whatsapp-shop" target="_blank">
+                <i class="bi bi-whatsapp"></i> WhatsApp Shop
+            </a>
+            
+            {% if order.status == 'pending' %}
+            <a href="{{ url_for('customer.cancel_order', order_id=order.id) }}" 
+               class="btn-cancel-order"
+               onclick="return confirm('Are you sure you want to cancel this order?')">
+                <i class="bi bi-x-circle"></i> Cancel Order
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

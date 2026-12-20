@@ -1,0 +1,737 @@
+{% extends "admin_base.html" %}
+
+{% block title %}{{ target.name if user_type == 'customer' else target.username }} - Email Detail - LocalShop{% endblock %}
+
+{% block page_title %}User Detail{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Back link */
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #64748b;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        transition: color 0.2s;
+    }
+    
+    .back-link:hover {
+        color: #2563eb;
+    }
+    
+    /* User header card */
+    .user-header-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+    
+    .user-avatar {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        color: white;
+        flex-shrink: 0;
+        font-weight: 800;
+    }
+    
+    .user-avatar.customer {
+        background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+    }
+    
+    .user-avatar.shopkeeper {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    }
+    
+    .user-header-info {
+        flex: 1;
+        min-width: 250px;
+    }
+    
+    .user-header-info h3 {
+        font-weight: 800;
+        color: #0f172a;
+        margin: 0 0 6px;
+        font-size: 22px;
+    }
+    
+    .user-header-email {
+        color: #2563eb;
+        font-size: 14px;
+        margin-bottom: 10px;
+        word-break: break-all;
+    }
+    
+    .user-header-badges {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    
+    .badge-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    
+    .badge-pill.role-customer {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+    
+    .badge-pill.role-shopkeeper {
+        background: #fef3c7;
+        color: #92400e;
+    }
+    
+    .badge-pill.verified {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .badge-pill.unverified {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    
+    .badge-pill.auth-email {
+        background: #f1f5f9;
+        color: #475569;
+    }
+    
+    .badge-pill.auth-google {
+        background: #e0e7ff;
+        color: #3730a3;
+    }
+    
+    .badge-pill.auth-both {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    /* Action buttons in header */
+    .header-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    
+    .btn-header {
+        padding: 11px 20px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 13px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: none;
+        transition: all 0.2s;
+        white-space: nowrap;
+    }
+    
+    .btn-header-send {
+        background: #2563eb;
+        color: white;
+    }
+    
+    .btn-header-send:hover {
+        background: #1e40af;
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    .btn-header-verify {
+        background: #10b981;
+        color: white;
+    }
+    
+    .btn-header-verify:hover {
+        background: #059669;
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    .btn-header-suspend {
+        background: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+    }
+    
+    .btn-header-suspend:hover {
+        background: #fecaca;
+        color: #7f1d1d;
+    }
+    
+    /* Info grid */
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+    
+    .info-card {
+        background: white;
+        border-radius: 12px;
+        padding: 18px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        border-left: 4px solid #cbd5e1;
+    }
+    
+    .info-card.blue { border-left-color: #2563eb; }
+    .info-card.green { border-left-color: #10b981; }
+    .info-card.orange { border-left-color: #f59e0b; }
+    .info-card.purple { border-left-color: #8b5cf6; }
+    
+    .info-label {
+        color: #64748b;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 6px;
+    }
+    
+    .info-value {
+        color: #0f172a;
+        font-size: 15px;
+        font-weight: 700;
+        word-break: break-word;
+    }
+    
+    .info-value.small {
+        font-size: 13px;
+        font-weight: 600;
+    }
+    
+    .info-sub {
+        color: #94a3b8;
+        font-size: 12px;
+        margin-top: 3px;
+    }
+    
+    /* Section card */
+    .section-card {
+        background: white;
+        border-radius: 15px;
+        padding: 22px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+    }
+    
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .section-header h5 {
+        margin: 0;
+        font-weight: 800;
+        color: #0f172a;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .section-header h5 i {
+        color: #2563eb;
+    }
+    
+    .section-header .muted {
+        font-size: 12px;
+        color: #64748b;
+    }
+    
+    /* Email log table */
+    .log-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .log-table thead th {
+        text-align: left;
+        padding: 12px 10px;
+        border-bottom: 2px solid #e2e8f0;
+        color: #64748b;
+        font-weight: 700;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .log-table tbody td {
+        padding: 12px 10px;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 13px;
+        color: #475569;
+    }
+    
+    .log-table tbody tr:hover {
+        background: #f8fafc;
+    }
+    
+    .log-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+    
+    .log-status.sent {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .log-status.failed {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    
+    .log-event {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        background: #f1f5f9;
+        color: #475569;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    /* Related items */
+    .related-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .related-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 15px;
+        background: #f8fafc;
+        border-radius: 10px;
+        text-decoration: none;
+        color: inherit;
+        transition: all 0.2s;
+    }
+    
+    .related-item:hover {
+        background: #f1f5f9;
+        transform: translateX(3px);
+        color: inherit;
+    }
+    
+    .related-item-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: #dbeafe;
+        color: #2563eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+    
+    .related-item-info {
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .related-item-title {
+        font-weight: 700;
+        color: #0f172a;
+        font-size: 14px;
+    }
+    
+    .related-item-meta {
+        color: #64748b;
+        font-size: 12px;
+    }
+    
+    /* Empty state */
+    .small-empty {
+        text-align: center;
+        padding: 30px 15px;
+        color: #94a3b8;
+    }
+    
+    .small-empty i {
+        font-size: 36px;
+        margin-bottom: 10px;
+        display: block;
+        color: #cbd5e1;
+    }
+    
+    /* Mobile */
+    @media (max-width: 768px) {
+        .user-header-card {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .user-header-badges {
+            justify-content: center;
+        }
+        
+        .header-actions {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+{# ═══════════════════════════════════════════════════════ #}
+{# BACK LINK                                               #}
+{# ═══════════════════════════════════════════════════════ #}
+<a href="{{ url_for('admin.email_management') }}" class="back-link">
+    <i class="bi bi-arrow-left"></i> Back to Email Management
+</a>
+
+{# ═══════════════════════════════════════════════════════ #}
+{# USER HEADER                                             #}
+{# ═══════════════════════════════════════════════════════ #}
+<div class="user-header-card">
+    <div class="user-avatar {{ user_type }}">
+        {% if user_type == 'customer' %}
+            {{ target.name[0]|upper if target.name else 'C' }}
+        {% else %}
+            {{ target.username[0]|upper if target.username else 'S' }}
+        {% endif %}
+    </div>
+    
+    <div class="user-header-info">
+        <h3>
+            {% if user_type == 'customer' %}
+                {{ target.name }}
+            {% else %}
+                {{ target.username }}
+            {% endif %}
+        </h3>
+        <div class="user-header-email">
+            <i class="bi bi-envelope"></i> {{ target.email or 'No email' }}
+        </div>
+        
+        <div class="user-header-badges">
+            <span class="badge-pill role-{{ user_type }}">
+                {% if user_type == 'customer' %}
+                    <i class="bi bi-person"></i> Customer
+                {% else %}
+                    <i class="bi bi-shop"></i> Shopkeeper
+                {% endif %}
+            </span>
+            
+            {% if target.is_verified %}
+                <span class="badge-pill verified">
+                    <i class="bi bi-check-circle-fill"></i> Verified
+                </span>
+            {% else %}
+                <span class="badge-pill unverified">
+                    <i class="bi bi-x-circle-fill"></i> Unverified
+                </span>
+            {% endif %}
+            
+            {% if target.auth_provider == 'google' %}
+                <span class="badge-pill auth-google">
+                    <i class="bi bi-google"></i> Google Only
+                </span>
+            {% elif target.auth_provider == 'both' %}
+                <span class="badge-pill auth-both">
+                    <i class="bi bi-link-45deg"></i> Email + Google
+                </span>
+            {% else %}
+                <span class="badge-pill auth-email">
+                    <i class="bi bi-envelope"></i> Email Only
+                </span>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="header-actions">
+        {% if not target.is_verified and target.email %}
+        <form method="POST" action="{{ url_for('admin.email_send_verification') }}" style="display: inline;">
+            <input type="hidden" name="user_refs" value="{{ user_type }}_{{ target.id }}">
+            <button type="submit" class="btn-header btn-header-send">
+                <i class="bi bi-send"></i> Send Verification
+            </button>
+        </form>
+        
+        <form method="POST" 
+              action="{{ url_for('admin.email_force_verify', user_type=user_type, user_id=target.id) }}" 
+              style="display: inline;"
+              onsubmit="return confirm('Manually verify this user without them clicking the email link?');">
+            <button type="submit" class="btn-header btn-header-verify">
+                <i class="bi bi-check2-circle"></i> Force Verify
+            </button>
+        </form>
+        {% endif %}
+        
+        {% if user_type == 'customer' %}
+            <a href="{{ url_for('admin.customer_detail', customer_id=target.id) }}" class="btn-header btn-header-suspend" style="background: #f1f5f9; color: #475569; border-color: #e2e8f0;">
+                <i class="bi bi-person-badge"></i> Full Profile
+            </a>
+        {% else %}
+            <a href="{{ url_for('admin.shops') }}?search={{ target.username }}" class="btn-header btn-header-suspend" style="background: #f1f5f9; color: #475569; border-color: #e2e8f0;">
+                <i class="bi bi-shop"></i> View Shops
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+{# ═══════════════════════════════════════════════════════ #}
+{# INFO GRID                                               #}
+{# ═══════════════════════════════════════════════════════ #}
+<div class="info-grid">
+    <div class="info-card blue">
+        <div class="info-label">Phone</div>
+        <div class="info-value small">{{ target.phone or 'Not provided' }}</div>
+    </div>
+    
+    <div class="info-card green">
+        <div class="info-label">Registered</div>
+        <div class="info-value small">
+            {% if target.created_at %}{{ target.created_at.strftime('%d %b %Y') }}{% else %}—{% endif %}
+        </div>
+        <div class="info-sub">
+            {% if target.created_at %}{{ target.created_at.strftime('%H:%M') }}{% endif %}
+        </div>
+    </div>
+    
+    <div class="info-card orange">
+        <div class="info-label">Last Login</div>
+        <div class="info-value small">
+            {% if target.last_login %}
+                {{ target.last_login.strftime('%d %b %Y') }}
+            {% else %}
+                Never
+            {% endif %}
+        </div>
+        <div class="info-sub">
+            {% if target.last_login %}{{ target.last_login.strftime('%H:%M') }}{% endif %}
+        </div>
+    </div>
+    
+    <div class="info-card purple">
+        <div class="info-label">Account Status</div>
+        <div class="info-value small">
+            {% if target.is_active %}
+                <span style="color: #059669;">
+                    <i class="bi bi-check-circle-fill"></i> Active
+                </span>
+            {% else %}
+                <span style="color: #dc2626;">
+                    <i class="bi bi-slash-circle"></i> Inactive
+                </span>
+            {% endif %}
+        </div>
+    </div>
+    
+    {% if target.google_id %}
+    <div class="info-card blue">
+        <div class="info-label">Google ID</div>
+        <div class="info-value small" style="font-size: 11px; word-break: break-all;">
+            {{ target.google_id[:20] }}...
+        </div>
+        <div class="info-sub">Linked account</div>
+    </div>
+    {% endif %}
+    
+    {% if target.city %}
+    <div class="info-card green">
+        <div class="info-label">City</div>
+        <div class="info-value small">{{ target.city }}</div>
+    </div>
+    {% endif %}
+</div>
+
+{# ═══════════════════════════════════════════════════════ #}
+{# EMAIL LOG HISTORY                                       #}
+{# ═══════════════════════════════════════════════════════ #}
+<div class="section-card">
+    <div class="section-header">
+        <h5>
+            <i class="bi bi-clock-history"></i>
+            Email History
+        </h5>
+        <span class="muted">
+            {% if logs %}{{ logs|length }} email(s) sent to this address{% else %}No emails yet{% endif %}
+        </span>
+    </div>
+    
+    {% if logs %}
+    <div style="overflow-x: auto;">
+        <table class="log-table">
+            <thead>
+                <tr>
+                    <th>Event</th>
+                    <th>Status</th>
+                    <th>Sent At</th>
+                    <th>Error (if any)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>
+                        <span class="log-event">
+                            {% if log.event_type == 'signup_verify' %}
+                                Signup Verify
+                            {% elif log.event_type == 'resend' %}
+                                Resend
+                            {% elif log.event_type == 'reset' %}
+                                Password Reset
+                            {% else %}
+                                {{ log.event_type }}
+                            {% endif %}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="log-status {{ log.status }}">
+                            {% if log.status == 'sent' %}
+                                <i class="bi bi-check-circle-fill"></i> Sent
+                            {% else %}
+                                <i class="bi bi-x-circle-fill"></i> Failed
+                            {% endif %}
+                        </span>
+                    </td>
+                    <td style="color: #64748b; font-size: 12px;">
+                        {% if log.sent_at %}
+                            {{ log.sent_at.strftime('%d %b %Y, %H:%M') }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td style="color: #dc2626; font-size: 11px;">
+                        {{ log.error_message or '—' }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="small-empty">
+        <i class="bi bi-envelope-slash"></i>
+        No emails have been sent to this user yet.
+    </div>
+    {% endif %}
+</div>
+
+{# ═══════════════════════════════════════════════════════ #}
+{# RELATED ACTIVITY                                        #}
+{# ═══════════════════════════════════════════════════════ #}
+
+{% if user_type == 'shopkeeper' %}
+    <div class="section-card">
+        <div class="section-header">
+            <h5>
+                <i class="bi bi-shop"></i>
+                Related Shops
+            </h5>
+            <span class="muted">{{ related_shops|length }} shop(s)</span>
+        </div>
+        
+        {% if related_shops %}
+            <div class="related-list">
+                {% for shop in related_shops %}
+                <a href="{{ url_for('admin.shop_detail', shop_id=shop.id) }}" class="related-item">
+                    <div class="related-item-icon">
+                        <i class="bi bi-shop"></i>
+                    </div>
+                    <div class="related-item-info">
+                        <div class="related-item-title">{{ shop.shop_name }}</div>
+                        <div class="related-item-meta">
+                            {{ shop.city }} · 
+                            {% if shop.is_approved %}Approved{% else %}Pending{% endif %}
+                        </div>
+                    </div>
+                    <i class="bi bi-arrow-right" style="color: #cbd5e1;"></i>
+                </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="small-empty">
+                <i class="bi bi-shop-window"></i>
+                No shops yet.
+            </div>
+        {% endif %}
+    </div>
+{% else %}
+    <div class="section-card">
+        <div class="section-header">
+            <h5>
+                <i class="bi bi-bag"></i>
+                Recent Orders
+            </h5>
+            <span class="muted">{{ related_orders|length }} order(s)</span>
+        </div>
+        
+        {% if related_orders %}
+            <div class="related-list">
+                {% for order in related_orders %}
+                <a href="{{ url_for('customer.order_detail', order_id=order.id) }}" class="related-item">
+                    <div class="related-item-icon">
+                        <i class="bi bi-receipt"></i>
+                    </div>
+                    <div class="related-item-info">
+                        <div class="related-item-title">{{ order.order_number }}</div>
+                        <div class="related-item-meta">
+                            ₹{{ order.total_amount|int }} ·
+                            {{ order.status|capitalize }} ·
+                            {% if order.created_at %}{{ order.created_at.strftime('%d %b %Y') }}{% endif %}
+                        </div>
+                    </div>
+                    <i class="bi bi-arrow-right" style="color: #cbd5e1;"></i>
+                </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="small-empty">
+                <i class="bi bi-bag-x"></i>
+                No orders yet.
+            </div>
+        {% endif %}
+    </div>
+{% endif %}
+
+{% endblock %}

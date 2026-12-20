@@ -1,0 +1,331 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Search Analytics - LocalShop Admin{% endblock %}
+
+{% block page_title %}Search Analytics Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .analytics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .stat-card-custom {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .stat-icon-bg {
+        width: 54px;
+        height: 54px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: white;
+        flex-shrink: 0;
+    }
+    
+    .stat-val {
+        font-size: 24px;
+        font-weight: 800;
+        color: #1e293b;
+    }
+    
+    .stat-lbl {
+        font-size: 13px;
+        color: #64748b;
+        font-weight: 500;
+    }
+    
+    .card-box {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        margin-bottom: 30px;
+    }
+    
+    .card-box h5 {
+        font-weight: 700;
+        margin-bottom: 20px;
+        color: #1e293b;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .table-custom th {
+        border-bottom: 2px solid #e2e8f0;
+        color: #64748b;
+        font-weight: 700;
+        font-size: 12px;
+        text-transform: uppercase;
+    }
+    
+    .table-custom td {
+        vertical-align: middle;
+        font-size: 14px;
+    }
+    
+    .badge-zero {
+        background: #fee2e2;
+        color: #ef4444;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+    
+    .chart-bar-container {
+        display: flex;
+        align-items: flex-end;
+        gap: 6px;
+        height: 180px;
+        padding-top: 20px;
+        overflow-x: auto;
+    }
+    
+    .chart-bar-wrapper {
+        flex: 1;
+        min-width: 18px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        height: 100%;
+        justify-content: flex-end;
+    }
+    
+    .chart-bar {
+        width: 100%;
+        background: linear-gradient(180deg, #2563eb 0%, #3b82f6 100%);
+        border-radius: 4px 4px 0 0;
+        transition: height 0.5s ease;
+        position: relative;
+    }
+    
+    .chart-bar:hover {
+        background: #1d4ed8;
+    }
+    
+    .chart-label {
+        font-size: 10px;
+        color: #94a3b8;
+        margin-top: 6px;
+        white-space: nowrap;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Stats Cards -->
+<div class="analytics-grid">
+    <div class="stat-card-custom">
+        <div class="stat-icon-bg" style="background: #2563eb;">
+            <i class="bi bi-search"></i>
+        </div>
+        <div>
+            <div class="stat-val">{{ total_searches }}</div>
+            <div class="stat-lbl">Total Searches</div>
+        </div>
+    </div>
+    
+    <div class="stat-card-custom">
+        <div class="stat-icon-bg" style="background: #10b981;">
+            <i class="bi bi-key"></i>
+        </div>
+        <div>
+            <div class="stat-val">{{ unique_queries }}</div>
+            <div class="stat-lbl">Unique Queries</div>
+        </div>
+    </div>
+    
+    <div class="stat-card-custom">
+        <div class="stat-icon-bg" style="background: #ef4444;">
+            <i class="bi bi-exclamation-triangle"></i>
+        </div>
+        <div>
+            <div class="stat-val">{{ zero_result_rate }}%</div>
+            <div class="stat-lbl">Zero-Result Rate</div>
+        </div>
+    </div>
+    
+    <div class="stat-card-custom">
+        <div class="stat-icon-bg" style="background: #8b5cf6;">
+            <i class="bi bi-list-stars"></i>
+        </div>
+        <div>
+            <div class="stat-val">{{ avg_results }}</div>
+            <div class="stat-lbl">Avg Results / Search</div>
+        </div>
+    </div>
+</div>
+
+<!-- Search Volume Chart (30 Days) -->
+<div class="card-box">
+    <h5><i class="bi bi-bar-chart-line text-primary"></i> Daily Search Volume (Last 30 Days)</h5>
+    
+    {% set max_count = 1 %}
+    {% for item in daily_volume %}
+        {% if item.count > max_count %}
+            {% set max_count = item.count %}
+        {% endif %}
+    {% endfor %}
+    
+    <div class="chart-bar-container">
+        {% for item in daily_volume %}
+            {% set bar_height = (item.count / max_count * 140) if max_count > 0 else 4 %}
+            <div class="chart-bar-wrapper" title="{{ item.date }}: {{ item.count }} searches">
+                <div class="chart-bar" style="height: {{ bar_height|int }}px;"></div>
+                <div class="chart-label">{{ item.date.split(' ')[1] }}</div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="row">
+    <!-- Zero Result Searches -->
+    <div class="col-lg-6 mb-4">
+        <div class="card-box h-100">
+            <h5><i class="bi bi-x-circle text-danger"></i> Top Zero-Result Searches</h5>
+            <p class="text-muted small mb-3">Queries that yielded 0 products. Add search tags or synonyms to fix these!</p>
+            
+            {% if zero_result_searches %}
+            <div class="table-responsive">
+                <table class="table table-custom align-middle">
+                    <thead>
+                        <tr>
+                            <th>Query</th>
+                            <th>Count</th>
+                            <th>Last Searched</th>
+                            <th>Fix Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in zero_result_searches %}
+                        <tr>
+                            <td class="fw-bold text-dark">
+                                <span class="badge-zero me-1">0</span> "{{ row[0] }}"
+                            </td>
+                            <td><span class="badge bg-secondary">{{ row[1] }}</span></td>
+                            <td class="small text-muted">{{ row[2]|date_format }}</td>
+                            <td>
+                                <a href="{{ url_for('admin.synonyms', test_query=row[0]) }}" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 11px;">
+                                    + Synonym
+                                </a>
+                                <a href="{{ url_for('admin.products', search=row[0]) }}" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 11px;">
+                                    Tag Product
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-4 text-muted">
+                <i class="bi bi-check-circle-fill text-success" style="font-size: 40px;"></i>
+                <p class="mt-2">Great job! No zero-result queries recorded.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Trending Today -->
+    <div class="col-lg-6 mb-4">
+        <div class="card-box h-100">
+            <h5><i class="bi bi-graph-up-arrow text-success"></i> Trending Queries Today (24h)</h5>
+            <p class="text-muted small mb-3">Products and terms customers are actively searching for right now.</p>
+            
+            {% if trending_today %}
+            <div class="table-responsive">
+                <table class="table table-custom align-middle">
+                    <thead>
+                        <tr>
+                            <th>Query</th>
+                            <th>Searches Today</th>
+                            <th>Search Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in trending_today %}
+                        <tr>
+                            <td class="fw-bold text-dark">
+                                <i class="bi bi-search text-primary me-2"></i> {{ row[0] }}
+                            </td>
+                            <td><span class="badge bg-primary fs-6">{{ row[1] }}</span></td>
+                            <td>
+                                <a href="{{ url_for('public.search', q=row[0]) }}" target="_blank" class="btn btn-sm btn-light py-0 px-2" style="font-size: 12px;">
+                                    View Results <i class="bi bi-box-arrow-up-right"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-4 text-muted">
+                <i class="bi bi-clock-history" style="font-size: 40px;"></i>
+                <p class="mt-2">No queries logged in the last 24 hours.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Top Searches (Last 30 Days) -->
+<div class="card-box">
+    <h5><i class="bi bi-trophy text-warning"></i> Top 20 Most Popular Searches (Last 30 Days)</h5>
+    
+    {% if top_searches %}
+    <div class="table-responsive">
+        <table class="table table-custom align-middle">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Query</th>
+                    <th>Total Search Volume</th>
+                    <th>Avg Results Returned</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in top_searches %}
+                <tr>
+                    <td><span class="fw-bold text-muted">#{{ loop.index }}</span></td>
+                    <td class="fw-bold text-primary">{{ row[0] }}</td>
+                    <td><span class="badge bg-dark">{{ row[1] }}</span></td>
+                    <td>
+                        {% if row[2] and row[2] > 0 %}
+                            <span class="text-success font-bold"><i class="bi bi-check-circle"></i> {{ row[2]|round(1) }} items</span>
+                        {% else %}
+                            <span class="badge-zero">0 items</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('public.search', q=row[0]) }}" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 12px;">
+                            Inspect
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-4 text-muted">
+        <p>No search data logged yet.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

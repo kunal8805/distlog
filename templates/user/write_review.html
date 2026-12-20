@@ -1,0 +1,310 @@
+{% extends "user_base.html" %}
+
+{% block title %}Write Review - LocalShop{% endblock %}
+
+{% block extra_css %}
+<style>
+    .review-page {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    .review-header {
+        margin-bottom: 30px;
+        text-align: center;
+    }
+    
+    .review-header h2 {
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 5px;
+    }
+    
+    .review-header p {
+        color: #64748b;
+        margin: 0;
+    }
+    
+    .review-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    
+    .target-info {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .target-icon {
+        width: 80px;
+        height: 80px;
+        background: #2563eb;
+        color: white;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+        margin: 0 auto 15px;
+        overflow: hidden;
+    }
+    
+    .target-icon img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .target-name {
+        font-size: 20px;
+        font-weight: 700;
+        color: #1e293b;
+    }
+    
+    .target-meta {
+        color: #64748b;
+        font-size: 14px;
+        margin-top: 5px;
+    }
+    
+    .rating-section {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .rating-section label {
+        font-weight: 700;
+        color: #1e293b;
+        display: block;
+        margin-bottom: 15px;
+    }
+    
+    .star-rating {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-direction: row-reverse;
+    }
+    
+    .star-rating input {
+        display: none;
+    }
+    
+    .star-rating label {
+        font-size: 45px;
+        color: #e2e8f0;
+        cursor: pointer;
+        transition: color 0.2s;
+        margin: 0;
+        line-height: 1;
+    }
+    
+    .star-rating label:hover,
+    .star-rating label:hover ~ label,
+    .star-rating input:checked ~ label {
+        color: #f59e0b;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 8px;
+        display: block;
+    }
+    
+    .form-control {
+        padding: 14px;
+        border-radius: 12px;
+        border: 2px solid #e2e8f0;
+        transition: border-color 0.3s;
+        width: 100%;
+        font-size: 15px;
+    }
+    
+    .form-control:focus {
+        border-color: #2563eb;
+        box-shadow: none;
+        outline: none;
+    }
+    
+    .btn-submit-review {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 15px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background 0.3s;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    
+    .btn-submit-review:hover {
+        background: #1e40af;
+    }
+    
+    .btn-cancel {
+        background: #f1f5f9;
+        color: #475569;
+        border: none;
+        padding: 12px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 15px;
+        cursor: pointer;
+        transition: background 0.3s;
+        width: 100%;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 10px;
+    }
+    
+    .btn-cancel:hover {
+        background: #e2e8f0;
+        color: #1e293b;
+    }
+    
+    .existing-warning {
+        background: #fef3c7;
+        color: #92400e;
+        padding: 12px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="review-page">
+    <div class="review-header">
+        <h2>
+            {% if review_type == 'product' %}
+                Review Product
+            {% else %}
+                Review Shop
+            {% endif %}
+        </h2>
+        <p>
+            {% if existing_review %}
+                Update your review below
+            {% else %}
+                Share your experience
+            {% endif %}
+        </p>
+    </div>
+    
+    <div class="review-card">
+        <!-- Target Info -->
+        <div class="target-info">
+            {% if review_type == 'product' %}
+                <!-- Product icon -->
+                <div class="target-icon">
+                    {% if product.main_image %}
+                        <img src="{{ url_for('static', filename='uploads/products/' + product.main_image) }}" alt="{{ product.name }}">
+                    {% else %}
+                        <i class="bi bi-box-seam"></i>
+                    {% endif %}
+                </div>
+                <div class="target-name">{{ product.name }}</div>
+                <div class="target-meta">
+                    <i class="bi bi-shop"></i> {{ shop.shop_name }}
+                </div>
+            {% else %}
+                <!-- Shop icon -->
+                <div class="target-icon">
+                    {% if shop.logo %}
+                        <img src="{{ url_for('static', filename='uploads/shops/' + shop.logo) }}" alt="{{ shop.shop_name }}">
+                    {% else %}
+                        <i class="bi bi-shop"></i>
+                    {% endif %}
+                </div>
+                <div class="target-name">{{ shop.shop_name }}</div>
+                <div class="target-meta">
+                    <i class="bi bi-geo-alt"></i> {{ shop.city }}
+                </div>
+            {% endif %}
+        </div>
+        
+        {% if existing_review %}
+        <div class="existing-warning">
+            <i class="bi bi-info-circle"></i>
+            You have already reviewed this. Updating will replace your old review.
+        </div>
+        {% endif %}
+        
+        <!-- Review Form -->
+        {% if review_type == 'product' %}
+        <form method="POST" action="{{ url_for('customer.write_product_review', product_id=product.id) }}">
+        {% else %}
+        <form method="POST" action="{{ url_for('customer.write_review', shop_id=shop.id) }}">
+        {% endif %}
+            
+            <!-- Star Rating -->
+            <div class="rating-section">
+                <label>Your Rating *</label>
+                <div class="star-rating">
+                    <input type="radio" id="star5" name="rating" value="5" {% if existing_review and existing_review.rating == 5 %}checked{% endif %} required>
+                    <label for="star5" title="5 stars"><i class="bi bi-star-fill"></i></label>
+                    
+                    <input type="radio" id="star4" name="rating" value="4" {% if existing_review and existing_review.rating == 4 %}checked{% endif %}>
+                    <label for="star4" title="4 stars"><i class="bi bi-star-fill"></i></label>
+                    
+                    <input type="radio" id="star3" name="rating" value="3" {% if existing_review and existing_review.rating == 3 %}checked{% endif %}>
+                    <label for="star3" title="3 stars"><i class="bi bi-star-fill"></i></label>
+                    
+                    <input type="radio" id="star2" name="rating" value="2" {% if existing_review and existing_review.rating == 2 %}checked{% endif %}>
+                    <label for="star2" title="2 stars"><i class="bi bi-star-fill"></i></label>
+                    
+                    <input type="radio" id="star1" name="rating" value="1" {% if existing_review and existing_review.rating == 1 %}checked{% endif %}>
+                    <label for="star1" title="1 star"><i class="bi bi-star-fill"></i></label>
+                </div>
+            </div>
+            
+            <!-- Comment -->
+            <div class="form-group">
+                <label for="comment">Your Review (Optional)</label>
+                <textarea class="form-control" id="comment" name="comment" rows="5" 
+                          placeholder="Share your experience... What did you like or dislike?">{{ existing_review.comment if existing_review and existing_review.comment else '' }}</textarea>
+            </div>
+            
+            <!-- Submit -->
+            <button type="submit" class="btn-submit-review">
+                <i class="bi bi-check-circle"></i>
+                {% if existing_review %}
+                    Update Review
+                {% else %}
+                    Submit Review
+                {% endif %}
+            </button>
+            
+            {% if review_type == 'product' %}
+            <a href="{{ url_for('public.product_detail', slug=product.slug) }}" class="btn-cancel">
+                <i class="bi bi-x"></i> Cancel
+            </a>
+            {% else %}
+            <a href="{{ url_for('public.shop_detail', slug=shop.slug) }}" class="btn-cancel">
+                <i class="bi bi-x"></i> Cancel
+            </a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+{% endblock %}

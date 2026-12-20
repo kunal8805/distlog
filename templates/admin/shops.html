@@ -1,0 +1,694 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Manage Shops - LocalShop{% endblock %}
+
+{% block page_title %}Manage Shops{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Filter Bar */
+    .filter-bar {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    
+    .filter-bar input,
+    .filter-bar select {
+        padding: 10px 15px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 14px;
+        flex: 1;
+        min-width: 150px;
+    }
+    
+    .filter-bar input:focus,
+    .filter-bar select:focus {
+        outline: none;
+        border-color: #2563eb;
+    }
+    
+    .btn-filter {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .btn-filter:hover {
+        background: #1e40af;
+    }
+    
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 12px;
+        padding: 18px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    
+    .stat-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        color: white;
+        flex-shrink: 0;
+    }
+    
+    .stat-value {
+        font-size: 22px;
+        font-weight: 800;
+        color: #1e293b;
+        line-height: 1;
+    }
+    
+    .stat-label {
+        color: #64748b;
+        font-size: 12px;
+        margin-top: 3px;
+    }
+    
+    /* Shop Cards Grid */
+    .shops-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        gap: 20px;
+    }
+    
+    /* Shop Card */
+    .shop-card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .shop-card:hover {
+        box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+        transform: translateY(-3px);
+    }
+    
+    /* Cover Photo */
+    .shop-cover {
+        height: 120px;
+        background: linear-gradient(135deg, #2563eb 0%, #10b981 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .shop-cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .status-badge {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: white;
+    }
+    
+    .status-approved { background: #10b981; }
+    .status-pending { background: #f59e0b; }
+    .status-rejected { background: #ef4444; }
+    .status-suspended { background: #6b7280; }
+    
+    /* Logo */
+    .shop-logo-wrapper {
+        padding: 0 20px;
+        margin-top: -35px;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .shop-logo {
+        width: 70px;
+        height: 70px;
+        background: white;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        color: #2563eb;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        overflow: hidden;
+        border: 3px solid white;
+    }
+    
+    .shop-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    /* Shop Body */
+    .shop-body {
+        padding: 15px 20px 20px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .shop-name {
+        font-size: 17px;
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .shop-city {
+        color: #64748b;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-bottom: 15px;
+    }
+    
+    /* Owner Info */
+    .owner-info {
+        background: #f8fafc;
+        border-radius: 10px;
+        padding: 12px 15px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .owner-avatar {
+        width: 38px;
+        height: 38px;
+        background: #2563eb;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 15px;
+        flex-shrink: 0;
+    }
+    
+    .owner-details {
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .owner-username {
+        font-weight: 700;
+        color: #1e293b;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .owner-phone {
+        color: #64748b;
+        font-size: 12px;
+        margin-top: 2px;
+    }
+    
+    .owner-shop-count {
+        background: #dbeafe;
+        color: #1e40af;
+        padding: 3px 8px;
+        border-radius: 10px;
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    
+    /* Stats Row */
+    .shop-stats {
+        display: flex;
+        gap: 10px;
+        padding: 12px 0;
+        border-top: 1px solid #f1f5f9;
+        border-bottom: 1px solid #f1f5f9;
+        margin-bottom: 15px;
+    }
+    
+    .shop-stat {
+        flex: 1;
+        text-align: center;
+    }
+    
+    .shop-stat .value {
+        font-size: 17px;
+        font-weight: 800;
+        color: #1e293b;
+        line-height: 1;
+    }
+    
+    .shop-stat .label {
+        font-size: 10px;
+        color: #64748b;
+        margin-top: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    .rating-stars {
+        color: #f59e0b;
+        font-size: 12px;
+    }
+    
+    /* Gallery Thumbnails */
+    .shop-gallery {
+        display: flex;
+        gap: 5px;
+        margin-bottom: 15px;
+    }
+    
+    .gallery-thumb {
+        flex: 1;
+        height: 50px;
+        background: #f1f5f9;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    
+    .gallery-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .gallery-thumb-placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #cbd5e1;
+        font-size: 18px;
+    }
+    
+    /* Actions */
+    .shop-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: auto;
+    }
+    
+    .btn-action {
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 12px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: all 0.3s;
+        border: none;
+        cursor: pointer;
+        white-space: nowrap;
+        flex: 1;
+        justify-content: center;
+    }
+    
+    .btn-view {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+    
+    .btn-view:hover {
+        background: #2563eb;
+        color: white;
+    }
+    
+    .btn-approve {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .btn-approve:hover {
+        background: #10b981;
+        color: white;
+    }
+    
+    .btn-reject {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    
+    .btn-reject:hover {
+        background: #ef4444;
+        color: white;
+    }
+    
+    .btn-suspend {
+        background: #fef3c7;
+        color: #92400e;
+    }
+    
+    .btn-suspend:hover {
+        background: #f59e0b;
+        color: white;
+    }
+    
+    .btn-unsuspend {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .btn-unsuspend:hover {
+        background: #10b981;
+        color: white;
+    }
+    
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    
+    .empty-state i {
+        font-size: 80px;
+        color: #cbd5e1;
+        margin-bottom: 20px;
+    }
+    
+    .empty-state h4 {
+        font-weight: 700;
+        color: #1e293b;
+    }
+    
+    .empty-state p {
+        color: #64748b;
+    }
+    
+    @media (max-width: 768px) {
+        .shops-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Stats -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon" style="background: #2563eb;">
+            <i class="bi bi-shop"></i>
+        </div>
+        <div>
+            <div class="stat-value">{{ shops|length }}</div>
+            <div class="stat-label">Total Shops</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background: #10b981;">
+            <i class="bi bi-check-circle"></i>
+        </div>
+        <div>
+            <div class="stat-value">
+                {% set approved = shops|selectattr('shop.is_approved', 'equalto', True)|list|length %}
+                {{ approved }}
+            </div>
+            <div class="stat-label">Approved</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background: #f59e0b;">
+            <i class="bi bi-clock"></i>
+        </div>
+        <div>
+            <div class="stat-value">
+                {% set pending = shops|selectattr('shop.is_approved', 'equalto', False)|list|length %}
+                {{ pending }}
+            </div>
+            <div class="stat-label">Pending</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background: #ef4444;">
+            <i class="bi bi-pause-circle"></i>
+        </div>
+        <div>
+            <div class="stat-value">
+                {% set suspended = shops|selectattr('shop.is_suspended', 'equalto', True)|list|length %}
+                {{ suspended }}
+            </div>
+            <div class="stat-label">Suspended</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="filter-bar">
+    <form action="{{ url_for('admin.shops') }}" method="GET" style="display: flex; gap: 12px; flex-wrap: wrap; width: 100%;">
+        <input type="text" name="search" value="{{ search }}" placeholder="Search by shop name...">
+        
+        <select name="status">
+            <option value="">All Status</option>
+            <option value="approved" {% if current_status == 'approved' %}selected{% endif %}>Approved</option>
+            <option value="pending" {% if current_status == 'pending' %}selected{% endif %}>Pending</option>
+            <option value="suspended" {% if current_status == 'suspended' %}selected{% endif %}>Suspended</option>
+        </select>
+        
+        <select name="city">
+            <option value="">All Cities</option>
+            {% for city in cities %}
+                <option value="{{ city[0] }}" {% if current_city == city[0] %}selected{% endif %}>{{ city[0] }}</option>
+            {% endfor %}
+        </select>
+        
+        <button type="submit" class="btn-filter">
+            <i class="bi bi-funnel"></i> Filter
+        </button>
+    </form>
+</div>
+
+<!-- Shops Grid -->
+{% if shops %}
+<div class="shops-grid">
+    {% for item in shops %}
+    {% set shop = item.shop %}
+    {% set owner = item.owner %}
+    <div class="shop-card">
+        <!-- Cover -->
+        <div class="shop-cover">
+            {% if shop.cover_photo %}
+                <img src="{{ url_for('static', filename='uploads/shops/' + shop.cover_photo) }}" alt="{{ shop.shop_name }}">
+            {% endif %}
+            
+            <span class="status-badge 
+                {% if shop.is_suspended %}status-suspended
+                {% elif shop.is_approved %}status-approved
+                {% elif shop.rejection_reason %}status-rejected
+                {% else %}status-pending{% endif %}">
+                {% if shop.is_suspended %}Suspended
+                {% elif shop.is_approved %}Approved
+                {% elif shop.rejection_reason %}Rejected
+                {% else %}Pending{% endif %}
+            </span>
+        </div>
+        
+        <!-- Logo -->
+        <div class="shop-logo-wrapper">
+            <div class="shop-logo">
+                {% if shop.logo %}
+                    <img src="{{ url_for('static', filename='uploads/shops/' + shop.logo) }}" alt="{{ shop.shop_name }}">
+                {% else %}
+                    <i class="bi bi-shop"></i>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Body -->
+        <div class="shop-body">
+            <div class="shop-name">{{ shop.shop_name }}</div>
+            <div class="shop-city">
+                <i class="bi bi-geo-alt"></i> {{ shop.city }}{% if shop.state %}, {{ shop.state }}{% endif %}
+            </div>
+            
+            <!-- Owner Info -->
+            {% if owner %}
+            <div class="owner-info">
+                <div class="owner-avatar">
+                    {{ owner.username[0]|upper }}
+                </div>
+                <div class="owner-details">
+                    <div class="owner-username">
+                        <i class="bi bi-person-circle"></i> {{ owner.username }}
+                    </div>
+                    <div class="owner-phone">
+                        <i class="bi bi-telephone"></i> {{ owner.phone }}
+                    </div>
+                </div>
+                {% if owner.shops|length > 1 %}
+                <span class="owner-shop-count">
+                    {{ owner.shops|length }} shops
+                </span>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="owner-info">
+                <div class="owner-avatar" style="background: #94a3b8;">
+                    <i class="bi bi-question"></i>
+                </div>
+                <div class="owner-details">
+                    <div class="owner-username" style="color: #94a3b8;">No Owner Linked</div>
+                    <div class="owner-phone">Old shop (needs migration)</div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Stats -->
+            <div class="shop-stats">
+                <div class="shop-stat">
+                    <div class="value">{{ shop.products|length }}</div>
+                    <div class="label">Products</div>
+                </div>
+                <div class="shop-stat">
+                    <div class="value">{{ shop.total_views }}</div>
+                    <div class="label">Views</div>
+                </div>
+                <div class="shop-stat">
+                    {% if shop.review_count > 0 %}
+                        <div class="value">
+                            {{ shop.average_rating }}
+                            <span class="rating-stars">★</span>
+                        </div>
+                        <div class="label">{{ shop.review_count }} Reviews</div>
+                    {% else %}
+                        <div class="value" style="color: #cbd5e1;">—</div>
+                        <div class="label">No Reviews</div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Gallery Thumbnails (3 shop photos) -->
+            <div class="shop-gallery">
+                {% if shop.shop_photo_1 %}
+                <div class="gallery-thumb">
+                    <img src="{{ url_for('static', filename='uploads/shops/' + shop.shop_photo_1) }}" alt="Photo 1">
+                </div>
+                {% else %}
+                <div class="gallery-thumb gallery-thumb-placeholder">
+                    <i class="bi bi-image"></i>
+                </div>
+                {% endif %}
+                
+                {% if shop.shop_photo_2 %}
+                <div class="gallery-thumb">
+                    <img src="{{ url_for('static', filename='uploads/shops/' + shop.shop_photo_2) }}" alt="Photo 2">
+                </div>
+                {% else %}
+                <div class="gallery-thumb gallery-thumb-placeholder">
+                    <i class="bi bi-image"></i>
+                </div>
+                {% endif %}
+                
+                {% if shop.shop_photo_3 %}
+                <div class="gallery-thumb">
+                    <img src="{{ url_for('static', filename='uploads/shops/' + shop.shop_photo_3) }}" alt="Photo 3">
+                </div>
+                {% else %}
+                <div class="gallery-thumb gallery-thumb-placeholder">
+                    <i class="bi bi-image"></i>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Actions -->
+            <div class="shop-actions">
+                <a href="{{ url_for('admin.shop_detail', shop_id=shop.id) }}" class="btn-action btn-view">
+                    <i class="bi bi-eye"></i> View
+                </a>
+                
+                {% if not shop.is_approved and not shop.is_suspended %}
+                <a href="{{ url_for('admin.approve_shop', shop_id=shop.id) }}" class="btn-action btn-approve"
+                   onclick="return confirm('Approve this shop?')">
+                    <i class="bi bi-check"></i> Approve
+                </a>
+                <a href="{{ url_for('admin.reject_shop', shop_id=shop.id) }}" class="btn-action btn-reject"
+                   onclick="return confirm('Reject this shop?')">
+                    <i class="bi bi-x"></i> Reject
+                </a>
+                {% endif %}
+                
+                {% if shop.is_suspended %}
+                <a href="{{ url_for('admin.unsuspend_shop', shop_id=shop.id) }}" class="btn-action btn-unsuspend"
+                   onclick="return confirm('Unsuspend this shop?')">
+                    <i class="bi bi-play"></i> Unsuspend
+                </a>
+                {% elif shop.is_approved %}
+                <a href="{{ url_for('admin.suspend_shop', shop_id=shop.id) }}" class="btn-action btn-suspend"
+                   onclick="return confirm('Suspend this shop?')">
+                    <i class="bi bi-pause"></i> Suspend
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+<div class="empty-state">
+    <i class="bi bi-shop"></i>
+    <h4>No Shops Found</h4>
+    <p>No shops match your filters.</p>
+    <a href="{{ url_for('admin.shops') }}" class="btn btn-primary mt-3">
+        <i class="bi bi-arrow-clockwise"></i> Clear Filters
+    </a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,205 @@
+{% extends "user_base.html" %}
+
+{% block title %}My Profile - LocalShop{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-page {
+        max-width: 700px;
+        margin: 0 auto;
+    }
+    
+    .profile-header {
+        margin-bottom: 30px;
+    }
+    
+    .profile-header h2 {
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 5px;
+    }
+    
+    .profile-header p {
+        color: #64748b;
+        margin: 0;
+    }
+    
+    .profile-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+    }
+    
+    .profile-card h5 {
+        font-weight: 700;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #f1f5f9;
+    }
+    
+    /* Avatar */
+    .avatar-section {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .avatar {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: #2563eb;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+        font-weight: 700;
+        margin: 0 auto 15px;
+    }
+    
+    .avatar-name {
+        font-size: 20px;
+        font-weight: 700;
+        color: #1e293b;
+    }
+    
+    .avatar-email {
+        color: #64748b;
+        font-size: 14px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 8px;
+        display: block;
+    }
+    
+    .form-control {
+        padding: 12px;
+        border-radius: 10px;
+        border: 2px solid #e2e8f0;
+        transition: border-color 0.3s;
+    }
+    
+    .form-control:focus {
+        border-color: #2563eb;
+        box-shadow: none;
+    }
+    
+    .btn-save {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 10px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.3s;
+        width: 100%;
+    }
+    
+    .btn-save:hover {
+        background: #1e40af;
+    }
+    
+    .btn-change-password {
+        background: #f1f5f9;
+        color: #475569;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 10px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.3s;
+        width: 100%;
+    }
+    
+    .btn-change-password:hover {
+        background: #e2e8f0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+    <div class="profile-header">
+        <h2>My Profile</h2>
+        <p>Manage your account information</p>
+    </div>
+    
+    <!-- Avatar Section -->
+    <div class="profile-card">
+        <div class="avatar-section">
+            <div class="avatar">{{ customer.name[0]|upper }}</div>
+            <div class="avatar-name">{{ customer.name }}</div>
+            <div class="avatar-email">{{ customer.email }}</div>
+        </div>
+    </div>
+    
+    <!-- Edit Profile -->
+    <div class="profile-card">
+        <h5><i class="bi bi-person"></i> Edit Profile</h5>
+        
+        <form action="{{ url_for('customer.edit_profile') }}" method="POST">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" class="form-control" id="name" name="name" value="{{ customer.name }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" class="form-control" id="email" name="email" value="{{ customer.email }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" class="form-control" id="phone" name="phone" value="{{ customer.phone or '' }}" placeholder="Enter your phone number">
+            </div>
+            
+            <div class="form-group">
+                <label for="city">City</label>
+                <input type="text" class="form-control" id="city" name="city" value="{{ customer.city or '' }}" placeholder="Enter your city">
+            </div>
+            
+            <button type="submit" class="btn-save">
+                <i class="bi bi-check-circle"></i> Save Changes
+            </button>
+        </form>
+    </div>
+    
+    <!-- Change Password -->
+    <div class="profile-card">
+        <h5><i class="bi bi-lock"></i> Change Password</h5>
+        
+        <form action="{{ url_for('customer.change_password') }}" method="POST">
+            <div class="form-group">
+                <label for="current_password">Current Password</label>
+                <input type="password" class="form-control" id="current_password" name="current_password" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="new_password">New Password</label>
+                <input type="password" class="form-control" id="new_password" name="new_password" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="confirm_password">Confirm New Password</label>
+                <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+            </div>
+            
+            <button type="submit" class="btn-change-password">
+                <i class="bi bi-key"></i> Change Password
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+

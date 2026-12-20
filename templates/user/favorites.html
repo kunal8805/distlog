@@ -1,0 +1,278 @@
+{% extends "user_base.html" %}
+
+{% block title %}My Favorites - LocalShop{% endblock %}
+
+{% block extra_css %}
+<style>
+    .favorites-page {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+    
+    .favorites-header {
+        margin-bottom: 30px;
+    }
+    
+    .favorites-header h2 {
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 5px;
+    }
+    
+    .favorites-header p {
+        color: #64748b;
+        margin: 0;
+    }
+    
+    .favorites-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 20px;
+    }
+    
+    .favorite-card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+        position: relative;
+    }
+    
+    .favorite-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+    
+    .favorite-image {
+        height: 180px;
+        background: #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 50px;
+        color: #94a3b8;
+        overflow: hidden;
+    }
+    
+    .favorite-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .btn-remove-favorite {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: white;
+        border: none;
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: #ef4444;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        transition: all 0.3s;
+        z-index: 10;
+    }
+    
+    .btn-remove-favorite:hover {
+        transform: scale(1.1);
+        background: #ef4444;
+        color: white;
+    }
+    
+    .favorite-info {
+        padding: 15px;
+    }
+    
+    .favorite-name {
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .favorite-name a {
+        color: #1e293b;
+        text-decoration: none;
+    }
+    
+    .favorite-name a:hover {
+        color: #2563eb;
+    }
+    
+    .favorite-brand {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 10px;
+    }
+    
+    .favorite-price {
+        font-weight: 800;
+        color: #2563eb;
+        font-size: 18px;
+        margin-bottom: 10px;
+    }
+    
+    .favorite-shop {
+        color: #64748b;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .favorite-shop a {
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: 500;
+    }
+    
+    .btn-add-cart {
+        display: block;
+        text-align: center;
+        background: #2563eb;
+        color: white;
+        padding: 8px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 13px;
+        margin-top: 10px;
+        transition: background 0.3s;
+    }
+    
+    .btn-add-cart:hover {
+        background: #1e40af;
+        color: white;
+    }
+    
+    .btn-add-cart.disabled {
+        background: #e2e8f0;
+        color: #94a3b8;
+        cursor: not-allowed;
+    }
+    
+    /* Empty State */
+    .empty-favorites {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    
+    .empty-favorites i {
+        font-size: 80px;
+        color: #94a3b8;
+        margin-bottom: 20px;
+    }
+    
+    .empty-favorites h4 {
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    
+    .empty-favorites p {
+        color: #64748b;
+        margin-bottom: 20px;
+    }
+    
+    @media (max-width: 768px) {
+        .favorites-grid {
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .favorite-image {
+            height: 140px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="favorites-page">
+    <div style="margin-bottom: 20px;">
+        <a href="{{ url_for('customer.dashboard') }}" 
+           style="display: inline-flex; align-items: center; gap: 6px; color: #64748b; text-decoration: none; font-weight: 600; font-size: 14px;">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+    <div class="favorites-header">
+        <h2>My Favorites</h2>
+        <p>Products you've saved for later</p>
+    </div>
+    
+    {% if favorite_products %}
+    <div class="favorites-grid">
+        {% for fav_data in favorite_products %}
+        <div class="favorite-card">
+            <a href="{{ url_for('customer.remove_favorite', favorite_id=fav_data.favorite.id) }}" 
+               class="btn-remove-favorite" title="Remove from favorites">
+                <i class="bi bi-heart-fill"></i>
+            </a>
+            
+            <a href="{{ url_for('customer.product_view', slug=fav_data.product.slug) }}">
+                <div class="favorite-image">
+                    {% if fav_data.product.main_image %}
+                        <img src="{{ url_for('static', filename='uploads/products/' + fav_data.product.main_image) }}" alt="{{ fav_data.product.name }}">
+                    {% else %}
+                        <i class="bi bi-box-seam"></i>
+                    {% endif %}
+                </div>
+            </a>
+            
+            <div class="favorite-info">
+                <div class="favorite-name">
+                    <a href="{{ url_for('customer.product_view', slug=fav_data.product.slug) }}">
+                        {{ fav_data.product.name }}
+                    </a>
+                </div>
+                <div class="favorite-brand">{{ fav_data.product.brand or 'Generic' }}</div>
+                <div class="favorite-price">₹{{ fav_data.product.current_price|int }}</div>
+                
+                <div class="favorite-shop">
+                    <i class="bi bi-shop"></i>
+                    <a href="{{ url_for('customer.shop_view', slug=fav_data.shop.slug) }}">
+                        {{ fav_data.shop.shop_name }}
+                    </a>
+                </div>
+                
+                {% if fav_data.product.is_available %}
+                    {% if current_user.is_authenticated %}
+                    <form action="{{ url_for('customer.add_to_cart', product_id=fav_data.product.id) }}" method="POST">
+                        <button type="submit" class="btn-add-cart" style="border: none; width: 100%;">
+                            <i class="bi bi-cart-plus"></i> Add to Cart
+                        </button>
+                    </form>
+                    {% endif %}
+                {% else %}
+                    <span class="btn-add-cart disabled">Out of Stock</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% else %}
+    <div class="empty-favorites">
+        <i class="bi bi-heart"></i>
+        <h4>No Favorites Yet</h4>
+        <p>Save products you like and find them here later.</p>
+        <a href="{{ url_for('customer.search_view') }}" class="btn btn-primary">
+            <i class="bi bi-search"></i> Find Products
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+

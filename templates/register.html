@@ -1,0 +1,439 @@
+{% extends "base.html" %}
+
+{% block title %}Register - LocalShop{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-container {
+        max-width: 500px;
+        margin: 50px auto;
+        padding: 40px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    }
+    
+    .auth-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .auth-header h2 {
+        font-weight: 800;
+        color: #1e293b;
+    }
+    
+    .auth-header p {
+        color: #64748b;
+    }
+    
+    .type-toggle {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 25px;
+        background: #f1f5f9;
+        padding: 5px;
+        border-radius: 12px;
+    }
+    
+    .type-btn {
+        flex: 1;
+        padding: 12px;
+        border-radius: 10px;
+        border: none;
+        background: transparent;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 14px;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+    
+    .type-btn.active {
+        background: white;
+        color: #2563eb;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 8px;
+        display: block;
+        font-size: 14px;
+    }
+    
+    .form-group label .required {
+        color: #ef4444;
+    }
+    
+    .form-group label .optional {
+        color: #94a3b8;
+        font-weight: 400;
+        font-size: 12px;
+    }
+    
+    .form-control {
+        padding: 14px;
+        border-radius: 12px;
+        border: 2px solid #e2e8f0;
+        transition: border-color 0.3s;
+        width: 100%;
+        font-size: 15px;
+    }
+    
+    .form-control:focus {
+        border-color: #2563eb;
+        box-shadow: none;
+        outline: none;
+    }
+    
+    .form-control::placeholder {
+        color: #94a3b8;
+    }
+    
+    .helper-text {
+        font-size: 12px;
+        color: #94a3b8;
+        margin-top: 5px;
+    }
+    
+    .btn-register {
+        width: 100%;
+        padding: 14px;
+        font-weight: 700;
+        font-size: 16px;
+        background: #2563eb;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        color: white;
+        transition: background 0.3s;
+    }
+    
+    .btn-register:hover {
+        background: #1e40af;
+    }
+    
+    .auth-footer {
+        text-align: center;
+        margin-top: 25px;
+        color: #64748b;
+    }
+    
+    .auth-footer a {
+        color: #2563eb;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    
+    .auth-footer a:hover {
+        text-decoration: underline;
+    }
+    
+    .form-section {
+        display: none;
+    }
+    
+    .form-section.active {
+        display: block;
+    }
+    
+    /* Info note about email verification */
+    .verify-note {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1e40af;
+        padding: 12px 15px;
+        border-radius: 10px;
+        font-size: 13px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        line-height: 1.5;
+    }
+    
+    .verify-note i {
+        font-size: 16px;
+        flex-shrink: 0;
+        margin-top: 1px;
+    }
+    
+    .verify-note strong {
+        font-weight: 700;
+    }
+    
+    /* Google button */
+    .btn-google {
+        width: 100%;
+        padding: 14px;
+        font-weight: 600;
+        font-size: 15px;
+        background: white;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        cursor: pointer;
+        color: #1e293b;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        text-decoration: none;
+        margin-bottom: 12px;
+    }
+    
+    .btn-google:hover {
+        border-color: #cbd5e1;
+        background: #f8fafc;
+        color: #1e293b;
+        transform: translateY(-1px);
+    }
+    
+    .btn-google svg {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+    }
+    
+    .divider {
+        display: flex;
+        align-items: center;
+        margin: 20px 0;
+        color: #94a3b8;
+        font-size: 13px;
+    }
+    
+    .divider::before,
+    .divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: #e2e8f0;
+    }
+    
+    .divider span {
+        padding: 0 15px;
+    }
+    
+    .google-note {
+        font-size: 11px;
+        color: #94a3b8;
+        text-align: center;
+        margin-top: -4px;
+        margin-bottom: 15px;
+        line-height: 1.4;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="auth-container">
+        <div class="auth-header">
+            <h2>Create Account</h2>
+            <p>Join LocalShop</p>
+        </div>
+        
+        <!-- Info note about verification -->
+        <div class="verify-note">
+            <i class="bi bi-envelope-check"></i>
+            <div>
+                <strong>Email verification required.</strong>
+                We'll send a link to your email to verify your account.
+            </div>
+        </div>
+        
+        <!-- Toggle -->
+        <div class="type-toggle">
+            <button type="button" class="type-btn {% if account_type != 'shopkeeper' %}active{% endif %}" 
+                    onclick="switchType('customer')" id="btn-customer">
+                <i class="bi bi-person"></i> I'm a Customer
+            </button>
+            <button type="button" class="type-btn {% if account_type == 'shopkeeper' %}active{% endif %}" 
+                    onclick="switchType('shopkeeper')" id="btn-shopkeeper">
+                <i class="bi bi-shop"></i> I'm a Shopkeeper
+            </button>
+        </div>
+        
+        <!-- Google Signup -->
+        <a href="{{ url_for('auth.google_login', type='customer') }}" 
+           class="btn-google" 
+           id="googleCustomerBtn">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                <path fill="#FFC107" d="M43.611,20.083H42V20H24c0,0,0,0,0,0v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12s5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24s8.955,20,20,20s20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
+                <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/>
+                <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/>
+                <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/>
+            </svg>
+            <span id="googleBtnText">Continue with Google (as Customer)</span>
+        </a>
+        
+        <div class="google-note">
+            <i class="bi bi-lightning-charge-fill" style="color: #f59e0b;"></i>
+            Google signup is instant — no email verification needed
+        </div>
+        
+        <div class="divider"><span>OR SIGN UP WITH EMAIL</span></div>
+        
+        <form method="POST" action="{{ url_for('auth.register') }}" id="registerForm">
+            <input type="hidden" name="account_type" id="account_type" value="{{ account_type or 'customer' }}">
+            
+            <!-- Customer Form -->
+            <div class="form-section {% if account_type != 'shopkeeper' %}active{% endif %}" id="form-customer">
+                <div class="form-group">
+                    <label for="c_name">Full Name <span class="required">*</span></label>
+                    <input type="text" class="form-control" id="c_name" name="name" 
+                           placeholder="Enter your name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="c_email">Email Address <span class="required">*</span></label>
+                    <input type="email" class="form-control" id="c_email" name="email" 
+                           placeholder="Enter your email">
+                    <div class="helper-text">We'll send a verification link here</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="c_phone">Phone Number <span class="optional">(Optional)</span></label>
+                    <input type="tel" class="form-control" id="c_phone" name="phone" 
+                           placeholder="Enter your phone number">
+                </div>
+                
+                <div class="form-group">
+                    <label for="c_city">City <span class="optional">(Optional)</span></label>
+                    <input type="text" class="form-control" id="c_city" name="city" 
+                           placeholder="Enter your city">
+                </div>
+            </div>
+            
+            <!-- Shopkeeper Form -->
+            <div class="form-section {% if account_type == 'shopkeeper' %}active{% endif %}" id="form-shopkeeper">
+                <div class="form-group">
+                    <label for="s_username">Username <span class="required">*</span></label>
+                    <input type="text" class="form-control" id="s_username" name="username" 
+                           placeholder="e.g., sharma_electronics"
+                           pattern="[a-z0-9_]{3,30}"
+                           title="3-30 characters. Only lowercase letters, numbers, underscore">
+                    <div class="helper-text">Only lowercase letters, numbers, underscore. 3-30 chars.</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="s_phone">Phone Number <span class="required">*</span></label>
+                    <input type="tel" class="form-control" id="s_phone" name="phone" 
+                           placeholder="Enter your phone number">
+                    <div class="helper-text">This will be used for login</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="s_email">Email <span class="required">*</span></label>
+                    <input type="email" class="form-control" id="s_email" name="email" 
+                           placeholder="Enter your email">
+                    <div class="helper-text">Required — you'll need to verify this to add your shop</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="s_city">City <span class="optional">(Optional)</span></label>
+                    <input type="text" class="form-control" id="s_city" name="city" 
+                           placeholder="Enter your city">
+                </div>
+            </div>
+            
+            <!-- Password (Common) -->
+            <div class="form-group">
+                <label for="password">Password <span class="required">*</span></label>
+                <input type="password" class="form-control" id="password" name="password" 
+                       placeholder="Minimum 6 characters" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="confirm_password">Confirm Password <span class="required">*</span></label>
+                <input type="password" class="form-control" id="confirm_password" name="confirm_password" 
+                       placeholder="Re-enter password" required>
+            </div>
+            
+            <button type="submit" class="btn btn-register">
+                <i class="bi bi-person-plus"></i> Create Account
+            </button>
+        </form>
+        
+        <div class="auth-footer">
+            <p>Already have an account? <a href="{{ url_for('auth.login') }}">Login here</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function switchType(type) {
+        // Update hidden field
+        document.getElementById('account_type').value = type;
+        
+        // Toggle buttons
+        document.getElementById('btn-customer').classList.toggle('active', type === 'customer');
+        document.getElementById('btn-shopkeeper').classList.toggle('active', type === 'shopkeeper');
+        
+        // Toggle forms
+        document.getElementById('form-customer').classList.toggle('active', type === 'customer');
+        document.getElementById('form-shopkeeper').classList.toggle('active', type === 'shopkeeper');
+        
+        // Update Google button
+        const googleBtn = document.getElementById('googleCustomerBtn');
+        const googleText = document.getElementById('googleBtnText');
+        
+        if (type === 'shopkeeper') {
+            googleBtn.href = "{{ url_for('auth.google_login', type='shopkeeper') }}";
+            googleText.textContent = 'Continue with Google (as Shopkeeper)';
+        } else {
+            googleBtn.href = "{{ url_for('auth.google_login', type='customer') }}";
+            googleText.textContent = 'Continue with Google (as Customer)';
+        }
+        
+        // Get fields
+        const customerFields = document.querySelectorAll('#form-customer input');
+        const shopkeeperFields = document.querySelectorAll('#form-shopkeeper input');
+        
+        if (type === 'customer') {
+            customerFields.forEach(f => {
+                f.disabled = false;
+                if (f.name === 'name' || f.name === 'email') f.required = true;
+            });
+            shopkeeperFields.forEach(f => {
+                f.disabled = true;
+                f.required = false;
+                f.value = '';
+            });
+        } else {
+            shopkeeperFields.forEach(f => {
+                f.disabled = false;
+                if (f.name === 'username' || f.name === 'phone' || f.name === 'email') f.required = true;
+            });
+            customerFields.forEach(f => {
+                f.disabled = true;
+                f.required = false;
+                f.value = '';
+            });
+        }
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        const type = document.getElementById('account_type').value;
+        switchType(type);
+    });
+    
+    // Auto-lowercase username
+    document.getElementById('s_username')?.addEventListener('input', function() {
+        this.value = this.value.toLowerCase().replace(/[^a-z0-9_]/g, '');
+    });
+</script>
+{% endblock %}
